@@ -1,3 +1,67 @@
-<div class="page-heading"><div><div class="eyebrow">CONTROL INTERNO / MOVIMIENTOS</div><h1>Movimientos de equipos</h1><p>Consulta las entregas y confirmaciones de recepción.</p></div><a mat-flat-button class="primary" routerLink="/movimientos/nuevo">+ Nuevo registro</a></div>
-<div class="metrics"><div class="island"><small>DOCUMENTOS REGISTRADOS</small><strong>{{rows.length}}</strong></div><div class="island"><small>PENDIENTES DE RECEPCCIÓN</small><strong>{{pendientes}}</strong></div><div class="island"><small>RECEPCIONES CONFIRMADAS</small><strong>{{rows.length-pendientes}}</strong></div></div>
-<section class="island"><div class="section-head"><h2>Historial de movimientos</h2><button mat-stroked-button (click)="cargar()" [disabled]="busy">Actualizar</button></div><div class="filters"><mat-form-field appearance="outline"><mat-label>Buscar empresa, equipo, serie</mat-label><input matInput [(ngModel)]="query" (ngModelChange)="page=1"></mat-form-field><mat-form-field appearance="outline"><mat-label>Estado</mat-label><mat-select [(ngModel)]="estado" (ngModelChange)="page=1"><mat-option value="">Todos</mat-option><mat-option value="pendiente">Pendiente</mat-option><mat-option value="recibido">Recibido</mat-option></mat-select></mat-form-field><mat-form-field appearance="outline"><mat-label>Tipo</mat-label><mat-select [(ngModel)]="tipo" (ngModelChange)="page=1"><mat-option value="">Todos</mat-option>@for(t of ['PASE','PRESTAMO','VENTA'];track t){<mat-option [value]="t">{{t}}</mat-option>}</mat-select></mat-form-field></div>@if(error){<p class="error">{{error}}</p>}<div class="table-wrap"><table><thead><tr><th>N° / Tipo</th><th>Emisor</th><th>Receptor</th><th>Registro</th><th>Recepción</th><th>USD sin IGV</th><th>Estado</th><th></th></tr></thead><tbody>@for(m of visibles;track m.id){<tr><td><b>#{{m.numero}}</b><small>{{m.tipo}}</small></td><td>{{m.emisor}}</td><td>{{m.receptor}}</td><td>{{fecha(m.creado_at)}}</td><td>{{fecha(m.recibido_at)}}</td><td>{{moneda(total(m))}}</td><td><span class="status" [class.received]="m.recibido_at">{{m.recibido_at?'RECIBIDO':'PENDIENTE'}}</span></td><td><a mat-stroked-button [routerLink]="['/movimientos',m.id]">Ver</a></td></tr>}@empty{<tr><td colspan="8">{{busy?'Cargando…':'No hay movimientos.'}}</td></tr>}</tbody></table></div><div class="pagination"><small>{{filtrados.length}} registros · Página {{page}} de {{paginas}}</small><button mat-stroked-button [disabled]="page===1" (click)="page=page-1">Anterior</button><button mat-stroked-button [disabled]="page>=paginas" (click)="page=page+1">Siguiente</button></div><small>Actualización automática cada 15 segundos.</small></section>
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">CONTROL INTERNO / MOVIMIENTOS</div>
+        <h1>Movimientos de equipos</h1>
+        <p>Consulta las entregas y confirmaciones de recepción.</p>
+    </div><a mat-flat-button class="primary" routerLink="/movimientos/nuevo">+ Nuevo registro</a>
+</div>
+<div class="metrics">
+    <div class="island"><small>DOCUMENTOS REGISTRADOS</small><strong>{{rows.length}}</strong></div>
+    <div class="island"><small>PENDIENTES DE RECEPCCIÓN</small><strong>{{pendientes}}</strong></div>
+    <div class="island"><small>RECEPCIONES CONFIRMADAS</small><strong>{{rows.length-pendientes}}</strong></div>
+</div>
+<section class="island">
+    <div class="section-head">
+        <h2>Historial de movimientos</h2><button mat-stroked-button (click)="cargar()"
+            [disabled]="busy">Actualizar</button>
+    </div>
+    <br>
+    <div class="filters"><mat-form-field appearance="outline"><mat-label>Buscar empresa, equipo, serie</mat-label><input
+                matInput [(ngModel)]="query" (ngModelChange)="page=1"></mat-form-field><mat-form-field
+            appearance="outline"><mat-label>Estado</mat-label><mat-select [(ngModel)]="estado"
+                (ngModelChange)="page=1"><mat-option value="">Todos</mat-option><mat-option
+                    value="pendiente">Pendiente</mat-option><mat-option
+                    value="recibido">Recibido</mat-option></mat-select></mat-form-field><mat-form-field
+            appearance="outline"><mat-label>Tipo</mat-label><mat-select [(ngModel)]="tipo"
+                (ngModelChange)="page=1"><mat-option value="">Todos</mat-option>@for(t of
+                ['PASE','PRESTAMO','VENTA'];track t){<mat-option
+                    [value]="t">{{t}}</mat-option>}</mat-select></mat-form-field></div>@if(error){<p class="error">
+        {{error}}</p>}<div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>N° / Tipo</th>
+                    <th>Emisor</th>
+                    <th>Receptor</th>
+                    <th>Registro</th>
+                    <th>Recepción</th>
+                    <th>Total USD</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>@for(m of visibles;track m.id){<tr>
+                    <td><b>#{{m.numero}}</b><small>{{m.tipo}}</small></td>
+                    <td>{{m.emisor}}</td>
+                    <td>{{m.receptor}}</td>
+                    <td>{{fecha(m.creado_at)}}</td>
+                    <td>{{fecha(m.recibido_at)}}</td>
+                    <td>
+                        <b>{{ moneda(total(m)) }}</b>
+                        <small>
+                            {{ m.incluye_igv ? 'Incl. IGV' : 'Sin IGV' }}
+                        </small>
+                    </td>
+                    <td><span class="status"
+                            [class.received]="m.recibido_at">{{m.recibido_at?'RECIBIDO':'PENDIENTE'}}</span></td>
+                    <td><a mat-stroked-button [routerLink]="['/movimientos',m.id]">Ver</a></td>
+                </tr>}@empty{<tr>
+                    <td colspan="8">{{busy?'Cargando…':'No hay movimientos.'}}</td>
+                </tr>}</tbody>
+        </table>
+    </div>
+    <div class="pagination"><small>{{filtrados.length}} registros · Página {{page}} de {{paginas}}</small><button
+            mat-stroked-button [disabled]="page===1" (click)="page=page-1">Anterior</button><button mat-stroked-button
+            [disabled]="page>=paginas" (click)="page=page+1">Siguiente</button></div><small>Actualización automática
+        cada 15 segundos.</small>
+</section>

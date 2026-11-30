@@ -429,3 +429,55 @@ option, small, strong {
 .material-symbols-outlined {
   font-family: 'Material Symbols Outlined' !important;
 }
+
+/* ==========================================
+   LOGO CORPORATIVO CHARATEC
+========================================== */
+
+.logo-slot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: auto;
+    height: auto;
+
+    flex-shrink: 0;
+
+    border: none;
+    background: transparent;
+}
+
+.brand-logo {
+    display: block;
+
+    width: 240px;
+    height: 60px;
+
+    object-fit: contain;
+
+    mix-blend-mode: multiply;
+}
+
+
+/* ==========================================
+   LOGO RESPONSIVE
+========================================== */
+
+@media (max-width: 768px) {
+
+    .brand-logo {
+        width: 180px;
+        height: 45px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .brand-logo {
+        width: 140px;
+        height: 35px;
+    }
+
+}
