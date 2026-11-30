@@ -32,7 +32,7 @@ import { AuthService } from '../../core/services/auth.service';
                 <div class="logo-slot">
 
                     <img
-                        src="/logo-1699437480.jpg"
+                        src="/edabaf8d-dc8a-43fd-b6c9-b178ae3ffcd5.png"
                         alt="Corporación Charatec"
                         class="brand-logo"
                     />
