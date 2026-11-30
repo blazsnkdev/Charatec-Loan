@@ -1,2 +1,12 @@
 @use '@angular/material' as mat;
-html { @include mat.theme((color: (primary: mat.$red-palette, tertiary: mat.$rose-palette), typography: Roboto, density: 0)); }
+
+html {
+    @include mat.theme((
+        color: (
+            primary: mat.$red-palette,
+            tertiary: mat.$rose-palette
+        ),
+        typography: Questrial,
+        density: 0
+    ));
+}
