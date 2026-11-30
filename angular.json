@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "projects": {
+    "charaloan": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "tsConfig": "tsconfig.json",
+            "polyfills": [
+              "zone.js"
+            ],
+            "styles": [
+              "src/theme.scss",
+              "src/styles.css"
+            ],
+            "outputPath": "dist/charaloan",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ]
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "charaloan:build"
+          }
+        }
+      }
+    }
+  }
+}
