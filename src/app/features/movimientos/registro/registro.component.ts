@@ -77,18 +77,15 @@ export class RegistroComponent {
     form: MovimientoInput = {
 
         tipo: 'PRESTAMO',
-
         emisor: '',
-
         receptor: '',
-
         responsable: '',
-
         observaciones: '',
-
         items: [this.nuevo()],
+        firma_entrega: [],
 
-        firma_entrega: []
+        moneda: 'USD',
+        incluye_igv: true
 
     };
 
@@ -267,7 +264,7 @@ export class RegistroComponent {
 
         try {
 
-            const movimiento = {
+            const movimiento: MovimientoInput = {
 
                 ...f,
 

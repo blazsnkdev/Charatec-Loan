@@ -35,7 +35,7 @@
                     <th>Receptor</th>
                     <th>Registro</th>
                     <th>Recepción</th>
-                    <th>Total USD</th>
+                    <th>Total</th>
                     <th>Estado</th>
                     <th></th>
                 </tr>
@@ -47,7 +47,7 @@
                     <td>{{fecha(m.creado_at)}}</td>
                     <td>{{fecha(m.recibido_at)}}</td>
                     <td>
-                        <b>{{ moneda(total(m)) }}</b>
+                        <b>{{ moneda(total(m), m.moneda) }}</b>
                         <small>
                             {{ m.incluye_igv ? 'Incl. IGV' : 'Sin IGV' }}
                         </small>

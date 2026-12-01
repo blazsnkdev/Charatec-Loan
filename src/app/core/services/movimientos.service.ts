@@ -43,7 +43,8 @@ export class MovimientosService {
                     recibido_at,
                     recibido_por,
                     vence_at,
-                    incluye_igv
+                    incluye_igv,
+                    moneda
                 `)
                 .order('numero', { ascending: false })
                 .range(offset, offset + 99);

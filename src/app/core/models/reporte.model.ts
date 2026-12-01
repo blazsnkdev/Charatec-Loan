@@ -135,11 +135,7 @@ export interface RangoFechas {
 // MOVIMIENTO PARA REPORTES
 // ==========================================
 
-export type MovimientoReporte = Movimiento & {
-
-    moneda?: MonedaReporte;
-
-};
+export type MovimientoReporte = Movimiento;
 
 
 // ==========================================
