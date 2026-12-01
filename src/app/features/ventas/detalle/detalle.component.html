@@ -1,0 +1,945 @@
+
+<!-- ==========================================
+     ENCABEZADO
+========================================== -->
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="eyebrow">
+            VENTAS / DETALLE
+        </div>
+
+        <h1>
+
+            {{ esSeparacion
+                ? 'Separación'
+                : 'Venta' }}
+
+            N.º {{ numero }}
+
+        </h1>
+
+        <p>
+            Información comercial, pagos y entrega.
+        </p>
+
+    </div>
+
+
+<div class="acciones-cabecera">
+
+    <a mat-stroked-button routerLink="/ventas">
+
+        Volver
+
+    </a>
+
+    @if(venta && esSeparacion) {
+
+        <button
+            mat-flat-button
+            type="button"
+            class="primary"
+            [disabled]="descargandoPdf || busy || cargando"
+            (click)="descargarPdf()">
+
+            {{ descargandoPdf
+                ? 'Generando PDF...'
+                : 'Descargar PDF' }}
+
+        </button>
+
+    }
+
+</div>
+
+
+</div>
+
+
+<!-- ==========================================
+     MENSAJES
+========================================== -->
+
+@if(error) {
+
+    <div class="mensaje-error" role="alert">
+
+        {{ error }}
+
+    </div>
+
+}
+
+@if(mensaje) {
+
+    <div class="mensaje-success" role="status">
+
+        {{ mensaje }}
+
+    </div>
+
+}
+
+
+@if(cargando) {
+
+    <section class="island estado-carga">
+
+        Consultando información de la venta...
+
+    </section>
+
+}
+
+
+@if(venta; as v) {
+
+
+    <!-- ======================================
+         INDICADORES SUPERIORES
+    ======================================= -->
+
+    <div class="indicadores-grid">
+
+        <section class="indicador">
+
+            <span>IMPORTE TOTAL</span>
+
+            <strong>{{ soles(total) }}</strong>
+
+            <small>Soles · Incluido IGV</small>
+
+        </section>
+
+
+        <section class="indicador">
+
+            <span>TOTAL ABONADO</span>
+
+            <strong class="verde">
+
+                {{ soles(abonado) }}
+
+            </strong>
+
+            <small>Pagos registrados</small>
+
+        </section>
+
+
+        <section class="indicador">
+
+            <span>SALDO PENDIENTE</span>
+
+            <strong [class.rojo]="saldo > 0">
+
+                {{ soles(saldo) }}
+
+            </strong>
+
+            <small>Importe por cobrar</small>
+
+        </section>
+
+
+        <section class="indicador">
+
+            <span>ESTADO DE ENTREGA</span>
+
+            <strong
+                class="estado-texto"
+                [class.verde]="
+                    v.estado_entrega === 'ENTREGADO'
+                "
+                [class.rojo]="entregaVencida">
+
+                {{ v.estado_entrega }}
+
+            </strong>
+
+            <small>
+
+                {{ fecha(v.fecha_entrega) }}
+
+            </small>
+
+        </section>
+
+    </div>
+
+
+    <!-- ======================================
+         DATOS COMERCIALES Y CLIENTE
+    ======================================= -->
+
+    <div class="detalle-grid">
+
+
+        <!-- DATOS COMERCIALES -->
+
+        <section class="island">
+
+            <h2>01 / Datos comerciales</h2>
+
+            <div class="datos-grid">
+
+                <div class="dato">
+
+                    <span>Canal de venta</span>
+
+                    <strong>{{ v.canal }}</strong>
+
+                </div>
+
+
+                <div class="dato">
+
+                    <span>Tipo de operación</span>
+
+                    <strong>
+
+                        {{ v.tipo === 'SEPARACION'
+                            ? 'SEPARACIÓN'
+                            : 'VENTA' }}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="dato">
+
+                    <span>Responsable</span>
+
+                    <strong>{{ v.responsable }}</strong>
+
+                </div>
+
+
+                @if(v.canal === 'TIKTOK') {
+
+                    <div class="dato">
+
+                        <span>Canal de WhatsApp</span>
+
+                        <strong>
+
+                            {{ v.canal_whatsapp || '—' }}
+
+                        </strong>
+
+                    </div>
+
+                } @else {
+
+                    <div class="dato">
+
+                        <span>Número de orden</span>
+
+                        <strong>
+
+                            {{ v.numero_orden || '—' }}
+
+                        </strong>
+
+                    </div>
+
+                }
+
+
+                <div class="dato">
+
+                    <span>Fecha de venta</span>
+
+                    <strong>
+
+                        {{ fecha(v.fecha_venta) }}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="dato">
+
+                    <span>Fecha límite de entrega</span>
+
+                    <strong [class.rojo]="entregaVencida">
+
+                        {{ fecha(v.fecha_entrega) }}
+
+                    </strong>
+
+                    @if(entregaVencida) {
+
+                        <small class="rojo">
+
+                            PLAZO VENCIDO
+
+                        </small>
+
+                    }
+
+                </div>
+
+
+                <div class="dato">
+
+                    <span>Fecha de registro</span>
+
+                    <strong>
+
+                        {{ fecha(v.creado_at) }}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="dato">
+
+                    <span>Fecha de entrega efectiva</span>
+
+                    <strong>
+
+                        {{ fecha(v.fecha_entregado) }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- DATOS DEL CLIENTE -->
+
+        <section class="island">
+
+            <h2>02 / Datos del cliente</h2>
+
+            <div class="datos-grid">
+
+                <div class="dato">
+
+                    <span>Nombres</span>
+
+                    <strong>{{ v.nombres }}</strong>
+
+                </div>
+
+
+                <div class="dato">
+
+                    <span>Apellidos</span>
+
+                    <strong>{{ v.apellidos }}</strong>
+
+                </div>
+
+
+                <div class="dato">
+
+                    <span>Tipo de documento</span>
+
+                    <strong>{{ v.tipo_documento }}</strong>
+
+                </div>
+
+
+                <div class="dato">
+
+                    <span>Número de documento</span>
+
+                    <strong>{{ v.documento }}</strong>
+
+                </div>
+
+
+                <div class="dato">
+
+                    <span>Celular</span>
+
+                    <strong>
+
+                        {{ v.celular || '—' }}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="dato">
+
+                    <span>Correo electrónico</span>
+
+                    <strong>
+
+                        {{ v.correo || '—' }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- ======================================
+         PRODUCTOS
+    ======================================= -->
+
+    <section class="island">
+
+        <div class="section-head">
+
+            <div>
+
+                <h2>03 / Productos registrados</h2>
+
+                <p class="section-description">
+
+                    SOLES · INCLUIDO IGV
+
+                </p>
+
+            </div>
+
+            <span class="unidades">
+
+                {{ unidades }} unidades
+
+            </span>
+
+        </div>
+
+
+        <div class="tabla-contenedor">
+
+            <table class="detalle-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>N.º</th>
+
+                        <th>Descripción del producto</th>
+
+                        <th class="text-center">Cantidad</th>
+
+                        <th class="text-right">
+
+                            Precio unitario
+
+                        </th>
+
+                        <th class="text-right">
+
+                            Importe
+
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @for(item of v.items; track $index) {
+
+                        <tr>
+
+                            <td>{{ $index + 1 }}</td>
+
+                            <td>{{ item.nombre }}</td>
+
+                            <td class="text-center">
+
+                                {{ item.cantidad }}
+
+                            </td>
+
+                            <td class="text-right">
+
+                                {{ soles(item.precio) }}
+
+                            </td>
+
+                            <td class="text-right">
+
+                                <strong>
+
+                                    {{ soles(importeItem(item)) }}
+
+                                </strong>
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <div class="total-productos">
+
+            <span>TOTAL INCLUIDO IGV</span>
+
+            <strong>{{ soles(total) }}</strong>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+         CONTROL DE PAGOS
+    ======================================= -->
+
+    <section class="island">
+
+        <div class="section-head">
+
+            <div>
+
+                <h2>04 / Control de pagos</h2>
+
+                <p class="section-description">
+
+                    Historial de abonos y saldo pendiente.
+
+                </p>
+
+            </div>
+
+
+            @if(puedeAbonar) {
+
+                <button
+                    mat-flat-button
+                    type="button"
+                    class="primary"
+                    [disabled]="busy || cargando || mostrarAbono"
+                    (click)="abrirAbono()">
+
+                    + Registrar abono
+
+                </button>
+
+            }
+
+        </div>
+
+
+        <!-- RESUMEN FINANCIERO -->
+
+        <div class="resumen-pagos">
+
+            <div class="resumen-fila">
+
+                <span>Importe total</span>
+
+                <strong>{{ soles(total) }}</strong>
+
+            </div>
+
+
+            <div class="resumen-fila">
+
+                <span>Total abonado</span>
+
+                <strong class="verde">
+
+                    {{ soles(abonado) }}
+
+                </strong>
+
+            </div>
+
+
+            <div class="resumen-fila">
+
+                <span>Estado del pago</span>
+
+                <span
+                    class="estado"
+                    [class.pagado]="
+                        estadoPago(v) === 'PAGADO'
+                    "
+                    [class.parcial]="
+                        estadoPago(v) === 'PARCIAL'
+                    ">
+
+                    {{ estadoPago(v) }}
+
+                </span>
+
+            </div>
+
+
+            <div class="barra-progreso">
+
+                <div
+                    class="barra-completada"
+                    [style.width.%]="porcentajePagado">
+
+                </div>
+
+            </div>
+
+
+            <small class="section-description">
+
+                {{ porcentajePagado.toFixed(0) }}%
+                del importe abonado
+
+            </small>
+
+
+            <div class="resumen-fila saldo-final">
+
+                <strong>SALDO PENDIENTE</strong>
+
+                <strong [class.rojo]="saldo > 0">
+
+                    {{ soles(saldo) }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- FORMULARIO DE NUEVO ABONO -->
+
+        @if(mostrarAbono) {
+
+            <div class="abono-form">
+
+                <h3>Registrar nuevo abono</h3>
+
+                <div class="form-grid">
+
+                    <mat-form-field appearance="outline">
+
+                        <mat-label>Monto del abono S/</mat-label>
+
+                        <input
+                            matInput
+                            type="number"
+                            [(ngModel)]="abono.monto"
+                            min="0.01"
+                            [max]="saldo"
+                            step="0.01"
+                            [disabled]="busy">
+
+                    </mat-form-field>
+
+
+                    <mat-form-field appearance="outline">
+
+                        <mat-label>Medio de pago</mat-label>
+
+                        <mat-select
+                            [(ngModel)]="abono.medio"
+                            [disabled]="busy">
+
+                            @for(m of mediosPago; track m) {
+
+                                <mat-option [value]="m">
+
+                                    {{ m }}
+
+                                </mat-option>
+
+                            }
+
+                        </mat-select>
+
+                    </mat-form-field>
+
+
+                    <mat-form-field
+                        appearance="outline"
+                        class="campo-completo">
+
+                        <mat-label>
+
+                            Número de operación
+
+                        </mat-label>
+
+                        <input
+                            matInput
+                            [(ngModel)]="abono.operacion"
+                            maxlength="100"
+                            [disabled]="busy">
+
+                    </mat-form-field>
+
+                </div>
+
+
+                <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="busy"
+                    (click)="completarSaldo()">
+
+                    Abonar saldo completo
+
+                </button>
+
+
+                <div class="resumen-fila nuevo-saldo">
+
+                    <span>Saldo después del abono</span>
+
+                    <strong>
+
+                        {{ soles(saldoDespuesAbono) }}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="actions">
+
+                    <button
+                        mat-stroked-button
+                        type="button"
+                        [disabled]="busy"
+                        (click)="cancelarAbono()">
+
+                        Cancelar
+
+                    </button>
+
+
+                    <button
+                        mat-flat-button
+                        type="button"
+                        class="primary"
+                        [disabled]="busy || !abonoValido"
+                        (click)="guardarAbono()">
+
+                        {{ busy
+                            ? 'Registrando...'
+                            : 'Confirmar abono' }}
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        }
+
+
+        <!-- HISTORIAL DE ABONOS -->
+
+        <h3 class="historial-titulo">
+
+            Historial de abonos
+
+        </h3>
+
+        <div class="tabla-contenedor">
+
+            <table class="detalle-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>N.º</th>
+
+                        <th>Fecha y hora</th>
+
+                        <th>Medio de pago</th>
+
+                        <th>N.º de operación</th>
+
+                        <th class="text-right">Importe</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @for(a of v.abonos; track a.id) {
+
+                        <tr>
+
+                            <td>{{ $index + 1 }}</td>
+
+                            <td>{{ fecha(a.creado_at) }}</td>
+
+                            <td>{{ a.medio_pago }}</td>
+
+                            <td>
+
+                                {{ a.numero_operacion || '—' }}
+
+                            </td>
+
+                            <td class="text-right verde">
+
+                                <strong>
+
+                                    {{ soles(a.monto) }}
+
+                                </strong>
+
+                            </td>
+
+                        </tr>
+
+                    } @empty {
+
+                        <tr>
+
+                            <td colspan="5" class="sin-registros">
+
+                                No existen pagos registrados.
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+         OBSERVACIONES Y ENTREGA
+    ======================================= -->
+
+    <section class="island">
+
+        <h2>05 / Observaciones y entrega</h2>
+
+        <div class="observaciones">
+
+            {{ v.observaciones || 'Sin observaciones.' }}
+
+        </div>
+
+
+        @if(v.estado_entrega === 'ENTREGADO') {
+
+            <div class="mensaje-success">
+
+                Producto entregado el
+
+                {{ fecha(v.fecha_entregado) }}.
+
+            </div>
+
+        }
+
+
+        @if(puedeEntregar && !mostrarConfirmacion) {
+
+            <div class="actions">
+
+                <button
+                    mat-flat-button
+                    type="button"
+                    class="primary"
+                    [disabled]="busy || cargando"
+                    (click)="abrirConfirmacion()">
+
+                    Confirmar entrega
+
+                </button>
+
+            </div>
+
+        }
+
+
+        @if(mostrarConfirmacion) {
+
+            <div class="confirmacion">
+
+                <h3>Confirmar entrega del producto</h3>
+
+                <p>
+
+                    Se registrará automáticamente la fecha
+                    y hora de entrega de esta operación.
+
+                </p>
+
+                @if(saldo > 0) {
+
+                    <p class="rojo">
+
+                        Atención: esta operación todavía tiene
+                        un saldo pendiente de {{ soles(saldo) }}.
+
+                    </p>
+
+                }
+
+                <div class="actions">
+
+                    <button
+                        mat-stroked-button
+                        type="button"
+                        [disabled]="busy"
+                        (click)="cancelarConfirmacion()">
+
+                        Cancelar
+
+                    </button>
+
+
+                    <button
+                        mat-flat-button
+                        type="button"
+                        class="primary"
+                        [disabled]="busy"
+                        (click)="confirmarEntrega()">
+
+                        {{ busy
+                            ? 'Confirmando...'
+                            : 'Sí, confirmar entrega' }}
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        }
+
+    </section>
+
+}

@@ -1,0 +1,361 @@
+
+import { inject, Injectable } from '@angular/core';
+
+import { SupabaseService } from './supabase.service';
+
+import {
+    Venta,
+    VentaInput,
+    MedioPago,
+    CanalVenta,
+    TipoVenta,
+    EstadoEntrega
+} from '../models/venta.model';
+
+
+// ==========================================
+// FILTROS DE VENTAS
+// ==========================================
+
+export interface FiltrosVentas {
+
+    canal?: CanalVenta | '';
+
+    tipo?: TipoVenta | '';
+
+    estado?: EstadoEntrega | '';
+
+    desde?: string;
+
+    hasta?: string;
+
+    buscar?: string;
+
+}
+
+
+@Injectable({
+    providedIn: 'root'
+})
+export class VentasService {
+
+    private readonly c =
+        inject(SupabaseService).client;
+
+
+    // ==========================================
+    // CAMPOS DE CONSULTA
+    // ==========================================
+
+    private readonly campos = `
+        *,
+        items:venta_items(*),
+        abonos:venta_abonos(*)
+    `;
+
+
+    // ==========================================
+    // LISTAR VENTAS CON FILTROS
+    // ==========================================
+
+    async listar(
+
+        filtros: FiltrosVentas = {},
+
+        pagina: number = 0,
+
+        limite: number = 10
+
+    ): Promise<{
+        registros: Venta[];
+        total: number;
+    }> {
+
+        let query = this.c
+            .from('ventas')
+            .select(
+                this.campos,
+                { count: 'exact' }
+            );
+
+
+        // FILTRO POR CANAL DE VENTA
+
+        if (filtros.canal) {
+
+            query = query.eq(
+                'canal',
+                filtros.canal
+            );
+
+        }
+
+
+        // FILTRO POR TIPO
+
+        if (filtros.tipo) {
+
+            query = query.eq(
+                'tipo',
+                filtros.tipo
+            );
+
+        }
+
+
+        // FILTRO POR ESTADO DE ENTREGA
+
+        if (filtros.estado) {
+
+            query = query.eq(
+                'estado_entrega',
+                filtros.estado
+            );
+
+        }
+
+
+        // FILTRO POR FECHA INICIAL
+
+        if (filtros.desde) {
+
+            query = query.gte(
+                'fecha_venta',
+                filtros.desde
+            );
+
+        }
+
+
+        // FILTRO POR FECHA FINAL
+
+        if (filtros.hasta) {
+
+            query = query.lte(
+                'fecha_venta',
+                filtros.hasta
+            );
+
+        }
+
+
+        // ======================================
+        // BUSCADOR GENERAL
+        // ======================================
+
+        const texto = (filtros.buscar || '')
+            .trim()
+            .replace(/[,%_*()."\\]/g, '')
+            .slice(0, 100);
+
+        if (texto) {
+
+            const condiciones = [
+
+                `nombres.ilike.%${texto}%`,
+
+                `apellidos.ilike.%${texto}%`,
+
+                `documento.ilike.%${texto}%`,
+
+                `numero_orden.ilike.%${texto}%`,
+
+                `responsable.ilike.%${texto}%`
+
+            ];
+
+            if (/^\d{1,12}$/.test(texto)) {
+
+                condiciones.push(
+                    `numero.eq.${Number(texto)}`
+                );
+
+            }
+
+            query = query.or(
+                condiciones.join(',')
+            );
+
+        }
+
+
+        // ======================================
+        // PAGINACION
+        // ======================================
+
+        const tamano = Math.min(
+            100,
+            Math.max(1, Math.floor(limite))
+        );
+
+        const inicio =
+            Math.max(0, Math.floor(pagina)) * tamano;
+
+        const fin =
+            inicio + tamano - 1;
+
+
+        const { data, error, count } = await query
+
+            .order(
+                'numero',
+                { ascending: false }
+            )
+
+            .range(inicio, fin);
+
+
+        if (error) throw error;
+
+
+        return {
+
+            registros: (data || []) as Venta[],
+
+            total: count || 0
+
+        };
+
+    }
+
+
+    // ==========================================
+    // CONSULTAR DETALLE DE VENTA
+    // ==========================================
+
+    async detalle(id: string): Promise<Venta> {
+
+        const { data, error } = await this.c
+
+            .from('ventas')
+
+            .select(this.campos)
+
+            .eq('id', id)
+
+            .single();
+
+
+        if (error) throw error;
+
+
+        const venta = data as Venta;
+
+
+        // ORDENAR PRODUCTOS
+
+        venta.items = (venta.items || []).sort(
+
+            (a, b) =>
+                (a.posicion || 0) -
+                (b.posicion || 0)
+
+        );
+
+
+        // ORDENAR ABONOS
+
+        venta.abonos = (venta.abonos || []).sort(
+
+            (a, b) =>
+                a.creado_at.localeCompare(b.creado_at)
+
+        );
+
+
+        return venta;
+
+    }
+
+
+    // ==========================================
+    // REGISTRAR NUEVA VENTA O SEPARACION
+    // ==========================================
+
+    async crear(
+        venta: VentaInput
+    ): Promise<string> {
+
+        const { data, error } = await this.c
+
+            .rpc(
+                'crear_venta',
+                {
+                    p: venta
+                }
+            );
+
+
+        if (error) throw error;
+
+
+        return data as string;
+
+    }
+
+
+    // ==========================================
+    // REGISTRAR ABONO ADICIONAL
+    // ==========================================
+
+    async registrarAbono(
+
+        ventaId: string,
+
+        monto: number,
+
+        medio: MedioPago,
+
+        operacion: string = ''
+
+    ): Promise<string> {
+
+        const { data, error } = await this.c
+
+            .rpc(
+                'registrar_abono_venta',
+                {
+
+                    p_venta_id: ventaId,
+
+                    p_monto: monto,
+
+                    p_medio: medio,
+
+                    p_operacion: operacion || null
+
+                }
+            );
+
+
+        if (error) throw error;
+
+
+        return data as string;
+
+    }
+
+
+    // ==========================================
+    // CONFIRMAR ENTREGA DEL PRODUCTO
+    // ==========================================
+
+    async confirmarEntrega(
+        ventaId: string
+    ): Promise<void> {
+
+        const { error } = await this.c
+
+            .rpc(
+                'confirmar_entrega_venta',
+                {
+                    p_venta_id: ventaId
+                }
+            );
+
+
+        if (error) throw error;
+
+    }
+
+}

@@ -481,3 +481,70 @@ option, small, strong {
     }
 
 }
+/* ==========================================
+   MENU DE VENTAS
+========================================== */
+
+.nav-ventas {
+    color: #ffffff !important;
+    font-family: 'Questrial', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 0 !important;
+    white-space: nowrap;
+    letter-spacing: .3px;
+}
+
+.nav-ventas:hover {
+    background: rgba(0, 0, 0, .12);
+}
+
+.nav-ventas-active {
+    background: rgba(0, 0, 0, .18);
+}
+
+.nav-arrow {
+    margin-left: 6px;
+    font-size: 14px;
+}
+/* ==========================================
+   NAVBAR - VENTAS Y SEPARACIONES
+========================================== */
+
+.nav-ventas {
+
+    color: #ffffff !important;
+
+    font-family: 'Questrial', sans-serif !important;
+
+    font-size: 14px;
+
+    font-weight: 500;
+
+    border-radius: 0 !important;
+
+    white-space: nowrap;
+
+    transition: background .2s ease;
+
+}
+
+.nav-ventas:hover {
+
+    background: rgba(0, 0, 0, .12);
+
+}
+
+.nav-ventas-active {
+
+    background: rgba(0, 0, 0, .18) !important;
+
+}
+
+.nav-arrow {
+
+    margin-left: 6px;
+
+    font-size: 14px;
+
+}

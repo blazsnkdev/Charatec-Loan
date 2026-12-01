@@ -1,0 +1,520 @@
+
+/* ==========================================
+   CONFIGURACION GENERAL
+========================================== */
+
+:host {
+    display: block;
+    font-family: 'Questrial', sans-serif;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+button,
+a[mat-stroked-button],
+a[mat-flat-button] {
+    border-radius: 0 !important;
+}
+
+.primary {
+    background: #c8102e !important;
+    color: #ffffff !important;
+}
+
+
+/* ==========================================
+   INDICADORES SUPERIORES
+========================================== */
+
+.indicadores-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 14px;
+
+    margin-bottom: 20px;
+
+}
+
+.indicador {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+    min-width: 0;
+
+    padding: 20px;
+
+    background: #ffffff;
+
+    border: 1px solid #dddddd;
+
+    border-radius: 0;
+
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .03);
+
+}
+
+.indicador > span {
+
+    font-size: 11px;
+
+    letter-spacing: .5px;
+
+    color: #666666;
+
+}
+
+.indicador > strong {
+
+    font-size: clamp(20px, 2vw, 29px);
+
+    font-weight: 700;
+
+    color: #171717;
+
+    overflow-wrap: anywhere;
+
+}
+
+.indicador > small {
+
+    color: #888888;
+
+    font-size: 11px;
+
+}
+
+.importe-rojo {
+    color: #c8102e !important;
+}
+
+
+/* ==========================================
+   FILTROS
+========================================== */
+
+.filtros-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 0 14px;
+
+    margin-top: 18px;
+
+}
+
+.filtros-grid mat-form-field {
+
+    width: 100%;
+
+    min-width: 0;
+
+}
+
+.section-head {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 16px;
+
+}
+
+.section-head h2 {
+
+    margin: 0;
+
+}
+
+.section-description {
+
+    font-size: 12px;
+
+    color: #777777;
+
+    margin: 6px 0 15px;
+
+}
+
+
+/* ==========================================
+   TABLA DE VENTAS
+========================================== */
+
+.tabla-contenedor {
+
+    width: 100%;
+
+    overflow-x: auto;
+
+    margin-top: 14px;
+
+}
+
+.ventas-table {
+
+    width: 100%;
+
+    min-width: 1250px;
+
+    border-collapse: collapse;
+
+    text-align: left;
+
+}
+
+.ventas-table thead {
+
+    background: #252525;
+
+    color: #ffffff;
+
+}
+
+.ventas-table th {
+
+    padding: 15px 12px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+
+}
+
+.ventas-table td {
+
+    padding: 15px 12px;
+
+    border-bottom: 1px solid #e7e7e7;
+
+    font-size: 12px;
+
+    color: #333333;
+
+    vertical-align: middle;
+
+}
+
+.ventas-table tbody tr:nth-child(even) {
+
+    background: #fafafa;
+
+}
+
+.ventas-table tbody tr:hover {
+
+    background: #f2f2f2;
+
+}
+
+.ventas-table td strong {
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+}
+
+.ventas-table td small {
+
+    display: block;
+
+    color: #777777;
+
+    margin-top: 5px;
+
+    font-size: 10px;
+
+}
+
+.text-right {
+
+    text-align: right;
+
+}
+
+.fecha-cell,
+.monto-cell {
+
+    white-space: nowrap;
+
+}
+
+.detalle-btn {
+
+    font-size: 11px;
+
+    white-space: nowrap;
+
+}
+
+
+/* ==========================================
+   ESTADOS
+========================================== */
+
+.estado {
+
+    display: inline-block;
+
+    padding: 7px 9px;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    white-space: nowrap;
+
+    border-radius: 0;
+
+    background: #eeeeee;
+
+    color: #555555;
+
+}
+
+.pagado {
+
+    background: #e9f5ed;
+
+    color: #19733b;
+
+}
+
+.parcial {
+
+    background: #fff4d8;
+
+    color: #986000;
+
+}
+
+.pendiente {
+
+    background: #f1f1f1;
+
+    color: #555555;
+
+}
+
+.cancelado {
+
+    background: #fce7e7;
+
+    color: #b91c1c;
+
+}
+
+.ventas-table td small.vencido {
+
+    font-size: 9px;
+
+    font-weight: 700;
+
+    color: #c8102e;
+
+}
+
+.ventas-table td small.entrega-hoy {
+
+    font-size: 9px;
+
+    font-weight: 700;
+
+    color: #a66b00;
+
+}
+
+
+/* ==========================================
+   PAGINACION
+========================================== */
+
+.paginacion {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 16px;
+
+    padding-top: 20px;
+
+}
+
+.registros-info {
+
+    font-size: 12px;
+
+    color: #666666;
+
+}
+
+.paginacion-controles {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    font-size: 12px;
+
+    color: #555555;
+
+}
+
+.selector-pagina {
+
+    width: 80px;
+
+}
+
+.paginacion-controles button {
+
+    min-width: 35px;
+
+    padding: 0 8px;
+
+    font-size: 22px;
+
+}
+
+.pagina-numero {
+
+    min-width: 48px;
+
+    text-align: center;
+
+    white-space: nowrap;
+
+}
+
+
+/* ==========================================
+   ESTADOS DE CARGA
+========================================== */
+
+.estado-carga {
+
+    padding: 40px;
+
+    text-align: center;
+
+    font-size: 14px;
+
+    color: #777777;
+
+}
+
+.sin-registros {
+
+    padding: 40px !important;
+
+    text-align: center;
+
+    color: #777777 !important;
+
+}
+
+.mensaje-error {
+
+    padding: 14px;
+
+    margin: 12px 0;
+
+    background: #fef2f2;
+
+    color: #b91c1c;
+
+    border-left: 3px solid #c8102e;
+
+    font-size: 13px;
+
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1100px) {
+
+    .indicadores-grid {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+    .filtros-grid {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .indicadores-grid {
+
+        gap: 8px;
+
+    }
+
+    .indicador {
+
+        padding: 14px;
+
+    }
+
+    .indicador > strong {
+
+        font-size: 19px;
+
+    }
+
+    .filtros-grid {
+
+        grid-template-columns: minmax(0, 1fr);
+
+    }
+
+    .section-head {
+
+        flex-wrap: wrap;
+
+    }
+
+    .paginacion {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+    }
+
+    .paginacion-controles {
+
+        flex-wrap: wrap;
+
+    }
+
+}

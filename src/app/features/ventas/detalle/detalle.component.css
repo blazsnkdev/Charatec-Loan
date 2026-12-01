@@ -1,0 +1,498 @@
+
+/* ==========================================
+   CONFIGURACION GENERAL
+========================================== */
+
+:host {
+    display: block;
+    font-family: 'Questrial', sans-serif;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+mat-form-field {
+    width: 100%;
+    min-width: 0;
+}
+
+button,
+a[mat-stroked-button],
+a[mat-flat-button] {
+    border-radius: 0 !important;
+}
+
+.primary {
+    background: #c8102e !important;
+    color: #ffffff !important;
+}
+
+.primary:disabled {
+    opacity: .5;
+}
+
+.rojo {
+    color: #c8102e !important;
+}
+
+.verde {
+    color: #16803c !important;
+}
+
+
+/* ==========================================
+   INDICADORES
+========================================== */
+
+.indicadores-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.indicador {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 0;
+}
+
+.indicador > span {
+    font-size: 11px;
+    letter-spacing: .5px;
+    color: #777777;
+}
+
+.indicador > strong {
+    font-size: clamp(20px, 2vw, 29px);
+    color: #171717;
+    overflow-wrap: anywhere;
+}
+
+.indicador > small {
+    color: #777777;
+    font-size: 12px;
+}
+
+.indicador > .estado-texto {
+    font-size: 20px;
+}
+
+
+/* ==========================================
+   DATOS COMERCIALES Y CLIENTE
+========================================== */
+
+.detalle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.datos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 14px;
+    padding-top: 12px;
+}
+
+.dato {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    border-bottom: 1px solid #eeeeee;
+    padding-bottom: 12px;
+}
+
+.dato span {
+    font-size: 12px;
+    color: #777777;
+}
+
+.dato strong {
+    font-size: 13px;
+    color: #171717;
+    overflow-wrap: anywhere;
+}
+
+.dato small {
+    font-size: 10px;
+}
+
+
+/* ==========================================
+   CABECERAS
+========================================== */
+
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.section-head h2 {
+    margin: 0;
+}
+
+.section-description {
+    font-size: 12px;
+    color: #777777;
+    margin: 6px 0;
+}
+
+.unidades {
+    font-size: 12px;
+    color: #555555;
+}
+
+
+/* ==========================================
+   TABLAS
+========================================== */
+
+.tabla-contenedor {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.detalle-table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.detalle-table thead {
+    background: #252525;
+    color: #ffffff;
+}
+
+.detalle-table th {
+    padding: 15px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.detalle-table td {
+    padding: 15px 12px;
+    font-size: 13px;
+    color: #333333;
+    border-bottom: 1px solid #e7e7e7;
+    vertical-align: middle;
+}
+
+.detalle-table tbody tr:nth-child(even) {
+    background: #f8f8f8;
+}
+
+.text-right {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.text-center {
+    text-align: center;
+}
+
+
+/* ==========================================
+   TOTAL DE PRODUCTOS
+========================================== */
+
+.total-productos {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0 5px;
+}
+
+.total-productos span {
+    font-size: 13px;
+    color: #555555;
+}
+
+.total-productos strong {
+    font-size: 27px;
+    color: #171717;
+}
+
+
+/* ==========================================
+   CONTROL DE PAGOS
+========================================== */
+
+.resumen-pagos {
+    background: #f5f5f5;
+    border: 1px solid #dddddd;
+    padding: 20px;
+}
+
+.resumen-fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    font-size: 14px;
+}
+
+.barra-progreso {
+    height: 8px;
+    background: #dddddd;
+    margin-top: 18px;
+    overflow: hidden;
+}
+
+.barra-completada {
+    height: 100%;
+    background: #16803c;
+    transition: width .25s ease;
+}
+
+.saldo-final {
+    border-top: 1px solid #dddddd;
+    margin-top: 15px;
+    padding-top: 20px;
+}
+
+.saldo-final strong:last-child {
+    font-size: 27px;
+}
+
+.estado {
+    display: inline-block;
+    padding: 7px 10px;
+    background: #eeeeee;
+    color: #555555;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.estado.pagado {
+    background: #e8f5ec;
+    color: #16803c;
+}
+
+.estado.parcial {
+    background: #fff4d8;
+    color: #986000;
+}
+
+
+/* ==========================================
+   FORMULARIO DE ABONOS
+========================================== */
+
+.abono-form {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #dddddd;
+    background: #fafafa;
+}
+
+.abono-form h3 {
+    margin: 0 0 18px;
+    font-size: 17px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+}
+
+.campo-completo {
+    grid-column: 1 / -1;
+}
+
+.nuevo-saldo {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid #dddddd;
+    background: #ffffff;
+}
+
+.nuevo-saldo strong {
+    font-size: 20px;
+}
+
+.historial-titulo {
+    margin: 26px 0 14px;
+    font-size: 16px;
+}
+
+
+/* ==========================================
+   OBSERVACIONES Y ENTREGA
+========================================== */
+
+.observaciones {
+    padding: 16px;
+    background: #f5f5f5;
+    border: 1px solid #dddddd;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+    font-size: 13px;
+}
+
+.confirmacion {
+    margin-top: 20px;
+    padding: 20px;
+    background: #fafafa;
+    border: 1px solid #dddddd;
+}
+
+.confirmacion h3 {
+    margin-top: 0;
+}
+
+.confirmacion p {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+
+/* ==========================================
+   MENSAJES
+========================================== */
+
+.mensaje-error,
+.mensaje-success {
+    padding: 15px;
+    font-size: 13px;
+    margin: 12px 0;
+}
+
+.mensaje-error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-left: 3px solid #c8102e;
+}
+
+.mensaje-success {
+    background: #eef8f0;
+    color: #16803c;
+    border-left: 3px solid #16803c;
+}
+
+.estado-carga,
+.sin-registros {
+    padding: 35px !important;
+    text-align: center;
+    color: #777777 !important;
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1100px) {
+
+    .indicadores-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 850px) {
+
+    .detalle-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .indicadores-grid {
+        gap: 8px;
+    }
+
+    .indicador {
+        padding: 12px;
+    }
+
+    .indicador > strong {
+        font-size: 20px;
+    }
+
+    .indicador > .estado-texto {
+        font-size: 15px;
+    }
+
+    .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .section-head,
+    .actions,
+    .total-productos {
+        flex-wrap: wrap;
+    }
+
+    .saldo-final strong:last-child {
+        font-size: 21px;
+    }
+
+    .resumen-pagos,
+    .abono-form {
+        padding: 12px;
+    }
+
+}
+/* ==========================================
+   ACCIONES DE CABECERA
+========================================== */
+
+.acciones-cabecera {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    flex-wrap: wrap;
+
+}
+
+.acciones-cabecera button,
+.acciones-cabecera a {
+
+    border-radius: 0 !important;
+
+    white-space: nowrap;
+
+}
+
+@media (max-width: 600px) {
+
+    .acciones-cabecera {
+
+        justify-content: flex-start;
+
+    }
+
+}

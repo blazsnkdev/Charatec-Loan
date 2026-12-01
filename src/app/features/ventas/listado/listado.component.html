@@ -1,0 +1,699 @@
+
+<!-- ==========================================
+     ENCABEZADO
+========================================== -->
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="eyebrow">
+            CONTROL INTERNO / VENTAS
+        </div>
+
+        <h1>Ventas y separaciones</h1>
+
+        <p>
+            Gestiona las operaciones comerciales de Charatec.
+        </p>
+
+    </div>
+
+    <a
+        mat-flat-button
+        class="primary"
+        routerLink="/ventas/nuevo">
+
+        + Nuevo registro
+
+    </a>
+
+</div>
+
+
+<!-- ==========================================
+     INDICADORES
+========================================== -->
+
+<div class="indicadores-grid">
+
+    <section class="indicador">
+
+        <span>REGISTROS ENCONTRADOS</span>
+
+        <strong>{{ totalRegistros }}</strong>
+
+        <small>Según los filtros aplicados</small>
+
+    </section>
+
+
+    <section class="indicador">
+
+        <span>VENTAS / SEPARACIONES</span>
+
+        <strong>
+
+            {{ cantidadVentas }} / {{ cantidadSeparaciones }}
+
+        </strong>
+
+        <small>En esta página</small>
+
+    </section>
+
+
+    <section class="indicador">
+
+        <span>IMPORTE COMERCIAL</span>
+
+        <strong>{{ soles(importeTotal) }}</strong>
+
+        <small>En esta página · Incluido IGV</small>
+
+    </section>
+
+
+    <section class="indicador">
+
+        <span>SALDO POR COBRAR</span>
+
+        <strong class="importe-rojo">
+
+            {{ soles(importePendiente) }}
+
+        </strong>
+
+        <small>En esta página</small>
+
+    </section>
+
+</div>
+
+
+<!-- ==========================================
+     FILTROS
+========================================== -->
+
+<section class="island">
+
+    <div class="section-head">
+
+        <h2>Filtros de búsqueda</h2>
+
+        <button
+            mat-stroked-button
+            type="button"
+            (click)="limpiarFiltros()">
+
+            Limpiar filtros
+
+        </button>
+
+    </div>
+
+
+    <div class="filtros-grid">
+
+
+        <!-- CANAL -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Canal de venta</mat-label>
+
+            <mat-select
+                [(ngModel)]="filtros.canal"
+                (selectionChange)="aplicarFiltros()">
+
+                <mat-option value="">
+                    TODOS LOS CANALES
+                </mat-option>
+
+                @for(c of canales; track c) {
+
+                    <mat-option [value]="c">
+                        {{ c }}
+                    </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+
+        <!-- TIPO DE OPERACION -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Tipo de operación</mat-label>
+
+            <mat-select
+                [(ngModel)]="filtros.tipo"
+                (selectionChange)="aplicarFiltros()">
+
+                <mat-option value="">
+                    TODOS
+                </mat-option>
+
+                @for(t of tipos; track t) {
+
+                    <mat-option [value]="t">
+
+                        {{ t === 'SEPARACION'
+                            ? 'SEPARACIÓN'
+                            : t }}
+
+                    </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+
+        <!-- ESTADO DE ENTREGA -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Estado de entrega</mat-label>
+
+            <mat-select
+                [(ngModel)]="filtros.estado"
+                (selectionChange)="aplicarFiltros()">
+
+                <mat-option value="">
+                    TODOS LOS ESTADOS
+                </mat-option>
+
+                @for(e of estados; track e) {
+
+                    <mat-option [value]="e">
+
+                        {{ e }}
+
+                    </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+
+        <!-- BUSCADOR -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Buscar venta</mat-label>
+
+            <input
+                matInput
+                placeholder="Cliente, DNI, orden..."
+                [ngModel]="filtros.buscar"
+                (ngModelChange)="buscar($event)">
+
+        </mat-form-field>
+
+
+        <!-- FECHA INICIAL -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Fecha desde</mat-label>
+
+            <input
+                matInput
+                type="date"
+                [(ngModel)]="filtros.desde"
+                (change)="aplicarFiltros()">
+
+        </mat-form-field>
+
+
+        <!-- FECHA FINAL -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Fecha hasta</mat-label>
+
+            <input
+                matInput
+                type="date"
+                [(ngModel)]="filtros.hasta"
+                [min]="filtros.desde || ''"
+                (change)="aplicarFiltros()">
+
+        </mat-form-field>
+
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     HISTORIAL DE VENTAS
+========================================== -->
+
+<section class="island">
+
+    <div class="section-head">
+
+        <div>
+
+            <h2>Historial de ventas</h2>
+
+            <p class="section-description">
+
+                Consulta las ventas y separaciones registradas.
+
+            </p>
+
+        </div>
+
+        <button
+            mat-stroked-button
+            type="button"
+            [disabled]="cargando"
+            (click)="cargar()">
+
+            Actualizar
+
+        </button>
+
+    </div>
+
+
+    <!-- MENSAJE DE ERROR -->
+
+    @if(error) {
+
+        <div class="mensaje-error" role="alert">
+
+            {{ error }}
+
+        </div>
+
+    }
+
+
+    <!-- CARGANDO -->
+
+    @if(cargando) {
+
+        <div class="estado-carga">
+
+            Consultando registros...
+
+        </div>
+
+    }
+
+
+    <!-- TABLA -->
+
+    @if(!cargando && !error) {
+
+        <div class="tabla-contenedor">
+
+            <table class="ventas-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>N.º</th>
+
+                        <th>Canal / Tipo</th>
+
+                        <th>Cliente</th>
+
+                        <th>Responsable</th>
+
+                        <th>Fecha de venta</th>
+
+                        <th>Fecha de entrega</th>
+
+                        <th class="text-right">
+                            Total
+                        </th>
+
+                        <th class="text-right">
+                            Saldo
+                        </th>
+
+                        <th>Pago</th>
+
+                        <th>Entrega</th>
+
+                        <th>Acciones</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @for(v of ventas; track v.id) {
+
+                        <tr>
+
+
+                            <!-- NUMERO -->
+
+                            <td>
+
+                                <strong>
+
+                                    #{{ numero(v) }}
+
+                                </strong>
+
+                            </td>
+
+
+                            <!-- CANAL -->
+
+                            <td>
+
+                                <strong>{{ v.canal }}</strong>
+
+                                <small>
+
+                                    {{ v.tipo === 'SEPARACION'
+                                        ? 'SEPARACIÓN'
+                                        : 'VENTA' }}
+
+                                </small>
+
+                            </td>
+
+
+                            <!-- CLIENTE -->
+
+                            <td>
+
+                                <strong>
+
+                                    {{ v.nombres }}
+                                    {{ v.apellidos }}
+
+                                </strong>
+
+                                <small>
+
+                                    {{ v.tipo_documento }}:
+                                    {{ v.documento }}
+
+                                </small>
+
+                            </td>
+
+
+                            <!-- RESPONSABLE -->
+
+                            <td>
+
+                                {{ v.responsable }}
+
+                                @if(v.numero_orden) {
+
+                                    <small>
+
+                                        Orden: {{ v.numero_orden }}
+
+                                    </small>
+
+                                }
+
+                                @if(v.canal_whatsapp) {
+
+                                    <small>
+
+                                        WSP: {{ v.canal_whatsapp }}
+
+                                    </small>
+
+                                }
+
+                            </td>
+
+
+                            <!-- FECHA DE VENTA -->
+
+                            <td class="fecha-cell">
+
+                                {{ fecha(v.fecha_venta) }}
+
+                            </td>
+
+
+                            <!-- FECHA ENTREGA -->
+
+                            <td class="fecha-cell">
+
+                                {{ fecha(v.fecha_entrega) }}
+
+                                @if(entregaVencida(v)) {
+
+                                    <small class="vencido">
+
+                                        PLAZO VENCIDO
+
+                                    </small>
+
+                                }
+
+                                @if(entregaHoy(v)) {
+
+                                    <small class="entrega-hoy">
+
+                                        ENTREGA HOY
+
+                                    </small>
+
+                                }
+
+                            </td>
+
+
+                            <!-- TOTAL -->
+
+                            <td class="text-right monto-cell">
+
+                                <strong>
+
+                                    {{ soles(v.total) }}
+
+                                </strong>
+
+                                <small>Incl. IGV</small>
+
+                            </td>
+
+
+                            <!-- SALDO -->
+
+                            <td class="text-right monto-cell">
+
+                                @if(v.estado_entrega === 'CANCELADO') {
+
+                                    —
+
+                                } @else {
+
+                                    <strong
+                                        [class.importe-rojo]="
+                                            saldoVenta(v) > 0
+                                        ">
+
+                                        {{ soles(saldoVenta(v)) }}
+
+                                    </strong>
+
+                                }
+
+                            </td>
+
+
+                            <!-- ESTADO DE PAGO -->
+
+                            <td>
+
+                                <span
+                                    class="estado"
+                                    [class.pagado]="
+                                        estadoPago(v) === 'PAGADO'
+                                    "
+                                    [class.parcial]="
+                                        estadoPago(v) === 'PARCIAL'
+                                    "
+                                    [class.pendiente]="
+                                        estadoPago(v) === 'PENDIENTE'
+                                    ">
+
+                                    {{ estadoPago(v) }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- ESTADO DE ENTREGA -->
+
+                            <td>
+
+                                <span
+                                    class="estado"
+                                    [class.pagado]="
+                                        v.estado_entrega === 'ENTREGADO'
+                                    "
+                                    [class.pendiente]="
+                                        v.estado_entrega === 'PENDIENTE'
+                                    "
+                                    [class.cancelado]="
+                                        v.estado_entrega === 'CANCELADO'
+                                    ">
+
+                                    {{ v.estado_entrega }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- ACCIONES -->
+
+                            <td>
+
+                                <a
+                                    mat-stroked-button
+                                    class="detalle-btn"
+                                    [routerLink]="['/ventas', v.id]">
+
+                                    Ver detalle
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    } @empty {
+
+                        <tr>
+
+                            <td colspan="11" class="sin-registros">
+
+                                No se encontraron ventas registradas.
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- ==================================
+             PAGINACION
+        =================================== -->
+
+        <div class="paginacion">
+
+
+            <div class="registros-info">
+
+                Mostrando
+
+                <strong>{{ desdeRegistro }}</strong>
+
+                -
+
+                <strong>{{ hastaRegistro }}</strong>
+
+                de
+
+                <strong>{{ totalRegistros }}</strong>
+
+                registros
+
+            </div>
+
+
+            <div class="paginacion-controles">
+
+                <span>Filas por página:</span>
+
+                <mat-form-field
+                    appearance="outline"
+                    class="selector-pagina"
+                    subscriptSizing="dynamic">
+
+                    <mat-select
+                        [ngModel]="limite"
+                        (ngModelChange)="cambiarLimite($event)">
+
+                        @for(t of tamanosPagina; track t) {
+
+                            <mat-option [value]="t">
+
+                                {{ t }}
+
+                            </mat-option>
+
+                        }
+
+                    </mat-select>
+
+                </mat-form-field>
+
+
+                <button
+                    mat-stroked-button
+                    type="button"
+                    aria-label="Página anterior"
+                    [disabled]="pagina === 0 || cargando"
+                    (click)="anterior()">
+
+                    ‹
+
+                </button>
+
+
+                <span class="pagina-numero">
+
+                    {{ pagina + 1 }} / {{ totalPaginas }}
+
+                </span>
+
+
+                <button
+                    mat-stroked-button
+                    type="button"
+                    aria-label="Página siguiente"
+                    [disabled]="
+                        pagina + 1 >= totalPaginas ||
+                        cargando
+                    "
+                    (click)="siguiente()">
+
+                    ›
+
+                </button>
+
+            </div>
+
+        </div>
+
+    }
+
+</section>

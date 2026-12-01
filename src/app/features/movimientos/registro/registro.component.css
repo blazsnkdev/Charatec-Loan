@@ -1,0 +1,226 @@
+
+/* ==========================================
+   CONFIGURACION IGV
+========================================== */
+
+.igv-container {
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    min-height: 56px;
+
+    padding: 0 12px 18px;
+
+}
+
+.igv-container small {
+
+    color: #777777;
+    font-size: 12px;
+
+    margin-left: 12px;
+
+}
+
+.section-description {
+
+    margin: 5px 0 12px;
+
+    font-size: 12px;
+    color: #777777;
+
+}
+
+
+/* ==========================================
+   GRID PRINCIPAL DE EQUIPOS
+========================================== */
+
+.equipos-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+
+    margin-top: 12px;
+
+    align-items: stretch;
+
+}
+
+
+/* ==========================================
+   TARJETA DEL EQUIPO
+========================================== */
+
+.equipo-card {
+
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    padding: 16px;
+
+    background: #ffffff;
+
+    border: 1px solid #a0a0a0;
+
+    border-radius: 0;
+
+    box-sizing: border-box;
+
+}
+
+.equipo-header {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 14px;
+
+}
+
+.equipo-header b {
+
+    font-size: 14px;
+    color: #171717;
+
+}
+
+.equipo-card mat-form-field {
+
+    width: 100%;
+    min-width: 0;
+
+}
+
+.equipo-nombre {
+
+    width: 100%;
+
+}
+
+
+/* ==========================================
+   CANTIDAD Y PRECIO
+========================================== */
+
+.equipo-precio-grid {
+
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr)
+                           minmax(0, 2fr);
+
+    gap: 12px;
+
+}
+
+
+/* ==========================================
+   SERIES COMPACTAS
+========================================== */
+
+.series-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 0 12px;
+
+}
+
+
+/* ==========================================
+   IMPORTE INDIVIDUAL
+========================================== */
+
+.equipo-importe {
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 6px;
+
+    margin-top: auto;
+
+    padding-top: 12px;
+
+    border-top: 1px solid #dddddd;
+
+    font-size: 13px;
+
+    color: #171717;
+
+}
+
+.equipo-importe strong {
+
+    font-size: 16px;
+
+}
+
+
+/* ==========================================
+   BOTONES
+========================================== */
+
+.eliminar-btn {
+
+    color: #c8102e;
+
+}
+
+button,
+a[mat-stroked-button] {
+
+    border-radius: 0 !important;
+
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 850px) {
+
+    .equipos-grid {
+
+        grid-template-columns: minmax(0, 1fr);
+
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .equipo-card {
+
+        padding: 12px;
+
+    }
+
+    .equipo-precio-grid {
+
+        grid-template-columns: 1fr 2fr;
+
+        gap: 8px;
+
+    }
+
+    .series-grid {
+
+        grid-template-columns: minmax(0, 1fr);
+
+    }
+
+}
