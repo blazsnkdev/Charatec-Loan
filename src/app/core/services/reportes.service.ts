@@ -1,0 +1,808 @@
+
+import { inject, Injectable } from '@angular/core';
+
+import { SupabaseService } from './supabase.service';
+
+import {
+    Venta,
+    VentaItem,
+    VentaAbono
+} from '../models/venta.model';
+
+import {
+    FiltrosReporte,
+    ResultadoReporte,
+    RangoFechas,
+    MovimientoReporte,
+    AbonoReporte,
+    ProductoReporte,
+    DataGeneral,
+    filtrosIniciales,
+    obtenerRango,
+    sumarDias
+} from '../models/reporte.model';
+
+
+// ==========================================
+// RELACIONES INTERNAS
+// ==========================================
+
+type VentaRelacion = Pick<
+    Venta,
+    'numero' | 'canal' | 'tipo' |
+    'nombres' | 'apellidos' | 'fecha_venta'
+>;
+
+type AbonoRelacionado = VentaAbono & {
+    venta: VentaRelacion;
+};
+
+type ProductoRelacionado = VentaItem & {
+    venta: VentaRelacion;
+};
+
+
+@Injectable({
+    providedIn: 'root'
+})
+export class ReportesService {
+
+
+    // ==========================================
+    // CONEXION SUPABASE
+    // ==========================================
+
+    private readonly c =
+        inject(SupabaseService).client;
+
+    private readonly limite = 100;
+
+
+    // ==========================================
+    // PAGINACION GENERAL
+    // ==========================================
+
+    private async paginar<T>(
+
+        consultar: (
+            desde: number,
+            hasta: number
+        ) => PromiseLike<{
+            data: unknown[] | null;
+            error: unknown;
+        }>
+
+    ): Promise<T[]> {
+
+        const registros: T[] = [];
+
+        let inicio = 0;
+
+        while (true) {
+
+            const { data, error } =
+                await consultar(
+
+                    inicio,
+
+                    inicio + this.limite - 1
+
+                );
+
+            if (error) throw error;
+
+            const filas = (data || []) as T[];
+
+            registros.push(...filas);
+
+            if (filas.length === 0) {
+
+                break;
+
+            }
+
+            inicio += filas.length;
+
+        }
+
+        return registros;
+
+    }
+
+
+    // ==========================================
+    // VALIDAR RANGO DE FECHAS
+    // ==========================================
+
+    private validarRango(
+        rango: RangoFechas
+    ): void {
+
+        const fechaValida = (valor: string) => {
+
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
+
+                return false;
+
+            }
+
+            const fecha = new Date(
+                `${valor}T00:00:00Z`
+            );
+
+            return Number.isFinite(fecha.getTime()) &&
+                fecha.toISOString().slice(0, 10) === valor;
+
+        };
+
+        if (
+            (rango.desde && !fechaValida(rango.desde)) ||
+            (rango.hasta && !fechaValida(rango.hasta))
+        ) {
+
+            throw new Error(
+                'Selecciona fechas válidas.'
+            );
+
+        }
+
+        if (
+            rango.desde &&
+            rango.hasta &&
+            rango.desde > rango.hasta
+        ) {
+
+            throw new Error(
+                'La fecha inicial no puede ser mayor a la fecha final.'
+            );
+
+        }
+
+    }
+
+
+    // ==========================================
+    // FECHAS CON ZONA HORARIA PERU
+    // ==========================================
+
+    private inicioDia(fecha: string): string {
+
+        return `${fecha}T00:00:00-05:00`;
+
+    }
+
+
+    private finDia(fecha: string): string {
+
+        return `${sumarDias(fecha, 1)}T00:00:00-05:00`;
+
+    }
+
+
+    // ==========================================
+    // CONSULTAR VENTAS Y SEPARACIONES
+    // ==========================================
+
+    async consultarVentas(
+
+        filtros: FiltrosReporte,
+
+        rango: RangoFechas = obtenerRango(filtros)
+
+    ): Promise<Venta[]> {
+
+        this.validarRango(rango);
+
+        return this.paginar<Venta>(
+
+            (desde, hasta) => {
+
+                let query = this.c
+
+                    .from('ventas')
+
+                    .select(`
+                        *,
+                        items:venta_items(*),
+                        abonos:venta_abonos(*)
+                    `);
+
+
+                // TIPO DE OPERACION
+
+                if (filtros.tipo) {
+
+                    query = query.eq(
+                        'tipo',
+                        filtros.tipo
+                    );
+
+                }
+
+
+                // CANAL COMERCIAL
+
+                if (filtros.canal) {
+
+                    query = query.eq(
+                        'canal',
+                        filtros.canal
+                    );
+
+                }
+
+
+                // ESTADO DE ENTREGA
+
+                if (filtros.estado) {
+
+                    query = query.eq(
+                        'estado_entrega',
+                        filtros.estado
+                    );
+
+                }
+
+
+                // FECHA INICIAL
+
+                if (rango.desde) {
+
+                    query = query.gte(
+                        'fecha_venta',
+                        rango.desde
+                    );
+
+                }
+
+
+                // FECHA FINAL
+
+                if (rango.hasta) {
+
+                    query = query.lte(
+                        'fecha_venta',
+                        rango.hasta
+                    );
+
+                }
+
+
+                return query
+
+                    .order('fecha_venta', {
+                        ascending: false
+                    })
+
+                    .order('numero', {
+                        ascending: false
+                    })
+
+                    .order('id', {
+                        ascending: false
+                    })
+
+                    .range(desde, hasta);
+
+            }
+
+        );
+
+    }
+
+
+    // ==========================================
+    // CONSULTAR MOVIMIENTOS
+    // ==========================================
+
+    async consultarMovimientos(
+
+        filtros: FiltrosReporte,
+
+        rango: RangoFechas = obtenerRango(filtros)
+
+    ): Promise<MovimientoReporte[]> {
+
+        this.validarRango(rango);
+
+        return this.paginar<MovimientoReporte>(
+
+            (desde, hasta) => {
+
+                let query = this.c
+
+                    .from('movimientos')
+
+                    .select(`
+                        id,
+                        numero,
+                        tipo,
+                        emisor,
+                        receptor,
+                        responsable,
+                        observaciones,
+                        items,
+                        moneda,
+                        incluye_igv,
+                        creado_at,
+                        recibido_at,
+                        recibido_por,
+                        observacion_recepcion,
+                        vence_at
+                    `);
+
+
+                // PASE / PRESTAMO / VENTA
+
+                if (filtros.tipo) {
+
+                    query = query.eq(
+                        'tipo',
+                        filtros.tipo
+                    );
+
+                }
+
+
+                // MONEDA USD / PEN
+
+                if (filtros.moneda) {
+
+                    query = query.eq(
+                        'moneda',
+                        filtros.moneda
+                    );
+
+                }
+
+
+                // MOVIMIENTOS RECIBIDOS
+
+                if (filtros.estado === 'RECIBIDO') {
+
+                    query = query.not(
+                        'recibido_at',
+                        'is',
+                        null
+                    );
+
+                }
+
+
+                // MOVIMIENTOS PENDIENTES
+
+                if (filtros.estado === 'PENDIENTE') {
+
+                    query = query.is(
+                        'recibido_at',
+                        null
+                    );
+
+                }
+
+
+                // FECHA INICIAL
+
+                if (rango.desde) {
+
+                    query = query.gte(
+
+                        'creado_at',
+
+                        this.inicioDia(rango.desde)
+
+                    );
+
+                }
+
+
+                // FECHA FINAL
+
+                if (rango.hasta) {
+
+                    query = query.lt(
+
+                        'creado_at',
+
+                        this.finDia(rango.hasta)
+
+                    );
+
+                }
+
+
+                return query
+
+                    .order('creado_at', {
+                        ascending: false
+                    })
+
+                    .order('id', {
+                        ascending: false
+                    })
+
+                    .range(desde, hasta);
+
+            }
+
+        );
+
+    }
+
+
+    // ==========================================
+    // CONSULTAR ABONOS
+    // ==========================================
+
+    async consultarAbonos(
+
+        filtros: FiltrosReporte,
+
+        rango: RangoFechas = obtenerRango(filtros)
+
+    ): Promise<AbonoReporte[]> {
+
+        this.validarRango(rango);
+
+        const registros =
+            await this.paginar<AbonoRelacionado>(
+
+                (desde, hasta) => {
+
+                    let query = this.c
+
+                        .from('venta_abonos')
+
+                        .select(`
+                            *,
+                            venta:ventas!inner(
+                                numero,
+                                canal,
+                                tipo,
+                                nombres,
+                                apellidos,
+                                fecha_venta
+                            )
+                        `);
+
+
+                    // CANAL COMERCIAL
+
+                    if (filtros.canal) {
+
+                        query = query.eq(
+                            'venta.canal',
+                            filtros.canal
+                        );
+
+                    }
+
+
+                    // TIPO DE OPERACION
+
+                    if (filtros.tipo) {
+
+                        query = query.eq(
+                            'venta.tipo',
+                            filtros.tipo
+                        );
+
+                    }
+
+
+                    // FECHA DEL ABONO
+
+                    if (rango.desde) {
+
+                        query = query.gte(
+
+                            'creado_at',
+
+                            this.inicioDia(rango.desde)
+
+                        );
+
+                    }
+
+
+                    if (rango.hasta) {
+
+                        query = query.lt(
+
+                            'creado_at',
+
+                            this.finDia(rango.hasta)
+
+                        );
+
+                    }
+
+
+                    return query
+
+                        .order('creado_at', {
+                            ascending: false
+                        })
+
+                        .order('id', {
+                            ascending: false
+                        })
+
+                        .range(desde, hasta);
+
+                }
+
+            );
+
+
+        // CONVERTIR AL MODELO ABONO REPORTE
+
+        return registros.map(registro => {
+
+            const { venta, ...abono } = registro;
+
+            return {
+
+                ...abono,
+
+                numero_venta: venta.numero,
+
+                canal: venta.canal,
+
+                cliente:
+                    `${venta.nombres} ${venta.apellidos}`,
+
+                tipo: venta.tipo
+
+            };
+
+        });
+
+    }
+
+
+    // ==========================================
+    // CONSULTAR PRODUCTOS VENDIDOS
+    // ==========================================
+
+    async consultarProductos(): Promise<ProductoReporte[]> {
+
+        const registros =
+            await this.paginar<ProductoRelacionado>(
+
+                (desde, hasta) => {
+
+                    return this.c
+
+                        .from('venta_items')
+
+                        .select(`
+                            *,
+                            venta:ventas!inner(
+                                numero,
+                                canal,
+                                tipo,
+                                nombres,
+                                apellidos,
+                                fecha_venta
+                            )
+                        `)
+
+                        .order('id', {
+                            ascending: true
+                        })
+
+                        .range(desde, hasta);
+
+                }
+
+            );
+
+
+        return registros.map(registro => {
+
+            const { venta, ...producto } = registro;
+
+            return {
+
+                ...producto,
+
+                numero_venta: venta.numero,
+
+                fecha_venta: venta.fecha_venta,
+
+                canal: venta.canal
+
+            };
+
+        });
+
+    }
+
+
+    // ==========================================
+    // GENERAR REPORTE SEGUN MODULO
+    // ==========================================
+
+    async consultar(
+
+        filtros: FiltrosReporte
+
+    ): Promise<ResultadoReporte> {
+
+        const configuracion = { ...filtros };
+
+        if (
+            configuracion.periodo === 'PERSONALIZADO' &&
+            (!configuracion.desde || !configuracion.hasta)
+        ) {
+
+            throw new Error(
+                'Completa las fechas del reporte.'
+            );
+
+        }
+
+        const rango = obtenerRango(configuracion);
+
+        this.validarRango(rango);
+
+
+        const resultado: ResultadoReporte = {
+
+            modulo: configuracion.modulo,
+
+            filtros: configuracion,
+
+            rango,
+
+            ventas: [],
+
+            movimientos: [],
+
+            abonos: [],
+
+            cantidad: 0,
+
+            generado_at: new Date().toISOString()
+
+        };
+
+
+        switch (configuracion.modulo) {
+
+
+            // VENTAS Y SEPARACIONES
+
+            case 'VENTAS':
+
+                resultado.ventas =
+                    await this.consultarVentas(
+                        configuracion,
+                        rango
+                    );
+
+                resultado.cantidad =
+                    resultado.ventas.length;
+
+                break;
+
+
+            // MOVIMIENTOS
+
+            case 'MOVIMIENTOS':
+
+                resultado.movimientos =
+                    await this.consultarMovimientos(
+                        configuracion,
+                        rango
+                    );
+
+                resultado.cantidad =
+                    resultado.movimientos.length;
+
+                break;
+
+
+            // ABONOS
+
+            case 'ABONOS':
+
+                resultado.abonos =
+                    await this.consultarAbonos(
+                        configuracion,
+                        rango
+                    );
+
+                resultado.cantidad =
+                    resultado.abonos.length;
+
+                break;
+
+        }
+
+        return resultado;
+
+    }
+
+
+    // ==========================================
+    // EXPORTACION GENERAL DE INFORMACION
+    // ==========================================
+
+    async obtenerDataGeneral(): Promise<DataGeneral> {
+
+        const filtros: FiltrosReporte = {
+
+            ...filtrosIniciales(),
+
+            periodo: 'TODOS',
+
+            tipo: '',
+
+            canal: '',
+
+            estado: '',
+
+            desde: '',
+
+            hasta: '',
+
+            moneda: ''
+
+        };
+
+
+        // CONSULTAS EN PARALELO
+
+        const [
+
+            ventas,
+
+            productos,
+
+            abonos,
+
+            movimientos
+
+        ] = await Promise.all([
+
+            this.consultarVentas({
+                ...filtros,
+                modulo: 'VENTAS'
+            }),
+
+            this.consultarProductos(),
+
+            this.consultarAbonos({
+                ...filtros,
+                modulo: 'ABONOS'
+            }),
+
+            this.consultarMovimientos({
+                ...filtros,
+                modulo: 'MOVIMIENTOS'
+            })
+
+        ]);
+
+
+        // RESULTADO GENERAL
+
+        return {
+
+            ventas,
+
+            productos,
+
+            abonos,
+
+            movimientos,
+
+            generado_at: new Date().toISOString()
+
+        };
+
+    }
+
+}

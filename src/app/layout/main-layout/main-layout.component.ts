@@ -1,3 +1,4 @@
+
 import { Component, inject } from '@angular/core';
 
 import {
@@ -127,6 +128,50 @@ import { AuthService } from '../../core/services/auth.service';
                     </mat-menu>
 
 
+                    <!-- MENU DE ADMINISTRACION -->
+
+                    <button
+                        mat-button
+                        class="nav-ventas"
+                        [class.nav-ventas-active]="administracionActiva"
+                        [matMenuTriggerFor]="menuAdministracion">
+
+                        Administración
+
+                        <span class="nav-arrow">▾</span>
+
+                    </button>
+
+
+                    <mat-menu #menuAdministracion="matMenu">
+
+                        <button
+                            mat-menu-item
+                            routerLink="/administracion/graficos">
+
+                            Gráficos y estadísticas
+
+                        </button>
+
+                        <button
+                            mat-menu-item
+                            routerLink="/administracion/reportes">
+
+                            Generar reportes
+
+                        </button>
+
+                        <button
+                            mat-menu-item
+                            routerLink="/administracion/exportar">
+
+                            Exportación general
+
+                        </button>
+
+                    </mat-menu>
+
+
                     <!-- CERRAR SESION -->
 
                     <button
@@ -196,6 +241,27 @@ export class MainLayoutComponent {
     get ventasActivo(): boolean {
 
         return this.r.isActive('/ventas', {
+
+            paths: 'subset',
+
+            queryParams: 'ignored',
+
+            fragment: 'ignored',
+
+            matrixParams: 'ignored'
+
+        });
+
+    }
+
+
+    // ==========================================
+    // MODULO DE ADMINISTRACION ACTIVO
+    // ==========================================
+
+    get administracionActiva(): boolean {
+
+        return this.r.isActive('/administracion', {
 
             paths: 'subset',
 

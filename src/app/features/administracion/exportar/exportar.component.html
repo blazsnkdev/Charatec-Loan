@@ -1,0 +1,439 @@
+
+<!-- ==========================================
+     ENCABEZADO
+========================================== -->
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="eyebrow">
+
+            ADMINISTRACIÓN / EXPORTACIÓN GENERAL
+
+        </div>
+
+        <h1>Exportar data general</h1>
+
+        <p>
+            Descarga y conserva la información comercial
+            registrada en Charatec.
+        </p>
+
+    </div>
+
+
+    <button
+        mat-stroked-button
+        type="button"
+        (click)="restablecer()"
+        [disabled]="busy">
+
+        Restablecer configuración
+
+    </button>
+
+</div>
+
+
+<!-- ==========================================
+     01 / GRUPOS DE INFORMACION
+========================================== -->
+
+<section class="island">
+
+    <div class="section-head">
+
+        <div>
+
+            <h2>01 / Seleccionar información</h2>
+
+            <p class="section-description">
+
+                Selecciona los grupos de información
+                que deseas incluir en la exportación.
+
+            </p>
+
+        </div>
+
+
+        <button
+            mat-stroked-button
+            type="button"
+            (click)="seleccionarTodos()"
+            [disabled]="busy">
+
+            {{ todosSeleccionados
+                ? 'Desmarcar todo'
+                : 'Seleccionar todo' }}
+
+        </button>
+
+    </div>
+
+
+    <div class="grupos-grid">
+
+        @for(g of grupos; track g.clave) {
+
+            <div
+                class="grupo-card"
+                [class.seleccionado]="opciones[g.clave]">
+
+                <div class="grupo-icono">
+
+                    <mat-icon>
+
+                        {{ g.icono }}
+
+                    </mat-icon>
+
+                </div>
+
+
+                <div class="grupo-contenido">
+
+                    <h3 [id]="'grupo-' + g.clave">
+
+                        {{ g.titulo }}
+
+                    </h3>
+
+                    <p [id]="'descripcion-' + g.clave">
+
+                        {{ g.descripcion }}
+
+                    </p>
+
+                </div>
+
+
+                <mat-checkbox
+
+                    [checked]="opciones[g.clave]"
+
+                    [aria-labelledby]="'grupo-' + g.clave"
+
+                    [aria-describedby]="'descripcion-' + g.clave"
+
+                    (change)="cambiarGrupo(
+                        g.clave,
+                        $event.checked
+                    )"
+
+                    [disabled]="busy">
+
+                </mat-checkbox>
+
+            </div>
+
+        }
+
+    </div>
+
+
+    <div class="seleccion-footer">
+
+        <span>
+
+            {{ cantidadSeleccionados }}
+            de
+            {{ grupos.length }}
+            grupos seleccionados.
+
+        </span>
+
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     02 / FORMATO DE EXPORTACION
+========================================== -->
+
+<section class="island">
+
+    <div class="section-head">
+
+        <div>
+
+            <h2>02 / Formato de exportación</h2>
+
+            <p class="section-description">
+
+                Selecciona el formato en el que deseas
+                descargar tu información.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <mat-radio-group
+        class="formatos-grid"
+        aria-label="Formato de exportación"
+        [ngModel]="opciones.formato"
+        (ngModelChange)="cambiarFormato($event)"
+        [disabled]="busy">
+
+        @for(f of formatos; track f.valor) {
+
+            <div
+                class="formato-card"
+                [class.formato-activo]="
+                    opciones.formato === f.valor
+                ">
+
+                <div class="formato-top">
+
+                    <div
+
+                        class="formato-icono"
+
+                        [class.formato-excel]="
+                            f.valor === 'EXCEL'
+                        "
+
+                        [class.formato-csv]="
+                            f.valor === 'CSV'
+                        "
+
+                        [class.formato-json]="
+                            f.valor === 'JSON'
+                        ">
+
+                        {{ f.extension }}
+
+                    </div>
+
+
+                    <mat-radio-button
+                        [value]="f.valor"
+                        [aria-label]="f.titulo">
+
+                    </mat-radio-button>
+
+                </div>
+
+
+                <div class="formato-contenido">
+
+                    <h3>
+
+                        {{ f.titulo }}
+
+                    </h3>
+
+                    <p>
+
+                        {{ f.descripcion }}
+
+                    </p>
+
+                    <span class="formato-extension">
+
+                        Formato .{{ f.extension.toLowerCase() }}
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        }
+
+    </mat-radio-group>
+
+</section>
+
+
+<!-- ==========================================
+     03 / GENERAR EXPORTACION
+========================================== -->
+
+<section class="island">
+
+    <div class="section-head">
+
+        <div>
+
+            <h2>03 / Generar exportación</h2>
+
+            <p class="section-description">
+
+                Revisa la configuración antes de descargar
+                el archivo.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="archivo-preview">
+
+        <div class="archivo-icono">
+
+            <mat-icon>
+
+                description
+
+            </mat-icon>
+
+        </div>
+
+
+        <div class="archivo-info">
+
+            <strong>
+
+                {{ nombreArchivo }}
+
+            </strong>
+
+            <span>
+
+                {{ cantidadSeleccionados }}
+                grupos de información seleccionados.
+
+            </span>
+
+            <small>
+
+                Incluye todos los registros disponibles,
+                sin límite de fechas.
+
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <!-- PROCESANDO -->
+
+    @if(busy) {
+
+        <div class="procesando" role="status">
+
+            <div class="loader"></div>
+
+            <div>
+
+                <strong>Generando exportación</strong>
+
+                <p>{{ etapa }}</p>
+
+            </div>
+
+        </div>
+
+    }
+
+
+    <!-- ERROR -->
+
+    @if(error) {
+
+        <div class="mensaje-error" role="alert">
+
+            {{ error }}
+
+        </div>
+
+    }
+
+
+    <!-- EXITO -->
+
+    @if(mensaje) {
+
+        <div class="mensaje-exito" role="status">
+
+            {{ mensaje }}
+
+        </div>
+
+    }
+
+
+    <!-- ACCIONES -->
+
+    <div class="export-footer">
+
+        <span class="text-muted">
+
+            La exportación no modifica ni elimina
+            los registros del sistema.
+
+        </span>
+
+
+        <button
+            mat-flat-button
+            class="primary"
+            type="button"
+            (click)="descargar()"
+            [disabled]="!puedeExportar">
+
+            <mat-icon>
+
+                download
+
+            </mat-icon>
+
+            {{ busy
+                ? 'Exportando información...'
+                : 'Exportar data general' }}
+
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     INFORMACION CONFIDENCIAL
+========================================== -->
+
+<section class="island seguridad-card">
+
+    <div class="seguridad-icono">
+
+        <mat-icon>
+
+            verified_user
+
+        </mat-icon>
+
+    </div>
+
+
+    <div>
+
+        <h3>Información confidencial</h3>
+
+        <p>
+
+            Los archivos generados contienen información
+            comercial y datos personales de clientes.
+            Consérvalos en una ubicación segura.
+
+        </p>
+
+        <p>
+
+            Esta exportación no sustituye un respaldo
+            completo y restaurable de Supabase.
+
+        </p>
+
+    </div>
+
+</section>

@@ -1,0 +1,759 @@
+
+<!-- ==========================================
+     ENCABEZADO
+========================================== -->
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="eyebrow">
+
+            ADMINISTRACIÓN / REPORTES
+
+        </div>
+
+        <h1>Generar reportes</h1>
+
+        <p>
+            Consulta y exporta la información comercial
+            de Charatec.
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ==========================================
+     01 / FILTROS
+========================================== -->
+
+<section class="island">
+
+    <div class="section-head">
+
+        <div>
+
+            <h2>01 / Filtros del reporte</h2>
+
+            <p class="section-description">
+
+                Selecciona los criterios para generar
+                tu reporte administrativo.
+
+            </p>
+
+        </div>
+
+        <button
+            mat-stroked-button
+            type="button"
+            (click)="limpiarFiltros()"
+            [disabled]="bloqueado">
+
+            Limpiar filtros
+
+        </button>
+
+    </div>
+
+
+    <form (ngSubmit)="consultar()">
+
+        <div class="filtros-grid">
+
+
+            <!-- MODULO -->
+
+            <mat-form-field appearance="outline">
+
+                <mat-label>Módulo</mat-label>
+
+                <mat-select
+                    name="modulo"
+                    [(ngModel)]="filtros.modulo"
+                    (selectionChange)="cambiarModulo()"
+                    [disabled]="bloqueado">
+
+                    @for(m of modulos; track m.valor) {
+
+                        <mat-option [value]="m.valor">
+
+                            {{ m.nombre }}
+
+                        </mat-option>
+
+                    }
+
+                </mat-select>
+
+            </mat-form-field>
+
+
+            <!-- TIPO DE OPERACION -->
+
+            <mat-form-field appearance="outline">
+
+                <mat-label>Tipo de operación</mat-label>
+
+                <mat-select
+                    name="tipo"
+                    [(ngModel)]="filtros.tipo"
+                    (selectionChange)="invalidarResultado()"
+                    [disabled]="bloqueado">
+
+                    <mat-option value="">
+
+                        TODOS
+
+                    </mat-option>
+
+                    @for(t of tiposDisponibles; track t) {
+
+                        <mat-option [value]="t">
+
+                            {{ t === 'SEPARACION'
+                                ? 'SEPARACIÓN'
+                                : t }}
+
+                        </mat-option>
+
+                    }
+
+                </mat-select>
+
+            </mat-form-field>
+
+
+            <!-- MONEDA / CANAL -->
+
+            @if(filtros.modulo === 'MOVIMIENTOS') {
+
+                <mat-form-field appearance="outline">
+
+                    <mat-label>Moneda</mat-label>
+
+                    <mat-select
+                        name="moneda"
+                        [(ngModel)]="filtros.moneda"
+                        (selectionChange)="invalidarResultado()"
+                        [disabled]="bloqueado">
+
+                        <mat-option value="">
+
+                            TODAS
+
+                        </mat-option>
+
+                        <mat-option value="PEN">
+
+                            SOLES - PEN
+
+                        </mat-option>
+
+                        <mat-option value="USD">
+
+                            DÓLARES - USD
+
+                        </mat-option>
+
+                    </mat-select>
+
+                </mat-form-field>
+
+            } @else {
+
+                <mat-form-field appearance="outline">
+
+                    <mat-label>Canal comercial</mat-label>
+
+                    <mat-select
+                        name="canal"
+                        [(ngModel)]="filtros.canal"
+                        (selectionChange)="invalidarResultado()"
+                        [disabled]="bloqueado">
+
+                        <mat-option value="">
+
+                            TODOS
+
+                        </mat-option>
+
+                        @for(c of canales; track c) {
+
+                            <mat-option [value]="c">
+
+                                {{ c }}
+
+                            </mat-option>
+
+                        }
+
+                    </mat-select>
+
+                </mat-form-field>
+
+            }
+
+
+            <!-- ESTADO -->
+
+            <mat-form-field appearance="outline">
+
+                <mat-label>Estado</mat-label>
+
+                <mat-select
+                    name="estado"
+                    [(ngModel)]="filtros.estado"
+                    (selectionChange)="invalidarResultado()"
+                    [disabled]="bloqueado ||
+                        filtros.modulo === 'ABONOS'">
+
+                    <mat-option value="">
+
+                        TODOS
+
+                    </mat-option>
+
+                    @for(e of estadosDisponibles; track e) {
+
+                        <mat-option [value]="e">
+
+                            {{ e }}
+
+                        </mat-option>
+
+                    }
+
+                </mat-select>
+
+            </mat-form-field>
+
+
+            <!-- PERIODO -->
+
+            <mat-form-field appearance="outline">
+
+                <mat-label>Periodo del reporte</mat-label>
+
+                <mat-select
+                    name="periodo"
+                    [(ngModel)]="filtros.periodo"
+                    (selectionChange)="invalidarResultado()"
+                    [disabled]="bloqueado">
+
+                    @for(p of periodos; track p.valor) {
+
+                        <mat-option [value]="p.valor">
+
+                            {{ p.nombre }}
+
+                        </mat-option>
+
+                    }
+
+                </mat-select>
+
+            </mat-form-field>
+
+
+            <!-- MES ESPECIFICO -->
+
+            @if(filtros.periodo === 'MES_ESPECIFICO') {
+
+                <mat-form-field appearance="outline">
+
+                    <mat-label>Mes</mat-label>
+
+                    <mat-select
+                        name="mes"
+                        [(ngModel)]="filtros.mes"
+                        (selectionChange)="invalidarResultado()"
+                        [disabled]="bloqueado">
+
+                        @for(m of meses; track m.valor) {
+
+                            <mat-option [value]="m.valor">
+
+                                {{ m.nombre }}
+
+                            </mat-option>
+
+                        }
+
+                    </mat-select>
+
+                </mat-form-field>
+
+
+                <mat-form-field appearance="outline">
+
+                    <mat-label>Año</mat-label>
+
+                    <mat-select
+                        name="anio"
+                        [(ngModel)]="filtros.anio"
+                        (selectionChange)="invalidarResultado()"
+                        [disabled]="bloqueado">
+
+                        @for(a of anios; track a) {
+
+                            <mat-option [value]="a">
+
+                                {{ a }}
+
+                            </mat-option>
+
+                        }
+
+                    </mat-select>
+
+                </mat-form-field>
+
+            }
+
+
+            <!-- RANGO PERSONALIZADO -->
+
+            @if(filtros.periodo === 'PERSONALIZADO') {
+
+                <mat-form-field appearance="outline">
+
+                    <mat-label>Fecha desde</mat-label>
+
+                    <input
+                        matInput
+                        type="date"
+                        name="desde"
+                        [(ngModel)]="filtros.desde"
+                        (ngModelChange)="invalidarResultado()"
+                        [disabled]="bloqueado"
+                        required>
+
+                </mat-form-field>
+
+
+                <mat-form-field appearance="outline">
+
+                    <mat-label>Fecha hasta</mat-label>
+
+                    <input
+                        matInput
+                        type="date"
+                        name="hasta"
+                        [(ngModel)]="filtros.hasta"
+                        (ngModelChange)="invalidarResultado()"
+                        [min]="filtros.desde"
+                        [disabled]="bloqueado"
+                        required>
+
+                </mat-form-field>
+
+            }
+
+        </div>
+
+
+        <!-- ACCIONES -->
+
+        <div class="filtros-footer">
+
+            <span class="text-muted">
+
+                @switch(filtros.modulo) {
+
+                    @case('VENTAS') {
+
+                        El periodo corresponde a la fecha de venta.
+
+                    }
+
+                    @case('MOVIMIENTOS') {
+
+                        El periodo corresponde a la fecha de registro.
+
+                    }
+
+                    @case('ABONOS') {
+
+                        El periodo corresponde a la fecha real del pago.
+
+                    }
+
+                }
+
+            </span>
+
+            <button
+                mat-flat-button
+                class="primary"
+                type="submit"
+                [disabled]="bloqueado">
+
+                {{ busy
+                    ? 'Consultando...'
+                    : 'Consultar reporte' }}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+
+<!-- ==========================================
+     02 / VISTA PREVIA
+========================================== -->
+
+<section class="island">
+
+    <div class="section-head">
+
+        <div>
+
+            <h2>02 / Vista previa del reporte</h2>
+
+            <p class="section-description">
+
+                {{ nombreModulo }} · {{ rangoTexto }}
+
+            </p>
+
+        </div>
+
+
+        <!-- EXPORTACIONES -->
+
+        <div class="export-actions">
+
+            <button
+                mat-flat-button
+                type="button"
+                class="excel-button"
+                (click)="exportarExcel()"
+                [disabled]="!puedeExportar">
+
+                {{ exportando === 'EXCEL'
+                    ? 'Generando Excel...'
+                    : 'Exportar Excel' }}
+
+            </button>
+
+
+            <button
+                mat-flat-button
+                type="button"
+                class="primary"
+                (click)="exportarPDF()"
+                [disabled]="!puedeExportar">
+
+                {{ exportando === 'PDF'
+                    ? 'Generando PDF...'
+                    : 'Exportar PDF' }}
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- MENSAJES -->
+
+    @if(error) {
+
+        <div class="mensaje-error" role="alert">
+
+            {{ error }}
+
+        </div>
+
+    }
+
+
+    @if(mensaje) {
+
+        <div class="mensaje-exito" role="status">
+
+            {{ mensaje }}
+
+        </div>
+
+    }
+
+
+    <!-- CARGANDO -->
+
+    @if(busy) {
+
+        <div class="estado-vacio">
+
+            <div class="loader"></div>
+
+            <strong>Consultando información...</strong>
+
+            <span>
+
+                Recuperando los registros del periodo seleccionado.
+
+            </span>
+
+        </div>
+
+
+    } @else if(!resultado) {
+
+
+        <!-- ESTADO INICIAL -->
+
+        <div class="estado-vacio">
+
+            <strong>Genera un reporte</strong>
+
+            <span>
+
+                Selecciona los filtros y pulsa Consultar reporte.
+
+            </span>
+
+        </div>
+
+
+    } @else if(!resultado.cantidad) {
+
+
+        <!-- SIN RESULTADOS -->
+
+        <div class="estado-vacio">
+
+            <strong>No se encontraron registros</strong>
+
+            <span>
+
+                Modifica los filtros o selecciona otro periodo.
+
+            </span>
+
+        </div>
+
+
+    } @else {
+
+
+        <!-- INFORMACION DEL REPORTE -->
+
+        <div class="reporte-info">
+
+            <span>
+
+                {{ resultado.cantidad }} registros encontrados
+
+            </span>
+
+            <span>
+
+                La exportación incluye todos los registros consultados.
+
+            </span>
+
+        </div>
+
+
+        <!-- TABLA -->
+
+        <div class="tabla-wrapper">
+
+            <table class="tabla-reporte">
+
+                <thead>
+
+                    <tr>
+
+                        @for(c of columnas; track c.titulo) {
+
+                            <th [class.align-right]="c.numerica">
+
+                                {{ c.titulo }}
+
+                            </th>
+
+                        }
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @for(f of filasVisibles; track f.id) {
+
+                        <tr>
+
+                            @for(
+                                celda of f.celdas;
+                                track $index;
+                                let i = $index
+                            ) {
+
+                                <td
+                                    [class.align-right]="
+                                        columnas[i].numerica
+                                    ">
+
+                                    <span
+
+                                        [class.estado-pendiente]="
+                                            celda === 'PENDIENTE' ||
+                                            celda === 'PARCIAL'
+                                        "
+
+                                        [class.estado-completo]="
+                                            celda === 'PAGADO' ||
+                                            celda === 'ENTREGADO' ||
+                                            celda === 'RECIBIDO'
+                                        "
+
+                                        [class.estado-cancelado]="
+                                            celda === 'CANCELADO'
+                                        ">
+
+                                        {{ celda }}
+
+                                    </span>
+
+                                </td>
+
+                            }
+
+                        </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- PAGINACION -->
+
+        <mat-paginator
+            [length]="filas.length"
+            [pageIndex]="pagina"
+            [pageSize]="tamanioPagina"
+            [pageSizeOptions]="tamaniosPagina"
+            (page)="cambiarPagina($event)"
+            showFirstLastButtons
+            aria-label="Paginación del reporte">
+
+        </mat-paginator>
+
+
+        <!-- NOTA DEL REPORTE -->
+
+        <div class="nota-reporte">
+
+            @switch(resultado.modulo) {
+
+                @case('VENTAS') {
+
+                    Los totales de las exportaciones excluyen
+                    las ventas canceladas. Los abonos corresponden
+                    al acumulado de las ventas seleccionadas.
+
+                }
+
+                @case('MOVIMIENTOS') {
+
+                    Los importes se conservan en su moneda original.
+                    No se realiza conversión entre soles y dólares.
+
+                }
+
+                @case('ABONOS') {
+
+                    Los importes corresponden a los pagos
+                    registrados en el periodo seleccionado.
+
+                }
+
+            }
+
+        </div>
+
+    }
+
+</section>
+
+
+<!-- ==========================================
+     INFORMACION DE EXPORTACIONES
+========================================== -->
+
+<div class="formatos-grid">
+
+    <section class="island formato-card">
+
+        <div class="formato-icono excel-icono">
+
+            XLSX
+
+        </div>
+
+        <div>
+
+            <h3>Microsoft Excel</h3>
+
+            <p>
+
+                Archivo editable con encabezados,
+                filtros, totales y hojas independientes.
+
+            </p>
+
+            <span class="formato-extension">
+
+                Formato .xlsx
+
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <section class="island formato-card">
+
+        <div class="formato-icono pdf-icono">
+
+            PDF
+
+        </div>
+
+        <div>
+
+            <h3>Reporte corporativo</h3>
+
+            <p>
+
+                Documento A4 horizontal con logo,
+                filtros aplicados y numeración de páginas.
+
+            </p>
+
+            <span class="formato-extension">
+
+                Formato .pdf
+
+            </span>
+
+        </div>
+
+    </section>
+
+</div>

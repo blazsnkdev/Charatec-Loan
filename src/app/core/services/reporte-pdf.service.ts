@@ -1,0 +1,1381 @@
+
+import { Injectable } from '@angular/core';
+
+import { jsPDF } from 'jspdf';
+
+import autoTable from 'jspdf-autotable';
+
+import {
+    totalAbonado,
+    saldoVenta,
+    estadoPago
+} from '../models/venta.model';
+
+import {
+    ResultadoReporte,
+    formatoFechaReporte,
+    formatoImporte,
+    fechaActualPeru
+} from '../models/reporte.model';
+
+import {
+    total
+} from '../models/movimiento.model';
+
+
+type Color = [number, number, number];
+
+type Fila = (string | number)[];
+
+
+interface TablaReporte {
+
+    encabezados: string[];
+
+    filas: Fila[];
+
+    columnas: Record<number, {
+        cellWidth?: number;
+        halign?: 'left' | 'center' | 'right';
+        fillColor?: Color;
+    }>;
+
+    totales: {
+        etiqueta: string;
+        importe: string;
+    }[];
+
+}
+
+
+@Injectable({
+    providedIn: 'root'
+})
+export class ReportePdfService {
+
+
+    // ==========================================
+    // COLORES CORPORATIVOS
+    // ==========================================
+
+    private readonly rojo: Color =
+        [200, 16, 46];
+
+    private readonly negro: Color =
+        [32, 32, 32];
+
+    private readonly gris: Color =
+        [242, 242, 242];
+
+    private readonly plomo: Color =
+        [105, 105, 105];
+
+
+    // ==========================================
+    // CARGAR LOGO CORPORATIVO
+    // ==========================================
+
+    private cargarLogo(): Promise<HTMLImageElement> {
+
+        return new Promise((resolve, reject) => {
+
+            const img = new Image();
+
+            img.onload = () => resolve(img);
+
+            img.onerror = () =>
+                reject(new Error('Logo no disponible'));
+
+            img.src = '/logo-separacion.png';
+
+        });
+
+    }
+
+
+    // ==========================================
+    // FORMATO DE NUMERO
+    // ==========================================
+
+    private numero(valor: number): string {
+
+        return String(valor).padStart(6, '0');
+
+    }
+
+
+    // ==========================================
+    // SUMAR IMPORTES
+    // ==========================================
+
+    private sumar(valores: number[]): number {
+
+        return valores.reduce(
+
+            (suma, valor) =>
+
+                suma + Math.round(Number(valor) * 100),
+
+            0
+
+        ) / 100;
+
+    }
+
+
+    // ==========================================
+    // TITULO DEL REPORTE
+    // ==========================================
+
+    private titulo(reporte: ResultadoReporte): string {
+
+        switch (reporte.modulo) {
+
+            case 'VENTAS':
+
+                return 'REPORTE DE VENTAS Y SEPARACIONES';
+
+            case 'MOVIMIENTOS':
+
+                return 'REPORTE DE MOVIMIENTOS';
+
+            case 'ABONOS':
+
+                return 'REPORTE DE ABONOS';
+
+        }
+
+    }
+
+
+    // ==========================================
+    // REPORTE DE VENTAS
+    // ==========================================
+
+    private tablaVentas(
+
+        reporte: ResultadoReporte
+
+    ): TablaReporte {
+
+        const activas = reporte.ventas.filter(
+
+            v => v.estado_entrega !== 'CANCELADO'
+
+        );
+
+        return {
+
+            encabezados: [
+
+                'N.º',
+
+                'Fecha',
+
+                'Canal / Tipo',
+
+                'Cliente',
+
+                'Responsable',
+
+                'Total S/',
+
+                'Abonado S/',
+
+                'Saldo S/',
+
+                'Pago',
+
+                'Entrega'
+
+            ],
+
+
+            filas: reporte.ventas.map(v => [
+
+                this.numero(v.numero),
+
+                formatoFechaReporte(v.fecha_venta),
+
+                `${v.canal}\n${v.tipo}`,
+
+                `${v.nombres} ${v.apellidos}\n` +
+                `${v.tipo_documento}: ${v.documento}`,
+
+                v.responsable,
+
+                formatoImporte(Number(v.total)),
+
+                formatoImporte(totalAbonado(v)),
+
+                v.estado_entrega === 'CANCELADO'
+
+                    ? '—'
+
+                    : formatoImporte(saldoVenta(v)),
+
+                estadoPago(v),
+
+                v.estado_entrega
+
+            ]),
+
+
+            columnas: {
+
+                0: {
+                    cellWidth: 15
+                },
+
+                1: {
+                    cellWidth: 22
+                },
+
+                2: {
+                    cellWidth: 31
+                },
+
+                3: {
+                    cellWidth: 43
+                },
+
+                4: {
+                    cellWidth: 32
+                },
+
+                5: {
+                    cellWidth: 29,
+                    halign: 'right'
+                },
+
+                6: {
+                    cellWidth: 28,
+                    halign: 'right'
+                },
+
+                7: {
+                    cellWidth: 29,
+                    halign: 'right',
+                    fillColor: this.gris
+                },
+
+                8: {
+                    cellWidth: 20,
+                    halign: 'center'
+                },
+
+                9: {
+                    cellWidth: 24,
+                    halign: 'center'
+                }
+
+            },
+
+
+            totales: [
+
+                {
+
+                    etiqueta: 'IMPORTE COMERCIAL',
+
+                    importe: formatoImporte(
+
+                        this.sumar(
+
+                            activas.map(
+                                v => Number(v.total)
+                            )
+
+                        )
+
+                    )
+
+                },
+
+                {
+
+                    etiqueta: 'TOTAL ABONADO',
+
+                    importe: formatoImporte(
+
+                        this.sumar(
+
+                            activas.map(
+                                v => totalAbonado(v)
+                            )
+
+                        )
+
+                    )
+
+                },
+
+                {
+
+                    etiqueta: 'SALDO PENDIENTE',
+
+                    importe: formatoImporte(
+
+                        this.sumar(
+
+                            activas.map(
+                                v => saldoVenta(v)
+                            )
+
+                        )
+
+                    )
+
+                }
+
+            ]
+
+        };
+
+    }
+
+
+    // ==========================================
+    // REPORTE DE MOVIMIENTOS
+    // ==========================================
+
+    private tablaMovimientos(
+
+        reporte: ResultadoReporte
+
+    ): TablaReporte {
+
+        const movimientos = reporte.movimientos;
+
+
+        const totales = (['PEN', 'USD'] as const)
+
+            .filter(moneda =>
+
+                movimientos.some(
+
+                    m => (m.moneda || 'USD') === moneda
+
+                )
+
+            )
+
+            .map(moneda => ({
+
+                etiqueta: `TOTAL MOVIMIENTOS ${moneda}`,
+
+                importe: formatoImporte(
+
+                    this.sumar(
+
+                        movimientos
+
+                            .filter(
+
+                                m => (m.moneda || 'USD') === moneda
+
+                            )
+
+                            .map(m => total(m))
+
+                    ),
+
+                    moneda
+
+                )
+
+            }));
+
+
+        return {
+
+            encabezados: [
+
+                'N.º',
+
+                'Tipo',
+
+                'Fecha de registro',
+
+                'Emisor',
+
+                'Receptor',
+
+                'Responsable',
+
+                'Unidades',
+
+                'Moneda',
+
+                'Importe',
+
+                'Estado'
+
+            ],
+
+
+            filas: movimientos.map(m => [
+
+                this.numero(m.numero),
+
+                m.tipo,
+
+                formatoFechaReporte(m.creado_at),
+
+                m.emisor,
+
+                m.receptor,
+
+                m.responsable,
+
+                (m.items || []).reduce(
+
+                    (suma, i) => suma + i.cantidad,
+
+                    0
+
+                ),
+
+                m.moneda || 'USD',
+
+                formatoImporte(
+
+                    total(m),
+
+                    m.moneda || 'USD'
+
+                ),
+
+                m.recibido_at
+
+                    ? 'RECIBIDO'
+
+                    : 'PENDIENTE'
+
+            ]),
+
+
+            columnas: {
+
+                0: {
+                    cellWidth: 16
+                },
+
+                1: {
+                    cellWidth: 23
+                },
+
+                2: {
+                    cellWidth: 35
+                },
+
+                3: {
+                    cellWidth: 36
+                },
+
+                4: {
+                    cellWidth: 36
+                },
+
+                5: {
+                    cellWidth: 33
+                },
+
+                6: {
+                    cellWidth: 18,
+                    halign: 'center'
+                },
+
+                7: {
+                    cellWidth: 18,
+                    halign: 'center'
+                },
+
+                8: {
+                    cellWidth: 33,
+                    halign: 'right',
+                    fillColor: this.gris
+                },
+
+                9: {
+                    cellWidth: 25,
+                    halign: 'center'
+                }
+
+            },
+
+            totales
+
+        };
+
+    }
+
+
+    // ==========================================
+    // REPORTE DE ABONOS
+    // ==========================================
+
+    private tablaAbonos(
+
+        reporte: ResultadoReporte
+
+    ): TablaReporte {
+
+        return {
+
+            encabezados: [
+
+                'N.º venta',
+
+                'Fecha y hora',
+
+                'Canal',
+
+                'Tipo',
+
+                'Cliente',
+
+                'Medio de pago',
+
+                'N.º operación',
+
+                'Monto S/'
+
+            ],
+
+
+            filas: reporte.abonos.map(a => [
+
+                this.numero(a.numero_venta),
+
+                formatoFechaReporte(a.creado_at),
+
+                a.canal,
+
+                a.tipo,
+
+                a.cliente,
+
+                a.medio_pago,
+
+                a.numero_operacion || '—',
+
+                formatoImporte(Number(a.monto))
+
+            ]),
+
+
+            columnas: {
+
+                0: {
+                    cellWidth: 20
+                },
+
+                1: {
+                    cellWidth: 37
+                },
+
+                2: {
+                    cellWidth: 33
+                },
+
+                3: {
+                    cellWidth: 27
+                },
+
+                4: {
+                    cellWidth: 49
+                },
+
+                5: {
+                    cellWidth: 37
+                },
+
+                6: {
+                    cellWidth: 38
+                },
+
+                7: {
+                    cellWidth: 32,
+                    halign: 'right',
+                    fillColor: this.gris
+                }
+
+            },
+
+
+            totales: [
+
+                {
+
+                    etiqueta: 'TOTAL ABONOS DEL PERIODO',
+
+                    importe: formatoImporte(
+
+                        this.sumar(
+
+                            reporte.abonos.map(
+
+                                a => Number(a.monto)
+
+                            )
+
+                        )
+
+                    )
+
+                }
+
+            ]
+
+        };
+
+    }
+
+
+    // ==========================================
+    // OBTENER TABLA SEGUN MODULO
+    // ==========================================
+
+    private obtenerTabla(
+
+        reporte: ResultadoReporte
+
+    ): TablaReporte {
+
+        switch (reporte.modulo) {
+
+            case 'VENTAS':
+
+                return this.tablaVentas(reporte);
+
+            case 'MOVIMIENTOS':
+
+                return this.tablaMovimientos(reporte);
+
+            case 'ABONOS':
+
+                return this.tablaAbonos(reporte);
+
+        }
+
+    }
+
+
+    // ==========================================
+    // GENERAR REPORTE PDF
+    // ==========================================
+
+    async descargar(
+
+        reporte: ResultadoReporte
+
+    ): Promise<void> {
+
+        if (!reporte.cantidad) {
+
+            throw new Error(
+
+                'No existen registros para exportar.'
+
+            );
+
+        }
+
+
+        const d = new jsPDF({
+
+            orientation: 'landscape',
+
+            unit: 'mm',
+
+            format: 'a4'
+
+        });
+
+
+        const anchoPagina =
+            d.internal.pageSize.getWidth();
+
+        const altoPagina =
+            d.internal.pageSize.getHeight();
+
+        const margen = 12;
+
+        const derecha = anchoPagina - margen;
+
+        const ancho = derecha - margen;
+
+        const tabla = this.obtenerTabla(reporte);
+
+
+        // ======================================
+        // LOGO SUPERIOR IZQUIERDO
+        // ======================================
+
+        try {
+
+            const logo = await this.cargarLogo();
+
+            const proporcion =
+
+                logo.naturalWidth /
+
+                logo.naturalHeight;
+
+            const logoAncho = Math.min(
+
+                75,
+
+                30 * proporcion
+
+            );
+
+            const logoAlto =
+
+                logoAncho / proporcion;
+
+
+            d.addImage(
+
+                logo,
+
+                'PNG',
+
+                margen,
+
+                9,
+
+                logoAncho,
+
+                logoAlto
+
+            );
+
+        } catch {
+
+            d.setFont('helvetica', 'bold');
+
+            d.setFontSize(24);
+
+            d.setTextColor(...this.negro);
+
+            d.text(
+
+                'CHARATEC',
+
+                margen,
+
+                22
+
+            );
+
+            d.setFontSize(8);
+
+            d.setFont('helvetica', 'normal');
+
+            d.text(
+
+                'TECNOLOGÍA EN TUS MANOS',
+
+                margen,
+
+                28
+
+            );
+
+        }
+
+
+        // ======================================
+        // TITULO SUPERIOR DERECHO
+        // ======================================
+
+        d.setFont('helvetica', 'bold');
+
+        d.setFontSize(15);
+
+        d.setTextColor(...this.rojo);
+
+        d.text(
+
+            this.titulo(reporte),
+
+            derecha,
+
+            15,
+
+            { align: 'right' }
+
+        );
+
+
+        d.setFont('helvetica', 'normal');
+
+        d.setFontSize(10);
+
+        d.setTextColor(...this.plomo);
+
+        d.text(
+
+            'Sistema interno de gestión comercial',
+
+            derecha,
+
+            22,
+
+            { align: 'right' }
+
+        );
+
+
+        d.setFontSize(9);
+
+        d.text(
+
+            `Generado: ${formatoFechaReporte(reporte.generado_at)}`,
+
+            derecha,
+
+            28,
+
+            { align: 'right' }
+
+        );
+
+
+        // ======================================
+        // DIVISOR
+        // ======================================
+
+        d.setDrawColor(220);
+
+        d.setLineWidth(0.25);
+
+        d.line(
+
+            margen,
+
+            43,
+
+            derecha,
+
+            43
+
+        );
+
+
+        // ======================================
+        // FILTROS DEL REPORTE
+        // ======================================
+
+        const filtros = reporte.filtros;
+
+        const datosIzquierda = [
+
+            `Tipo: ${filtros.tipo || 'TODOS'}`,
+
+            `Canal: ${
+                reporte.modulo === 'MOVIMIENTOS'
+                    ? 'No aplica'
+                    : filtros.canal || 'TODOS'
+            }`,
+
+            `Estado: ${
+                reporte.modulo === 'ABONOS'
+                    ? 'No aplica'
+                    : filtros.estado || 'TODOS'
+            }`
+
+        ];
+
+
+        const datosDerecha = [
+
+            `Desde: ${
+                reporte.rango.desde
+
+                    ? formatoFechaReporte(
+                        reporte.rango.desde
+                    )
+
+                    : 'Sin límite'
+            }`,
+
+            `Hasta: ${
+                reporte.rango.hasta
+
+                    ? formatoFechaReporte(
+                        reporte.rango.hasta
+                    )
+
+                    : 'Sin límite'
+            }`,
+
+            `Registros encontrados: ${reporte.cantidad}`
+
+        ];
+
+
+        if (reporte.modulo === 'MOVIMIENTOS') {
+
+            datosIzquierda.push(
+
+                `Moneda: ${filtros.moneda || 'TODAS'}`
+
+            );
+
+        }
+
+
+        d.setFontSize(9);
+
+        d.setTextColor(...this.negro);
+
+        let yIzquierda = 50;
+
+        let yDerecha = 50;
+
+
+        for (const dato of datosIzquierda) {
+
+            const lineas = d.splitTextToSize(
+
+                dato,
+
+                ancho / 2 - 8
+
+            ) as string[];
+
+            d.text(
+
+                lineas,
+
+                margen,
+
+                yIzquierda
+
+            );
+
+            yIzquierda += lineas.length * 5;
+
+        }
+
+
+        for (const dato of datosDerecha) {
+
+            d.text(
+
+                dato,
+
+                derecha,
+
+                yDerecha,
+
+                { align: 'right' }
+
+            );
+
+            yDerecha += 5;
+
+        }
+
+
+        // ======================================
+        // TABLA PRINCIPAL
+        // ======================================
+
+        autoTable(d, {
+
+            startY: Math.max(
+
+                yIzquierda,
+
+                yDerecha
+
+            ) + 4,
+
+
+            head: [
+                tabla.encabezados
+            ],
+
+
+            body: tabla.filas,
+
+
+            theme: 'striped',
+
+
+            headStyles: {
+
+                fillColor: this.negro,
+
+                textColor: [255, 255, 255],
+
+                fontStyle: 'bold',
+
+                fontSize: 8.5,
+
+                cellPadding: 3
+
+            },
+
+
+            styles: {
+
+                font: 'helvetica',
+
+                fontSize: 8,
+
+                cellPadding: 2.5,
+
+                overflow: 'linebreak',
+
+                valign: 'middle',
+
+                textColor: this.negro,
+
+                lineColor: [220, 220, 220],
+
+                lineWidth: {
+                    bottom: 0.2
+                }
+
+            },
+
+
+            alternateRowStyles: {
+
+                fillColor: this.gris
+
+            },
+
+
+            columnStyles: tabla.columnas,
+
+
+            rowPageBreak: 'avoid',
+
+            showHead: 'everyPage',
+
+
+            margin: {
+
+                top: 22,
+
+                left: margen,
+
+                right: margen,
+
+                bottom: 20
+
+            },
+
+
+            didDrawPage: () => {
+
+                if (d.getCurrentPageInfo().pageNumber > 1) {
+
+                    d.setFont('helvetica', 'bold');
+
+                    d.setFontSize(10);
+
+                    d.setTextColor(...this.negro);
+
+                    d.text(
+
+                        'CHARATEC',
+
+                        margen,
+
+                        12
+
+                    );
+
+                    d.setFontSize(9);
+
+                    d.setTextColor(...this.rojo);
+
+                    d.text(
+
+                        this.titulo(reporte),
+
+                        derecha,
+
+                        12,
+
+                        { align: 'right' }
+
+                    );
+
+                }
+
+            }
+
+        });
+
+
+        let y = (
+
+            d as unknown as {
+
+                lastAutoTable: {
+
+                    finalY: number
+
+                }
+
+            }
+
+        ).lastAutoTable.finalY + 6;
+
+
+        // ======================================
+        // CONTROL DE PAGINACION
+        // ======================================
+
+        const espacio = (altura: number) => {
+
+            if (y + altura > altoPagina - 20) {
+
+                d.addPage();
+
+                y = 15;
+
+            }
+
+        };
+
+
+        // ======================================
+        // RESUMEN DE TOTALES
+        // ======================================
+
+        const altoFila = 10;
+
+        const anchoResumen = 105;
+
+        const inicioResumen =
+
+            derecha - anchoResumen;
+
+
+        espacio(
+
+            tabla.totales.length * altoFila + 12
+
+        );
+
+
+        d.setFont('helvetica', 'normal');
+
+        d.setFontSize(9);
+
+        d.setTextColor(...this.plomo);
+
+        d.text(
+
+            `Total de registros: ${reporte.cantidad}`,
+
+            margen,
+
+            y + 6
+
+        );
+
+
+        tabla.totales.forEach((t, indice) => {
+
+            const destacado =
+
+                indice === tabla.totales.length - 1;
+
+
+            d.setFillColor(
+
+                ...(destacado
+
+                    ? this.rojo
+
+                    : this.gris)
+
+            );
+
+
+            d.rect(
+
+                inicioResumen,
+
+                y,
+
+                anchoResumen,
+
+                altoFila,
+
+                'F'
+
+            );
+
+
+            d.setFont('helvetica', 'bold');
+
+            d.setFontSize(destacado ? 10 : 9);
+
+
+            d.setTextColor(
+
+                ...(destacado
+
+                    ? [255, 255, 255] as Color
+
+                    : this.negro)
+
+            );
+
+
+            d.text(
+
+                t.etiqueta,
+
+                inicioResumen + 3,
+
+                y + 6.5
+
+            );
+
+
+            d.text(
+
+                t.importe,
+
+                derecha - 3,
+
+                y + 6.5,
+
+                { align: 'right' }
+
+            );
+
+
+            y += altoFila;
+
+        });
+
+
+        // ======================================
+        // NOTAS DEL REPORTE
+        // ======================================
+
+        y += 8;
+
+        espacio(16);
+
+
+        const nota =
+
+            reporte.modulo === 'VENTAS'
+
+                ? 'Los totales excluyen operaciones canceladas. Los abonos corresponden al acumulado de las ventas seleccionadas.'
+
+                : reporte.modulo === 'MOVIMIENTOS'
+
+                    ? 'Los importes se presentan por moneda. No se realiza conversión entre soles y dólares.'
+
+                    : 'El importe corresponde a los abonos registrados durante el periodo seleccionado.';
+
+
+        d.setFont('helvetica', 'normal');
+
+        d.setFontSize(8);
+
+        d.setTextColor(...this.plomo);
+
+
+        d.text(
+
+            d.splitTextToSize(nota, ancho),
+
+            margen,
+
+            y
+
+        );
+
+
+        // ======================================
+        // PIE DE PAGINA
+        // ======================================
+
+        const paginas = d.getNumberOfPages();
+
+
+        for (let p = 1; p <= paginas; p++) {
+
+            d.setPage(p);
+
+
+            d.setDrawColor(210);
+
+            d.setLineWidth(0.25);
+
+
+            d.line(
+
+                margen,
+
+                altoPagina - 13,
+
+                derecha,
+
+                altoPagina - 13
+
+            );
+
+
+            d.setFont('helvetica', 'normal');
+
+            d.setFontSize(8);
+
+            d.setTextColor(...this.plomo);
+
+
+            d.text(
+
+                'Documento confidencial de uso administrativo interno.',
+
+                margen,
+
+                altoPagina - 8
+
+            );
+
+
+            d.text(
+
+                `Página ${p} de ${paginas}`,
+
+                derecha,
+
+                altoPagina - 8,
+
+                { align: 'right' }
+
+            );
+
+        }
+
+
+        // ======================================
+        // DESCARGAR REPORTE
+        // ======================================
+
+        d.save(
+
+            `CHARATEC_REPORTE_${reporte.modulo}_${fechaActualPeru()}.pdf`
+
+        );
+
+    }
+
+}

@@ -1,0 +1,426 @@
+
+/* ==========================================
+   CONFIGURACION GENERAL
+========================================== */
+
+:host {
+    display: block;
+    width: 100%;
+    font-family: 'Questrial', sans-serif;
+
+    --rojo: #c8102e;
+    --negro: #252525;
+    --gris: #f5f5f5;
+    --borde: #e5e5e5;
+    --texto-secundario: #737373;
+}
+
+
+/* ==========================================
+   ENCABEZADO
+========================================== */
+
+.page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    color: var(--negro);
+    margin-bottom: 8px;
+}
+
+.page-heading h1 {
+    margin: 0 0 8px;
+    color: var(--negro);
+    font-size: 30px;
+    font-weight: 600;
+}
+
+.page-heading p {
+    margin: 0;
+    color: var(--texto-secundario);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   ISLAS BLANCAS
+========================================== */
+
+.island {
+    background: #ffffff;
+    border: 1px solid var(--borde);
+    border-radius: 0;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-sizing: border-box;
+}
+
+.island h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--negro);
+}
+
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.section-description {
+    font-size: 13px;
+    color: var(--texto-secundario);
+    margin: 7px 0 0;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   FILTROS
+========================================== */
+
+.filtros-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 18px;
+    align-items: start;
+}
+
+.filtros-grid mat-form-field {
+    width: 100%;
+    min-width: 0;
+}
+
+.filtros-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #eeeeee;
+}
+
+.text-muted {
+    font-size: 12px;
+    color: var(--texto-secundario);
+}
+
+
+/* ==========================================
+   BOTONES
+========================================== */
+
+button[mat-stroked-button],
+button[mat-flat-button] {
+    border-radius: 0 !important;
+    min-height: 40px;
+    font-family: 'Questrial', sans-serif;
+    letter-spacing: 0;
+}
+
+.primary {
+    background-color: var(--rojo) !important;
+    color: #ffffff !important;
+    padding-left: 22px;
+    padding-right: 22px;
+}
+
+.primary:hover:not(:disabled) {
+    background-color: #a90d27 !important;
+}
+
+.primary:disabled {
+    background-color: #dddddd !important;
+    color: #888888 !important;
+}
+
+
+/* ==========================================
+   SELECTOR DE GRAFICO
+========================================== */
+
+.chart-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.chart-selector {
+    display: inline-flex;
+    border: 1px solid #cccccc;
+    min-height: 38px;
+    box-sizing: border-box;
+}
+
+.chart-selector button {
+    border: 0;
+    background: #ffffff;
+    color: var(--negro);
+    padding: 0 18px;
+    min-height: 38px;
+    font-family: 'Questrial', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.chart-selector button + button {
+    border-left: 1px solid #cccccc;
+}
+
+.chart-selector button.activo {
+    background: var(--negro);
+    color: #ffffff;
+}
+
+.chart-selector button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+
+/* ==========================================
+   GRAFICO PRINCIPAL
+========================================== */
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 390px;
+    min-width: 0;
+    background: #ffffff;
+}
+
+.chart-container canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.chart-hidden {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.nota-grafico {
+    border-top: 1px solid var(--borde);
+    color: var(--texto-secundario);
+    padding-top: 15px;
+    margin: 15px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   ESTADOS VACIOS
+========================================== */
+
+.estado-vacio {
+    min-height: 230px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #fafafa;
+    border: 1px solid #eeeeee;
+    text-align: center;
+    padding: 25px;
+}
+
+.estado-vacio strong {
+    color: var(--negro);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.estado-vacio span {
+    color: var(--texto-secundario);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.periodos-texto {
+    font-size: 12px;
+    color: var(--texto-secundario);
+}
+
+
+/* ==========================================
+   TABLA ESTADISTICA
+========================================== */
+
+.tabla-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tabla-estadistica {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+
+.tabla-estadistica thead {
+    background: var(--negro);
+    color: #ffffff;
+}
+
+.tabla-estadistica th {
+    padding: 15px 18px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.tabla-estadistica td {
+    padding: 15px 18px;
+    border-bottom: 1px solid #e7e7e7;
+    color: var(--negro);
+}
+
+.tabla-estadistica tbody tr:nth-child(even) {
+    background: #f7f7f7;
+}
+
+.tabla-estadistica tbody tr:hover {
+    background: #f0f0f0;
+}
+
+.tabla-estadistica .align-right {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.tabla-estadistica tfoot {
+    background: var(--rojo);
+}
+
+.tabla-estadistica tfoot td {
+    color: #ffffff;
+    font-weight: 600;
+    border: 0;
+    padding: 16px 18px;
+}
+
+.tabla-estadistica .sin-registros {
+    padding: 30px;
+    text-align: center;
+    color: var(--texto-secundario);
+}
+
+
+/* ==========================================
+   MENSAJES DE ERROR
+========================================== */
+
+.mensaje-error {
+    background: #fff4f5;
+    color: #b20c27;
+    border-left: 3px solid var(--rojo);
+    padding: 14px 18px;
+    margin-top: 18px;
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   RESPONSIVE - TABLET
+========================================== */
+
+@media (max-width: 1100px) {
+
+    .filtros-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .section-head {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .chart-container {
+        height: 340px;
+    }
+
+}
+
+
+/* ==========================================
+   RESPONSIVE - CELULAR
+========================================== */
+
+@media (max-width: 600px) {
+
+    .page-heading {
+        margin-bottom: 18px;
+    }
+
+    .page-heading h1 {
+        font-size: 24px;
+    }
+
+    .island {
+        padding: 16px;
+        margin-bottom: 15px;
+    }
+
+    .filtros-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .section-head {
+        gap: 15px;
+        margin-bottom: 18px;
+    }
+
+    .filtros-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .chart-actions {
+        width: 100%;
+        gap: 8px;
+    }
+
+    .chart-selector {
+        width: 100%;
+    }
+
+    .chart-selector button {
+        flex: 1;
+    }
+
+    .chart-actions > button {
+        flex: 1;
+    }
+
+    .chart-container {
+        height: 300px;
+    }
+
+    .tabla-estadistica th,
+    .tabla-estadistica td {
+        padding: 12px;
+    }
+
+}

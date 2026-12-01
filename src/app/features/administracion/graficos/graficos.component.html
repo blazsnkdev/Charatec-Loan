@@ -1,0 +1,725 @@
+
+<!-- ==========================================
+     ENCABEZADO
+========================================== -->
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="eyebrow">
+            ADMINISTRACIÓN / ESTADÍSTICAS
+        </div>
+
+        <h1>Gráficos y estadísticas</h1>
+
+        <p>
+            Analiza la evolución de las operaciones comerciales
+            mediante gráficos personalizables.
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ==========================================
+     01 / CONFIGURACION
+========================================== -->
+
+<section class="island">
+
+    <div class="section-head">
+
+        <div>
+
+            <h2>01 / Configuración del gráfico</h2>
+
+            <p class="section-description">
+                Selecciona la información y el periodo que deseas analizar.
+            </p>
+
+        </div>
+
+        <button
+            mat-stroked-button
+            type="button"
+            (click)="limpiarFiltros()"
+            [disabled]="busy">
+
+            Limpiar filtros
+
+        </button>
+
+    </div>
+
+
+    <div class="filtros-grid">
+
+
+        <!-- MODULO -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Módulo</mat-label>
+
+            <mat-select
+                [(ngModel)]="filtros.modulo"
+                (selectionChange)="cambiarModulo()"
+                [disabled]="busy">
+
+                @for(m of modulos; track m.valor) {
+
+                    <mat-option [value]="m.valor">
+                        {{ m.nombre }}
+                    </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+
+        <!-- METRICA -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Métrica</mat-label>
+
+            <mat-select
+                [(ngModel)]="metrica"
+                (selectionChange)="cambiarMetrica()"
+                [disabled]="busy">
+
+                @for(m of metricasDisponibles; track m.valor) {
+
+                    <mat-option [value]="m.valor">
+                        {{ m.nombre }}
+                    </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+
+        <!-- TIPO DE OPERACION -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Tipo de operación</mat-label>
+
+            <mat-select
+                [(ngModel)]="filtros.tipo"
+                (selectionChange)="limpiarResultado()"
+                [disabled]="busy">
+
+                <mat-option value="">
+                    TODOS
+                </mat-option>
+
+                @if(filtros.modulo === 'MOVIMIENTOS') {
+
+                    @for(t of tiposMovimiento; track t) {
+
+                        <mat-option [value]="t">
+                            {{ t }}
+                        </mat-option>
+
+                    }
+
+                } @else {
+
+                    @for(t of tiposVenta; track t) {
+
+                        <mat-option [value]="t">
+                            {{ t }}
+                        </mat-option>
+
+                    }
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+
+        <!-- CANAL O MONEDA -->
+
+        @if(filtros.modulo === 'MOVIMIENTOS') {
+
+            <mat-form-field appearance="outline">
+
+                <mat-label>Moneda</mat-label>
+
+                <mat-select
+                    [(ngModel)]="filtros.moneda"
+                    (selectionChange)="limpiarResultado()"
+                    [disabled]="busy">
+
+                    <mat-option value="">
+                        TODAS LAS MONEDAS
+                    </mat-option>
+
+                    <mat-option value="PEN">
+                        SOLES - PEN
+                    </mat-option>
+
+                    <mat-option value="USD">
+                        DÓLARES - USD
+                    </mat-option>
+
+                </mat-select>
+
+            </mat-form-field>
+
+        } @else {
+
+            <mat-form-field appearance="outline">
+
+                <mat-label>Canal comercial</mat-label>
+
+                <mat-select
+                    [(ngModel)]="filtros.canal"
+                    (selectionChange)="limpiarResultado()"
+                    [disabled]="busy">
+
+                    <mat-option value="">
+                        TODOS LOS CANALES
+                    </mat-option>
+
+                    @for(c of canales; track c) {
+
+                        <mat-option [value]="c">
+                            {{ c }}
+                        </mat-option>
+
+                    }
+
+                </mat-select>
+
+            </mat-form-field>
+
+        }
+
+
+        <!-- PERIODO -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Periodo</mat-label>
+
+            <mat-select
+                [(ngModel)]="filtros.periodo"
+                (selectionChange)="cambiarPeriodo()"
+                [disabled]="busy">
+
+                @for(p of periodos; track p.valor) {
+
+                    <mat-option [value]="p.valor">
+                        {{ p.nombre }}
+                    </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+
+        <!-- AGRUPACION -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Agrupar resultados</mat-label>
+
+            <mat-select
+                [(ngModel)]="agrupacion"
+                (selectionChange)="cambiarAgrupacion()"
+                [disabled]="busy">
+
+                @for(a of agrupaciones; track a.valor) {
+
+                    <mat-option [value]="a.valor">
+                        {{ a.nombre }}
+                    </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+
+        <!-- MES ESPECIFICO -->
+
+        @if(filtros.periodo === 'MES_ESPECIFICO') {
+
+            <mat-form-field appearance="outline">
+
+                <mat-label>Mes</mat-label>
+
+                <mat-select
+                    [(ngModel)]="filtros.mes"
+                    (selectionChange)="limpiarResultado()"
+                    [disabled]="busy">
+
+                    @for(m of meses; track m.valor) {
+
+                        <mat-option [value]="m.valor">
+                            {{ m.nombre }}
+                        </mat-option>
+
+                    }
+
+                </mat-select>
+
+            </mat-form-field>
+
+
+            <mat-form-field appearance="outline">
+
+                <mat-label>Año</mat-label>
+
+                <mat-select
+                    [(ngModel)]="filtros.anio"
+                    (selectionChange)="limpiarResultado()"
+                    [disabled]="busy">
+
+                    @for(a of anios; track a) {
+
+                        <mat-option [value]="a">
+                            {{ a }}
+                        </mat-option>
+
+                    }
+
+                </mat-select>
+
+            </mat-form-field>
+
+        }
+
+
+        <!-- RANGO PERSONALIZADO -->
+
+        @if(filtros.periodo === 'PERSONALIZADO') {
+
+            <mat-form-field appearance="outline">
+
+                <mat-label>Fecha desde</mat-label>
+
+                <input
+                    matInput
+                    type="date"
+                    [(ngModel)]="filtros.desde"
+                    (ngModelChange)="limpiarResultado()"
+                    [disabled]="busy">
+
+            </mat-form-field>
+
+
+            <mat-form-field appearance="outline">
+
+                <mat-label>Fecha hasta</mat-label>
+
+                <input
+                    matInput
+                    type="date"
+                    [(ngModel)]="filtros.hasta"
+                    (ngModelChange)="limpiarResultado()"
+                    [min]="filtros.desde"
+                    [disabled]="busy">
+
+            </mat-form-field>
+
+        }
+
+    </div>
+
+
+    <div class="filtros-footer">
+
+        <span class="text-muted">
+
+            Los importes se presentan en su moneda original.
+
+        </span>
+
+        <button
+            mat-flat-button
+            class="primary"
+            type="button"
+            (click)="consultar()"
+            [disabled]="busy">
+
+            {{ busy
+                ? 'Consultando...'
+                : 'Generar gráfico' }}
+
+        </button>
+
+    </div>
+
+
+    @if(error) {
+
+        <div class="mensaje-error" role="alert">
+
+            {{ error }}
+
+        </div>
+
+    }
+
+</section>
+
+
+<!-- ==========================================
+     02 / GRAFICO PRINCIPAL
+========================================== -->
+
+<section class="island">
+
+    <div class="section-head">
+
+        <div>
+
+            <h2>02 / Evolución comercial</h2>
+
+            <p class="section-description">
+
+                {{ nombreMetrica }}
+
+                @if(resultado) {
+
+                    ·
+
+                    {{ resultado.rango.desde
+                        ? formatoFecha(resultado.rango.desde)
+                        : 'Todos los registros' }}
+
+                    @if(resultado.rango.hasta) {
+
+                        al
+
+                        {{ formatoFecha(resultado.rango.hasta) }}
+
+                    }
+
+                }
+
+            </p>
+
+        </div>
+
+
+        <div class="chart-actions">
+
+            <div class="chart-selector">
+
+                <button
+                    type="button"
+                    [class.activo]="tipoGrafico === 'line'"
+                    (click)="cambiarTipoGrafico('line')"
+                    [disabled]="busy">
+
+                    Líneas
+
+                </button>
+
+
+                <button
+                    type="button"
+                    [class.activo]="tipoGrafico === 'bar'"
+                    (click)="cambiarTipoGrafico('bar')"
+                    [disabled]="busy">
+
+                    Barras
+
+                </button>
+
+            </div>
+
+
+            <button
+                mat-stroked-button
+                type="button"
+                (click)="descargarPNG()"
+                [disabled]="busy || !resultado?.cantidad">
+
+                PNG
+
+            </button>
+
+
+            <button
+                mat-flat-button
+                class="primary"
+                type="button"
+                (click)="descargarPDF()"
+                [disabled]="busy || !resultado?.cantidad">
+
+                Exportar PDF
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- CANVAS -->
+
+    <div
+        class="chart-container"
+        [class.chart-hidden]="!resultado || busy || !resultado.cantidad">
+
+        <canvas #graficoCanvas></canvas>
+
+    </div>
+
+
+    @if(busy) {
+
+        <div class="estado-vacio">
+
+            <strong>Consultando información...</strong>
+
+            <span>
+                Recuperando los registros de Supabase.
+            </span>
+
+        </div>
+
+    } @else if(!resultado) {
+
+        <div class="estado-vacio">
+
+            <strong>Genera un gráfico</strong>
+
+            <span>
+                Configura los filtros y selecciona Generar gráfico.
+            </span>
+
+        </div>
+
+    } @else if(!resultado.cantidad) {
+
+        <div class="estado-vacio">
+
+            <strong>No se encontraron registros</strong>
+
+            <span>
+                Prueba con otro periodo o modifica los filtros.
+            </span>
+
+        </div>
+
+    }
+
+
+    @if(resultado && esImporte && mostrarUSD && mostrarPEN) {
+
+        <p class="nota-grafico">
+
+            PEN y USD se muestran como series independientes.
+            No se realiza conversión ni suma entre monedas.
+
+        </p>
+
+    }
+
+</section>
+
+
+<!-- ==========================================
+     03 / DETALLE ESTADISTICO
+========================================== -->
+
+<section class="island">
+
+    <div class="section-head">
+
+        <div>
+
+            <h2>03 / Detalle estadístico</h2>
+
+            <p class="section-description">
+                Valores correspondientes al gráfico seleccionado.
+            </p>
+
+        </div>
+
+        @if(resultado) {
+
+            <span class="periodos-texto">
+
+                {{ filas.length }} periodos
+
+            </span>
+
+        }
+
+    </div>
+
+
+    <div class="tabla-wrapper">
+
+        <table class="tabla-estadistica">
+
+            <thead>
+
+                <tr>
+
+                    <th>Periodo</th>
+
+                    @if(mostrarPEN) {
+
+                        <th class="align-right">
+                            Importe PEN
+                        </th>
+
+                    }
+
+                    @if(mostrarUSD) {
+
+                        <th class="align-right">
+                            Importe USD
+                        </th>
+
+                    }
+
+                    @if(!esImporte) {
+
+                        <th class="align-right">
+                            Cantidad
+                        </th>
+
+                    }
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                @if(resultado?.cantidad && !busy) {
+
+                    @for(f of filas; track f.periodo) {
+
+                        <tr>
+
+                            <td>{{ f.periodo }}</td>
+
+                            @if(mostrarPEN) {
+
+                                <td class="align-right">
+
+                                    {{ importe(f.pen, 'PEN') }}
+
+                                </td>
+
+                            }
+
+                            @if(mostrarUSD) {
+
+                                <td class="align-right">
+
+                                    {{ importe(f.usd, 'USD') }}
+
+                                </td>
+
+                            }
+
+                            @if(!esImporte) {
+
+                                <td class="align-right">
+
+                                    {{ f.cantidad }}
+
+                                </td>
+
+                            }
+
+                        </tr>
+
+                    }
+
+                } @else {
+
+                    <tr>
+
+                        <td
+                            class="sin-registros"
+                            [attr.colspan]="
+                                1 +
+                                (mostrarPEN ? 1 : 0) +
+                                (mostrarUSD ? 1 : 0) +
+                                (!esImporte ? 1 : 0)
+                            ">
+
+                            No hay información para mostrar.
+
+                        </td>
+
+                    </tr>
+
+                }
+
+            </tbody>
+
+
+            @if(resultado?.cantidad && !busy) {
+
+                <tfoot>
+
+                    <tr>
+
+                        <td>TOTAL DEL PERIODO</td>
+
+                        @if(mostrarPEN) {
+
+                            <td class="align-right">
+
+                                {{ importe(totalPEN, 'PEN') }}
+
+                            </td>
+
+                        }
+
+                        @if(mostrarUSD) {
+
+                            <td class="align-right">
+
+                                {{ importe(totalUSD, 'USD') }}
+
+                            </td>
+
+                        }
+
+                        @if(!esImporte) {
+
+                            <td class="align-right">
+
+                                {{ totalCantidad }}
+
+                            </td>
+
+                        }
+
+                    </tr>
+
+                </tfoot>
+
+            }
+
+        </table>
+
+    </div>
+
+</section>

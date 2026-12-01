@@ -1,0 +1,887 @@
+
+import {
+    Component,
+    inject,
+    ChangeDetectorRef,
+    OnDestroy
+} from '@angular/core';
+
+import { FormsModule } from '@angular/forms';
+
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+
+import {
+    CANALES_VENTA,
+    totalAbonado,
+    saldoVenta,
+    estadoPago
+} from '../../../core/models/venta.model';
+
+import {
+    total
+} from '../../../core/models/movimiento.model';
+
+import {
+    MODULOS_REPORTE,
+    PERIODOS_REPORTE,
+    MESES,
+    FiltrosReporte,
+    ResultadoReporte,
+    filtrosIniciales,
+    formatoImporte,
+    formatoFechaReporte,
+    fechaActualPeru
+} from '../../../core/models/reporte.model';
+
+import {
+    ReportesService
+} from '../../../core/services/reportes.service';
+
+import {
+    ExportacionService
+} from '../../../core/services/exportacion.service';
+
+import {
+    ReportePdfService
+} from '../../../core/services/reporte-pdf.service';
+
+
+// ==========================================
+// MODELO INTERNO DE LA TABLA
+// ==========================================
+
+interface ColumnaReporte {
+
+    titulo: string;
+
+    numerica?: boolean;
+
+}
+
+
+interface FilaReporte {
+
+    id: string;
+
+    celdas: string[];
+
+}
+
+
+@Component({
+
+    selector: 'app-reportes',
+
+    standalone: true,
+
+    imports: [
+
+        FormsModule,
+
+        MatButtonModule,
+
+        MatFormFieldModule,
+
+        MatInputModule,
+
+        MatSelectModule,
+
+        MatPaginatorModule
+
+    ],
+
+    templateUrl: './reportes.component.html',
+
+    styleUrl: './reportes.component.css'
+
+})
+export class ReportesComponent implements OnDestroy {
+
+
+    // ==========================================
+    // SERVICIOS
+    // ==========================================
+
+    private readonly servicio =
+        inject(ReportesService);
+
+    private readonly exportacion =
+        inject(ExportacionService);
+
+    private readonly pdf =
+        inject(ReportePdfService);
+
+    private readonly cdr =
+        inject(ChangeDetectorRef);
+
+
+    // ==========================================
+    // CONFIGURACION
+    // ==========================================
+
+    readonly modulos = MODULOS_REPORTE;
+
+    readonly periodos = PERIODOS_REPORTE;
+
+    readonly meses = MESES;
+
+    readonly canales = CANALES_VENTA;
+
+    readonly tamaniosPagina = [
+
+        10, 15, 25, 50, 100
+
+    ];
+
+
+    readonly tiposVenta = [
+
+        'VENTA',
+
+        'SEPARACION'
+
+    ];
+
+
+    readonly tiposMovimiento = [
+
+        'PASE',
+
+        'PRESTAMO',
+
+        'VENTA'
+
+    ];
+
+
+    readonly estadosVenta = [
+
+        'PENDIENTE',
+
+        'ENTREGADO',
+
+        'CANCELADO'
+
+    ];
+
+
+    readonly estadosMovimiento = [
+
+        'PENDIENTE',
+
+        'RECIBIDO'
+
+    ];
+
+
+    readonly anios = Array.from(
+
+        { length: 10 },
+
+        (_, i) =>
+
+            Number(
+                fechaActualPeru().slice(0, 4)
+            ) - i
+
+    );
+
+
+    // ==========================================
+    // ESTADOS DEL COMPONENTE
+    // ==========================================
+
+    filtros: FiltrosReporte =
+        filtrosIniciales();
+
+    resultado: ResultadoReporte | null = null;
+
+    columnas: ColumnaReporte[] = [];
+
+    filas: FilaReporte[] = [];
+
+    busy = false;
+
+    exportando: 'EXCEL' | 'PDF' | null = null;
+
+    error = '';
+
+    mensaje = '';
+
+    private destruido = false;
+
+
+    // ==========================================
+    // PAGINACION
+    // ==========================================
+
+    pagina = 0;
+
+    tamanioPagina = 15;
+
+
+    get filasVisibles(): FilaReporte[] {
+
+        const inicio =
+
+            this.pagina * this.tamanioPagina;
+
+        return this.filas.slice(
+
+            inicio,
+
+            inicio + this.tamanioPagina
+
+        );
+
+    }
+
+
+    cambiarPagina(event: PageEvent): void {
+
+        this.pagina = event.pageIndex;
+
+        this.tamanioPagina = event.pageSize;
+
+    }
+
+
+    // ==========================================
+    // ESTADOS GENERALES
+    // ==========================================
+
+    get bloqueado(): boolean {
+
+        return this.busy ||
+
+            this.exportando !== null;
+
+    }
+
+
+    get puedeExportar(): boolean {
+
+        return !this.bloqueado &&
+
+            this.resultado !== null &&
+
+            this.resultado.cantidad > 0;
+
+    }
+
+
+    get tiposDisponibles(): readonly string[] {
+
+        return this.filtros.modulo === 'MOVIMIENTOS'
+
+            ? this.tiposMovimiento
+
+            : this.tiposVenta;
+
+    }
+
+
+    get estadosDisponibles(): readonly string[] {
+
+        if (this.filtros.modulo === 'ABONOS') {
+
+            return [];
+
+        }
+
+        return this.filtros.modulo === 'MOVIMIENTOS'
+
+            ? this.estadosMovimiento
+
+            : this.estadosVenta;
+
+    }
+
+
+    get nombreModulo(): string {
+
+        const modulo =
+
+            this.resultado?.modulo ||
+
+            this.filtros.modulo;
+
+        return this.modulos.find(
+
+            m => m.valor === modulo
+
+        )?.nombre || '';
+
+    }
+
+
+    get rangoTexto(): string {
+
+        if (!this.resultado) {
+
+            return 'Consulta los registros antes de exportar.';
+
+        }
+
+        const { desde, hasta } =
+            this.resultado.rango;
+
+        if (!desde && !hasta) {
+
+            return 'Todos los registros';
+
+        }
+
+        return `${
+
+            desde
+
+                ? formatoFechaReporte(desde)
+
+                : 'Sin límite inicial'
+
+        } — ${
+
+            hasta
+
+                ? formatoFechaReporte(hasta)
+
+                : 'Sin límite final'
+
+        }`;
+
+    }
+
+
+    // ==========================================
+    // CICLO DE VIDA
+    // ==========================================
+
+    ngOnDestroy(): void {
+
+        this.destruido = true;
+
+    }
+
+
+    // ==========================================
+    // CAMBIAR MODULO
+    // ==========================================
+
+    cambiarModulo(): void {
+
+        this.filtros.tipo = '';
+
+        this.filtros.canal = '';
+
+        this.filtros.estado = '';
+
+        this.filtros.moneda = '';
+
+        this.invalidarResultado();
+
+    }
+
+
+    // ==========================================
+    // INVALIDAR RESULTADO
+    // ==========================================
+
+    invalidarResultado(): void {
+
+        this.resultado = null;
+
+        this.columnas = [];
+
+        this.filas = [];
+
+        this.pagina = 0;
+
+        this.error = '';
+
+        this.mensaje = '';
+
+    }
+
+
+    // ==========================================
+    // LIMPIAR FILTROS
+    // ==========================================
+
+    limpiarFiltros(): void {
+
+        if (this.bloqueado) return;
+
+        this.filtros = filtrosIniciales();
+
+        this.invalidarResultado();
+
+    }
+
+
+    // ==========================================
+    // FORMATO DE NUMERACION
+    // ==========================================
+
+    private numero(valor: number): string {
+
+        return String(valor).padStart(6, '0');
+
+    }
+
+
+    // ==========================================
+    // GENERAR TABLA SEGUN EL REPORTE
+    // ==========================================
+
+    private prepararTabla(
+
+        resultado: ResultadoReporte
+
+    ): void {
+
+        switch (resultado.modulo) {
+
+            case 'VENTAS':
+
+                this.prepararVentas(resultado);
+
+                break;
+
+            case 'MOVIMIENTOS':
+
+                this.prepararMovimientos(resultado);
+
+                break;
+
+            case 'ABONOS':
+
+                this.prepararAbonos(resultado);
+
+                break;
+
+        }
+
+        this.pagina = 0;
+
+    }
+
+
+    // ==========================================
+    // TABLA DE VENTAS
+    // ==========================================
+
+    private prepararVentas(
+
+        resultado: ResultadoReporte
+
+    ): void {
+
+        this.columnas = [
+
+            { titulo: 'N.º' },
+
+            { titulo: 'Fecha' },
+
+            { titulo: 'Canal' },
+
+            { titulo: 'Tipo' },
+
+            { titulo: 'Cliente' },
+
+            { titulo: 'Responsable' },
+
+            {
+                titulo: 'Total S/',
+                numerica: true
+            },
+
+            {
+                titulo: 'Abonado S/',
+                numerica: true
+            },
+
+            {
+                titulo: 'Saldo S/',
+                numerica: true
+            },
+
+            { titulo: 'Estado de pago' },
+
+            { titulo: 'Entrega' }
+
+        ];
+
+
+        this.filas = resultado.ventas.map(v => ({
+
+            id: v.id,
+
+            celdas: [
+
+                this.numero(v.numero),
+
+                formatoFechaReporte(v.fecha_venta),
+
+                v.canal,
+
+                v.tipo,
+
+                `${v.nombres} ${v.apellidos}`,
+
+                v.responsable,
+
+                formatoImporte(Number(v.total)),
+
+                formatoImporte(totalAbonado(v)),
+
+                v.estado_entrega === 'CANCELADO'
+
+                    ? '—'
+
+                    : formatoImporte(saldoVenta(v)),
+
+                estadoPago(v),
+
+                v.estado_entrega
+
+            ]
+
+        }));
+
+    }
+
+
+    // ==========================================
+    // TABLA DE MOVIMIENTOS
+    // ==========================================
+
+    private prepararMovimientos(
+
+        resultado: ResultadoReporte
+
+    ): void {
+
+        this.columnas = [
+
+            { titulo: 'N.º' },
+
+            { titulo: 'Fecha de registro' },
+
+            { titulo: 'Tipo' },
+
+            { titulo: 'Emisor' },
+
+            { titulo: 'Receptor' },
+
+            { titulo: 'Responsable' },
+
+            {
+                titulo: 'Unidades',
+                numerica: true
+            },
+
+            { titulo: 'Moneda' },
+
+            {
+                titulo: 'Importe',
+                numerica: true
+            },
+
+            { titulo: 'Estado' }
+
+        ];
+
+
+        this.filas = resultado.movimientos.map(m => ({
+
+            id: m.id,
+
+            celdas: [
+
+                this.numero(m.numero),
+
+                formatoFechaReporte(m.creado_at),
+
+                m.tipo,
+
+                m.emisor,
+
+                m.receptor,
+
+                m.responsable,
+
+                String(
+
+                    (m.items || []).reduce(
+
+                        (suma, item) =>
+
+                            suma + Number(item.cantidad),
+
+                        0
+
+                    )
+
+                ),
+
+                m.moneda || 'USD',
+
+                formatoImporte(
+
+                    total(m),
+
+                    m.moneda || 'USD'
+
+                ),
+
+                m.recibido_at
+
+                    ? 'RECIBIDO'
+
+                    : 'PENDIENTE'
+
+            ]
+
+        }));
+
+    }
+
+
+    // ==========================================
+    // TABLA DE ABONOS
+    // ==========================================
+
+    private prepararAbonos(
+
+        resultado: ResultadoReporte
+
+    ): void {
+
+        this.columnas = [
+
+            { titulo: 'N.º venta' },
+
+            { titulo: 'Fecha y hora' },
+
+            { titulo: 'Canal' },
+
+            { titulo: 'Tipo' },
+
+            { titulo: 'Cliente' },
+
+            { titulo: 'Medio de pago' },
+
+            { titulo: 'N.º operación' },
+
+            {
+                titulo: 'Monto S/',
+                numerica: true
+            }
+
+        ];
+
+
+        this.filas = resultado.abonos.map(a => ({
+
+            id: a.id,
+
+            celdas: [
+
+                this.numero(a.numero_venta),
+
+                formatoFechaReporte(a.creado_at),
+
+                a.canal,
+
+                a.tipo,
+
+                a.cliente,
+
+                a.medio_pago,
+
+                a.numero_operacion || '—',
+
+                formatoImporte(Number(a.monto))
+
+            ]
+
+        }));
+
+    }
+
+
+    // ==========================================
+    // CONSULTAR REPORTE
+    // ==========================================
+
+    async consultar(): Promise<void> {
+
+        if (this.bloqueado || this.destruido) {
+
+            return;
+
+        }
+
+        this.invalidarResultado();
+
+        this.busy = true;
+
+
+        try {
+
+            const resultado =
+
+                await this.servicio.consultar({
+
+                    ...this.filtros
+
+                });
+
+            if (this.destruido) return;
+
+            this.prepararTabla(resultado);
+
+            this.resultado = resultado;
+
+        } catch (e) {
+
+            if (this.destruido) return;
+
+            const err = e as {
+
+                message?: string
+
+            };
+
+            this.error = err.message ||
+
+                'No fue posible consultar el reporte.';
+
+        } finally {
+
+            this.busy = false;
+
+            if (!this.destruido) {
+
+                this.cdr.detectChanges();
+
+            }
+
+        }
+
+    }
+
+
+    // ==========================================
+    // EXPORTAR EXCEL
+    // ==========================================
+
+    async exportarExcel(): Promise<void> {
+
+        if (!this.puedeExportar || !this.resultado) {
+
+            return;
+
+        }
+
+        this.exportando = 'EXCEL';
+
+        this.error = '';
+
+        this.mensaje = '';
+
+
+        try {
+
+            await this.exportacion.exportarReporteExcel(
+
+                this.resultado
+
+            );
+
+            this.mensaje =
+
+                'Archivo Excel generado correctamente.';
+
+        } catch (e) {
+
+            this.error =
+
+                (e as Error).message ||
+
+                'No fue posible generar el Excel.';
+
+        } finally {
+
+            this.exportando = null;
+
+            if (!this.destruido) {
+
+                this.cdr.detectChanges();
+
+            }
+
+        }
+
+    }
+
+
+    // ==========================================
+    // EXPORTAR PDF
+    // ==========================================
+
+    async exportarPDF(): Promise<void> {
+
+        if (!this.puedeExportar || !this.resultado) {
+
+            return;
+
+        }
+
+        this.exportando = 'PDF';
+
+        this.error = '';
+
+        this.mensaje = '';
+
+
+        try {
+
+            await this.pdf.descargar(
+
+                this.resultado
+
+            );
+
+            this.mensaje =
+
+                'Reporte PDF generado correctamente.';
+
+        } catch (e) {
+
+            this.error =
+
+                (e as Error).message ||
+
+                'No fue posible generar el PDF.';
+
+        } finally {
+
+            this.exportando = null;
+
+            if (!this.destruido) {
+
+                this.cdr.detectChanges();
+
+            }
+
+        }
+
+    }
+
+}

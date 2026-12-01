@@ -1,0 +1,1590 @@
+
+import {
+    Component,
+    ElementRef,
+    ViewChild,
+    OnDestroy,
+    AfterViewInit,
+    ChangeDetectorRef,
+    inject
+} from '@angular/core';
+
+import { FormsModule } from '@angular/forms';
+
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { MatInputModule } from '@angular/material/input';
+
+import Chart from 'chart.js/auto';
+
+import { jsPDF } from 'jspdf';
+
+import { saveAs } from 'file-saver';
+
+import {
+    CANALES_VENTA
+} from '../../../core/models/venta.model';
+
+import {
+    total
+} from '../../../core/models/movimiento.model';
+
+import {
+    MODULOS_REPORTE,
+    PERIODOS_REPORTE,
+    METRICAS_GRAFICO,
+    MESES,
+    FiltrosReporte,
+    MetricaGrafico,
+    TipoGrafico,
+    AgrupacionGrafico,
+    ResultadoReporte,
+    MonedaReporte,
+    filtrosIniciales,
+    formatoImporte,
+    formatoFechaReporte,
+    fechaActualPeru,
+    sumarDias
+} from '../../../core/models/reporte.model';
+
+import {
+    ReportesService
+} from '../../../core/services/reportes.service';
+
+
+// ==========================================
+// MODELOS INTERNOS
+// ==========================================
+
+interface RegistroGrafico {
+
+    fecha: string;
+
+    valor: number;
+
+    moneda: MonedaReporte;
+
+}
+
+
+interface FilaGrafico {
+
+    periodo: string;
+
+    pen: number;
+
+    usd: number;
+
+    cantidad: number;
+
+}
+
+
+@Component({
+
+    selector: 'app-graficos',
+
+    standalone: true,
+
+    imports: [
+
+        FormsModule,
+
+        MatButtonModule,
+
+        MatFormFieldModule,
+
+        MatSelectModule,
+
+        MatInputModule
+
+    ],
+
+    templateUrl: './graficos.component.html',
+
+    styleUrl: './graficos.component.css'
+
+})
+export class GraficosComponent
+    implements AfterViewInit, OnDestroy {
+
+
+    // ==========================================
+    // SERVICIOS
+    // ==========================================
+
+    private readonly servicio =
+        inject(ReportesService);
+
+    private readonly cdr =
+        inject(ChangeDetectorRef);
+
+
+    // ==========================================
+    // CONFIGURACION
+    // ==========================================
+
+    readonly modulos = MODULOS_REPORTE;
+
+    readonly periodos = PERIODOS_REPORTE;
+
+    readonly meses = MESES;
+
+    readonly canales = CANALES_VENTA;
+
+    readonly tiposMovimiento = [
+
+        'PASE',
+
+        'PRESTAMO',
+
+        'VENTA'
+
+    ];
+
+    readonly tiposVenta = [
+
+        'VENTA',
+
+        'SEPARACION'
+
+    ];
+
+    readonly agrupaciones = [
+
+        { valor: 'DIA', nombre: 'Por día' },
+
+        { valor: 'SEMANA', nombre: 'Por semana' },
+
+        { valor: 'MES', nombre: 'Por mes' }
+
+    ] as const;
+
+    readonly anios = Array.from(
+
+        { length: 10 },
+
+        (_, i) =>
+            Number(fechaActualPeru().slice(0, 4)) - i
+
+    );
+
+
+    // ==========================================
+    // ESTADOS
+    // ==========================================
+
+    filtros: FiltrosReporte =
+        filtrosIniciales();
+
+    metrica: MetricaGrafico =
+        'IMPORTE';
+
+    tipoGrafico: TipoGrafico =
+        'line';
+
+    agrupacion: AgrupacionGrafico =
+        'SEMANA';
+
+    resultado: ResultadoReporte | null =
+        null;
+
+    filas: FilaGrafico[] = [];
+
+    busy = false;
+
+    error = '';
+
+    private destruido = false;
+
+    formatoFecha = formatoFechaReporte;
+
+
+    // ==========================================
+    // REFERENCIA AL CANVAS
+    // ==========================================
+
+    @ViewChild('graficoCanvas')
+    canvas!: ElementRef<HTMLCanvasElement>;
+
+    private chart: Chart | null = null;
+
+
+    // ==========================================
+    // CICLO DE VIDA
+    // ==========================================
+
+    ngAfterViewInit(): void {
+
+        void this.consultar();
+
+    }
+
+
+    ngOnDestroy(): void {
+
+        this.destruido = true;
+
+        this.chart?.destroy();
+
+    }
+
+
+    // ==========================================
+    // METRICAS DISPONIBLES
+    // ==========================================
+
+    get metricasDisponibles() {
+
+        return METRICAS_GRAFICO.filter(m => {
+
+            if (this.filtros.modulo === 'ABONOS') {
+
+                return [
+
+                    'IMPORTE',
+
+                    'OPERACIONES'
+
+                ].includes(m.valor);
+
+            }
+
+            if (this.filtros.modulo === 'MOVIMIENTOS') {
+
+                return m.valor !== 'ABONOS';
+
+            }
+
+            return true;
+
+        });
+
+    }
+
+
+    get nombreMetrica(): string {
+
+        return METRICAS_GRAFICO.find(
+
+            m => m.valor === this.metrica
+
+        )?.nombre || '';
+
+    }
+
+
+    get esImporte(): boolean {
+
+        return this.metrica === 'IMPORTE' ||
+
+            this.metrica === 'ABONOS';
+
+    }
+
+
+    get mostrarUSD(): boolean {
+
+        return this.esImporte &&
+
+            this.resultado?.modulo === 'MOVIMIENTOS' &&
+
+            this.resultado.filtros.moneda !== 'PEN';
+
+    }
+
+
+    get mostrarPEN(): boolean {
+
+        return this.esImporte &&
+
+            (
+
+                this.resultado?.modulo !== 'MOVIMIENTOS' ||
+
+                this.resultado.filtros.moneda !== 'USD'
+
+            );
+
+    }
+
+
+    get totalPEN(): number {
+
+        return this.filas.reduce(
+
+            (s, f) => s + f.pen,
+
+            0
+
+        );
+
+    }
+
+
+    get totalUSD(): number {
+
+        return this.filas.reduce(
+
+            (s, f) => s + f.usd,
+
+            0
+
+        );
+
+    }
+
+
+    get totalCantidad(): number {
+
+        return this.filas.reduce(
+
+            (s, f) => s + f.cantidad,
+
+            0
+
+        );
+
+    }
+
+
+    // ==========================================
+    // CAMBIO DE MODULO
+    // ==========================================
+
+    cambiarModulo(): void {
+
+        this.filtros.tipo = '';
+
+        this.filtros.canal = '';
+
+        this.filtros.estado = '';
+
+        this.filtros.moneda = '';
+
+        this.metrica = 'IMPORTE';
+
+        this.limpiarResultado();
+
+    }
+
+
+    // ==========================================
+    // CAMBIO DE PERIODO
+    // ==========================================
+
+    cambiarPeriodo(): void {
+
+        switch (this.filtros.periodo) {
+
+            case 'HOY':
+
+            case 'SEMANA':
+
+                this.agrupacion = 'DIA';
+
+                break;
+
+            case 'MES':
+
+            case 'MES_ESPECIFICO':
+
+                this.agrupacion = 'SEMANA';
+
+                break;
+
+            case 'ANIO':
+
+            case 'TODOS':
+
+                this.agrupacion = 'MES';
+
+                break;
+
+            case 'PERSONALIZADO':
+
+                this.agrupacion = 'DIA';
+
+                break;
+
+        }
+
+        this.limpiarResultado();
+
+    }
+
+
+    // ==========================================
+    // CAMBIO DE METRICA
+    // ==========================================
+
+    cambiarMetrica(): void {
+
+        this.limpiarResultado();
+
+    }
+
+
+    // ==========================================
+    // LIMPIAR RESULTADO
+    // ==========================================
+
+    limpiarResultado(): void {
+
+        this.resultado = null;
+
+        this.filas = [];
+
+        this.error = '';
+
+        this.chart?.destroy();
+
+        this.chart = null;
+
+    }
+
+
+    limpiarFiltros(): void {
+
+        this.filtros = filtrosIniciales();
+
+        this.metrica = 'IMPORTE';
+
+        this.agrupacion = 'SEMANA';
+
+        this.tipoGrafico = 'line';
+
+        this.limpiarResultado();
+
+    }
+
+
+    // ==========================================
+    // FORMATO NUMERICO
+    // ==========================================
+
+    importe(
+
+        valor: number,
+
+        moneda: MonedaReporte = 'PEN'
+
+    ): string {
+
+        return formatoImporte(valor, moneda);
+
+    }
+
+
+    private redondear(valor: number): number {
+
+        return Math.round(valor * 100) / 100;
+
+    }
+
+
+    // ==========================================
+    // OBTENER FECHA LOCAL PERU
+    // ==========================================
+
+    private fechaPeru(valor: string): string {
+
+        if (/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
+
+            return valor;
+
+        }
+
+        const partes = new Intl.DateTimeFormat(
+
+            'en-CA',
+
+            {
+
+                timeZone: 'America/Lima',
+
+                year: 'numeric',
+
+                month: '2-digit',
+
+                day: '2-digit'
+
+            }
+
+        ).formatToParts(new Date(valor));
+
+        const parte = (tipo: string) =>
+
+            partes.find(p => p.type === tipo)?.value;
+
+        return `${parte('year')}-${parte('month')}-${parte('day')}`;
+
+    }
+
+
+    // ==========================================
+    // AGRUPAR FECHAS
+    // ==========================================
+
+    private clavePeriodo(fecha: string): string {
+
+        if (this.agrupacion === 'MES') {
+
+            return `${fecha.slice(0, 7)}-01`;
+
+        }
+
+        if (this.agrupacion === 'SEMANA') {
+
+            const d = new Date(
+
+                `${fecha}T00:00:00Z`
+
+            );
+
+            const dia = d.getUTCDay();
+
+            return sumarDias(
+
+                fecha,
+
+                dia === 0 ? -6 : 1 - dia
+
+            );
+
+        }
+
+        return fecha;
+
+    }
+
+
+    private siguientePeriodo(fecha: string): string {
+
+        if (this.agrupacion === 'MES') {
+
+            const d = new Date(
+
+                `${fecha}T00:00:00Z`
+
+            );
+
+            d.setUTCMonth(d.getUTCMonth() + 1);
+
+            return d.toISOString().slice(0, 10);
+
+        }
+
+        return sumarDias(
+
+            fecha,
+
+            this.agrupacion === 'SEMANA' ? 7 : 1
+
+        );
+
+    }
+
+
+    private etiquetaPeriodo(fecha: string): string {
+
+        if (this.agrupacion === 'MES') {
+
+            return new Intl.DateTimeFormat(
+
+                'es-PE',
+
+                {
+
+                    month: 'short',
+
+                    year: 'numeric',
+
+                    timeZone: 'UTC'
+
+                }
+
+            ).format(
+
+                new Date(`${fecha}T00:00:00Z`)
+
+            );
+
+        }
+
+        if (this.agrupacion === 'SEMANA') {
+
+            let inicio = fecha;
+
+            let fin = sumarDias(fecha, 6);
+
+            const rango = this.resultado?.rango;
+
+            if (rango?.desde && inicio < rango.desde) {
+
+                inicio = rango.desde;
+
+            }
+
+            if (rango?.hasta && fin > rango.hasta) {
+
+                fin = rango.hasta;
+
+            }
+
+            return `${formatoFechaReporte(inicio)} - ${formatoFechaReporte(fin)}`;
+
+        }
+
+        return formatoFechaReporte(fecha);
+
+    }
+
+
+    // ==========================================
+    // CONVERTIR RESULTADO EN REGISTROS
+    // ==========================================
+
+    private obtenerRegistros(
+
+        resultado: ResultadoReporte
+
+    ): RegistroGrafico[] {
+
+        // ABONOS POR FECHA REAL DEL PAGO
+
+        if (resultado.modulo === 'ABONOS') {
+
+            return resultado.abonos.map(a => ({
+
+                fecha: this.fechaPeru(a.creado_at),
+
+                valor: this.metrica === 'OPERACIONES'
+
+                    ? 1
+
+                    : Number(a.monto),
+
+                moneda: 'PEN'
+
+            }));
+
+        }
+
+
+        // VENTAS Y SEPARACIONES
+
+        if (resultado.modulo === 'VENTAS') {
+
+            return resultado.ventas
+
+                .filter(
+
+                    v => v.estado_entrega !== 'CANCELADO'
+
+                )
+
+                .map(v => {
+
+                    let valor = 0;
+
+                    switch (this.metrica) {
+
+                        case 'OPERACIONES':
+
+                            valor = 1;
+
+                            break;
+
+                        case 'UNIDADES':
+
+                            valor = (v.items || [])
+
+                                .reduce(
+
+                                    (s, i) =>
+                                        s + Number(i.cantidad),
+
+                                    0
+
+                                );
+
+                            break;
+
+                        default:
+
+                            valor = Number(v.total);
+
+                    }
+
+                    return {
+
+                        fecha: v.fecha_venta,
+
+                        valor,
+
+                        moneda: 'PEN' as const
+
+                    };
+
+                });
+
+        }
+
+
+        // MOVIMIENTOS
+
+        return resultado.movimientos.map(m => {
+
+            let valor = 0;
+
+            switch (this.metrica) {
+
+                case 'OPERACIONES':
+
+                    valor = 1;
+
+                    break;
+
+                case 'UNIDADES':
+
+                    valor = (m.items || []).reduce(
+
+                        (s, i) => s + Number(i.cantidad),
+
+                        0
+
+                    );
+
+                    break;
+
+                default:
+
+                    valor = Number(total(m));
+
+            }
+
+            return {
+
+                fecha: this.fechaPeru(m.creado_at),
+
+                valor,
+
+                moneda: m.moneda || 'USD'
+
+            };
+
+        });
+
+    }
+
+
+    // ==========================================
+    // CONSTRUIR PERIODOS Y SERIES
+    // ==========================================
+
+    private construirFilas(
+
+        registros: RegistroGrafico[]
+
+    ): void {
+
+        const mapa = new Map<string, FilaGrafico>();
+
+        const fechas = registros.map(r => r.fecha).sort();
+
+        const desde = this.resultado?.rango.desde ||
+
+            fechas[0] ||
+
+            fechaActualPeru();
+
+        const hasta = this.resultado?.rango.hasta ||
+
+            fechas[fechas.length - 1] ||
+
+            desde;
+
+
+        // INCLUIR PERIODOS SIN OPERACIONES
+
+        let actual = this.clavePeriodo(desde);
+
+        const ultimo = this.clavePeriodo(hasta);
+
+        let limite = 0;
+
+        while (actual <= ultimo) {
+
+            if (++limite > 1500) {
+
+                throw new Error(
+
+                    'El rango es demasiado amplio. Selecciona una agrupación mensual.'
+
+                );
+
+            }
+
+            mapa.set(actual, {
+
+                periodo: this.etiquetaPeriodo(actual),
+
+                pen: 0,
+
+                usd: 0,
+
+                cantidad: 0
+
+            });
+
+            actual = this.siguientePeriodo(actual);
+
+        }
+
+
+        // ACUMULAR RESULTADOS
+
+        for (const r of registros) {
+
+            const clave = this.clavePeriodo(r.fecha);
+
+            const fila = mapa.get(clave);
+
+            if (!fila) continue;
+
+            if (this.esImporte) {
+
+                if (r.moneda === 'USD') {
+
+                    fila.usd += r.valor;
+
+                } else {
+
+                    fila.pen += r.valor;
+
+                }
+
+            } else {
+
+                fila.cantidad += r.valor;
+
+            }
+
+        }
+
+
+        // REDONDEAR IMPORTES
+
+        this.filas = Array.from(mapa.values())
+
+            .map(f => ({
+
+                ...f,
+
+                pen: this.redondear(f.pen),
+
+                usd: this.redondear(f.usd)
+
+            }));
+
+    }
+
+
+    // ==========================================
+    // CONSULTAR SUPABASE
+    // ==========================================
+
+    async consultar(): Promise<void> {
+
+        if (this.busy || this.destruido) return;
+
+        this.busy = true;
+
+        this.limpiarResultado();
+
+        this.cdr.detectChanges();
+
+        try {
+
+            const filtros = {
+
+                ...this.filtros
+
+            };
+
+
+            // PAGOS SEGUN SU FECHA REAL
+
+            if (
+
+                filtros.modulo === 'VENTAS' &&
+
+                this.metrica === 'ABONOS'
+
+            ) {
+
+                filtros.modulo = 'ABONOS';
+
+                filtros.estado = '';
+
+            }
+
+            const resultado =
+
+                await this.servicio.consultar(filtros);
+
+            if (this.destruido) return;
+
+            this.resultado = resultado;
+
+            const registros =
+
+                this.obtenerRegistros(resultado);
+
+            this.construirFilas(registros);
+
+            this.cdr.detectChanges();
+
+            this.renderizar();
+
+        } catch (e) {
+
+            if (this.destruido) return;
+
+            this.resultado = null;
+
+            this.filas = [];
+
+            this.chart?.destroy();
+
+            this.chart = null;
+
+            const err = e as {
+
+                message?: string
+
+            };
+
+            this.error = err.message ||
+
+                'No fue posible consultar las estadísticas.';
+
+        } finally {
+
+            this.busy = false;
+
+            if (!this.destruido) {
+
+                this.cdr.detectChanges();
+
+            }
+
+        }
+
+    }
+
+
+    // ==========================================
+    // CAMBIAR LINEAS / BARRAS
+    // ==========================================
+
+    cambiarTipoGrafico(
+
+        tipo: TipoGrafico
+
+    ): void {
+
+        this.tipoGrafico = tipo;
+
+        if (this.resultado) {
+
+            this.renderizar();
+
+        }
+
+    }
+
+
+    // ==========================================
+    // CAMBIAR AGRUPACION
+    // ==========================================
+
+    cambiarAgrupacion(): void {
+
+        if (!this.resultado) return;
+
+        try {
+
+            this.error = '';
+
+            this.construirFilas(
+
+                this.obtenerRegistros(this.resultado)
+
+            );
+
+            this.renderizar();
+
+        } catch (e) {
+
+            this.limpiarResultado();
+
+            this.error = (e as Error).message;
+
+        }
+
+    }
+
+
+    // ==========================================
+    // RENDERIZAR CHART.JS
+    // ==========================================
+
+    private renderizar(): void {
+
+        if (!this.canvas || this.destruido) return;
+
+        this.chart?.destroy();
+
+        this.chart = null;
+
+        const lineal = this.tipoGrafico === 'line';
+
+        const datasets = [];
+
+        if (this.mostrarPEN) {
+
+            datasets.push({
+
+                label: `${this.nombreMetrica} PEN`,
+
+                data: this.filas.map(f => f.pen),
+
+                borderColor: '#C8102E',
+
+                backgroundColor: lineal
+
+                    ? 'rgba(200,16,46,0.08)'
+
+                    : '#C8102E',
+
+                borderWidth: 2,
+
+                pointRadius: 3,
+
+                pointHoverRadius: 6,
+
+                tension: 0.25,
+
+                fill: lineal
+
+            });
+
+        }
+
+        if (this.mostrarUSD) {
+
+            datasets.push({
+
+                label: `${this.nombreMetrica} USD`,
+
+                data: this.filas.map(f => f.usd),
+
+                borderColor: '#252525',
+
+                backgroundColor: lineal
+
+                    ? 'rgba(37,37,37,0.07)'
+
+                    : '#252525',
+
+                borderWidth: 2,
+
+                pointRadius: 3,
+
+                pointHoverRadius: 6,
+
+                tension: 0.25,
+
+                fill: lineal
+
+            });
+
+        }
+
+        if (!this.esImporte) {
+
+            datasets.push({
+
+                label: this.nombreMetrica,
+
+                data: this.filas.map(f => f.cantidad),
+
+                borderColor: '#C8102E',
+
+                backgroundColor: lineal
+
+                    ? 'rgba(200,16,46,0.08)'
+
+                    : '#C8102E',
+
+                borderWidth: 2,
+
+                pointRadius: 3,
+
+                pointHoverRadius: 6,
+
+                tension: 0.25,
+
+                fill: lineal
+
+            });
+
+        }
+
+
+        this.chart = new Chart(
+
+            this.canvas.nativeElement,
+
+            {
+
+                type: this.tipoGrafico,
+
+                data: {
+
+                    labels: this.filas.map(f => f.periodo),
+
+                    datasets
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    animation: false,
+
+                    interaction: {
+
+                        intersect: false,
+
+                        mode: 'index'
+
+                    },
+
+                    layout: {
+
+                        padding: 15
+
+                    },
+
+                    plugins: {
+
+                        legend: {
+
+                            position: 'bottom',
+
+                            labels: {
+
+                                usePointStyle: true,
+
+                                padding: 20,
+
+                                font: {
+
+                                    family: 'Questrial',
+
+                                    size: 12
+
+                                }
+
+                            }
+
+                        },
+
+                        tooltip: {
+
+                            backgroundColor: '#252525',
+
+                            padding: 12,
+
+                            callbacks: {
+
+                                label: contexto => {
+
+                                    const etiqueta =
+
+                                        contexto.dataset.label || '';
+
+                                    const valor =
+
+                                        Number(contexto.parsed.y);
+
+                                    if (!this.esImporte) {
+
+                                        return `${etiqueta}: ${valor}`;
+
+                                    }
+
+                                    const moneda =
+
+                                        etiqueta.endsWith('USD')
+
+                                            ? 'USD'
+
+                                            : 'PEN';
+
+                                    return `${etiqueta}: ${formatoImporte(valor, moneda)}`;
+
+                                }
+
+                            }
+
+                        }
+
+                    },
+
+                    scales: {
+
+                        x: {
+
+                            grid: {
+
+                                display: false
+
+                            },
+
+                            ticks: {
+
+                                maxTicksLimit: 12,
+
+                                font: {
+
+                                    family: 'Questrial'
+
+                                }
+
+                            }
+
+                        },
+
+                        y: {
+
+                            beginAtZero: true,
+
+                            grid: {
+
+                                color: '#EEEEEE'
+
+                            },
+
+                            ticks: {
+
+                                precision: this.esImporte
+
+                                    ? undefined
+
+                                    : 0,
+
+                                font: {
+
+                                    family: 'Questrial'
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                },
+
+                plugins: [
+
+                    {
+
+                        id: 'fondoBlanco',
+
+                        beforeDraw: chart => {
+
+                            const ctx = chart.ctx;
+
+                            ctx.save();
+
+                            ctx.globalCompositeOperation =
+
+                                'destination-over';
+
+                            ctx.fillStyle = '#FFFFFF';
+
+                            ctx.fillRect(
+
+                                0,
+
+                                0,
+
+                                chart.width,
+
+                                chart.height
+
+                            );
+
+                            ctx.restore();
+
+                        }
+
+                    }
+
+                ]
+
+            }
+
+        );
+
+    }
+
+
+    // ==========================================
+    // EXPORTAR GRAFICO PNG
+    // ==========================================
+
+    descargarPNG(): void {
+
+        if (!this.chart) return;
+
+        saveAs(
+
+            this.chart.toBase64Image(),
+
+            `CHARATEC_GRAFICO_${fechaActualPeru()}.png`
+
+        );
+
+    }
+
+
+    // ==========================================
+    // EXPORTAR GRAFICO PDF
+    // ==========================================
+
+    descargarPDF(): void {
+
+        if (!this.chart || !this.resultado) return;
+
+        const pdf = new jsPDF({
+
+            orientation: 'landscape',
+
+            unit: 'mm',
+
+            format: 'a4'
+
+        });
+
+        const ancho =
+
+            pdf.internal.pageSize.getWidth();
+
+        const derecha = ancho - 12;
+
+        pdf.setFont('helvetica', 'bold');
+
+        pdf.setFontSize(24);
+
+        pdf.setTextColor(32, 32, 32);
+
+        pdf.text('CHARATEC', 12, 19);
+
+        pdf.setFontSize(15);
+
+        pdf.setTextColor(200, 16, 46);
+
+        pdf.text(
+
+            'REPORTE ESTADÍSTICO',
+
+            derecha,
+
+            19,
+
+            { align: 'right' }
+
+        );
+
+        pdf.setTextColor(105, 105, 105);
+
+        pdf.setFont('helvetica', 'normal');
+
+        pdf.setFontSize(9);
+
+        pdf.text(
+
+            `Generado: ${fechaActualPeru()}`,
+
+            derecha,
+
+            27,
+
+            { align: 'right' }
+
+        );
+
+        pdf.setDrawColor(220);
+
+        pdf.line(12, 32, derecha, 32);
+
+        pdf.setTextColor(32, 32, 32);
+
+        pdf.text(
+
+            `Métrica: ${this.nombreMetrica}`,
+
+            12,
+
+            40
+
+        );
+
+        pdf.text(
+
+            `Módulo: ${this.resultado.modulo}`,
+
+            12,
+
+            46
+
+        );
+
+        pdf.text(
+
+            `Canal: ${this.resultado.filtros.canal || 'TODOS'}`,
+
+            12,
+
+            52
+
+        );
+
+        pdf.text(
+
+            `Tipo: ${this.resultado.filtros.tipo || 'TODOS'}`,
+
+            12,
+
+            58
+
+        );
+
+        pdf.text(
+
+            `Desde: ${this.resultado.rango.desde || 'Sin límite'}`,
+
+            derecha,
+
+            40,
+
+            { align: 'right' }
+
+        );
+
+        pdf.text(
+
+            `Hasta: ${this.resultado.rango.hasta || 'Sin límite'}`,
+
+            derecha,
+
+            46,
+
+            { align: 'right' }
+
+        );
+
+        pdf.text(
+
+            `Agrupación: ${this.agrupacion}`,
+
+            derecha,
+
+            52,
+
+            { align: 'right' }
+
+        );
+
+        const imagen = this.chart.toBase64Image();
+
+        const canvas = this.canvas.nativeElement;
+
+        const proporcion = canvas.width / canvas.height;
+
+        const altoGrafico = Math.min(
+
+            112,
+
+            (ancho - 24) / proporcion
+
+        );
+
+        const anchoGrafico = altoGrafico * proporcion;
+
+        pdf.addImage(
+
+            imagen,
+
+            'PNG',
+
+            (ancho - anchoGrafico) / 2,
+
+            65,
+
+            anchoGrafico,
+
+            altoGrafico
+
+        );
+
+        pdf.setDrawColor(220);
+
+        pdf.line(12, 190, derecha, 190);
+
+        pdf.setTextColor(105, 105, 105);
+
+        pdf.setFontSize(8);
+
+        pdf.text(
+
+            'Documento confidencial de uso administrativo interno.',
+
+            12,
+
+            197
+
+        );
+
+        pdf.text(
+
+            'Página 1 de 1',
+
+            derecha,
+
+            197,
+
+            { align: 'right' }
+
+        );
+
+        pdf.save(
+
+            `CHARATEC_ESTADISTICAS_${fechaActualPeru()}.pdf`
+
+        );
+
+    }
+
+}

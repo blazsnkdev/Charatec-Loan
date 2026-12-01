@@ -82,6 +82,8 @@ export class RegistroComponent {
 
     usarFechaHoy = true;
 
+    plazoUnaSemana = false;
+
     hoy = hoyPeru();
 
     soles = soles;
@@ -226,17 +228,35 @@ export class RegistroComponent {
     }
 
 
+    cambiarFechaVenta(valor: string): void {
+        this.form.fecha_venta = valor;
+        this.validarFechaEntrega();
+    }
+
+    cambiarPlazoUnaSemana(valor: boolean): void {
+        this.plazoUnaSemana = valor;
+        this.validarFechaEntrega();
+    }
+
     validarFechaEntrega(): void {
+        if (this.plazoUnaSemana) {
+            const fecha = this.form.fecha_venta;
+            const limite = new Date(`${fecha}T00:00:00Z`);
 
-        if (
-            this.form.fecha_entrega &&
-            this.form.fecha_entrega < this.form.fecha_venta
-        ) {
+            if (!fecha || !Number.isFinite(limite.getTime())) {
+                this.form.fecha_entrega = '';
+                return;
+            }
 
-            this.form.fecha_entrega = '';
-
+            limite.setUTCDate(limite.getUTCDate() + 7);
+            this.form.fecha_entrega = limite.toISOString().slice(0, 10);
+            return;
         }
 
+        if (this.form.fecha_entrega &&
+            this.form.fecha_entrega < this.form.fecha_venta) {
+            this.form.fecha_entrega = '';
+        }
     }
 
 
@@ -544,6 +564,8 @@ export class RegistroComponent {
             this.form.fecha_venta = hoyPeru();
 
         }
+
+        this.validarFechaEntrega();
 
         const mensaje = this.validar();
 

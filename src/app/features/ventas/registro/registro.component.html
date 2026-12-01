@@ -178,54 +178,54 @@
             }
 
 
-            <!-- FECHA AUTOMATICA -->
+            <!-- FECHAS Y PLAZO AUTOMATICO -->
 
-            <div class="fecha-check">
+            <div class="fecha-columna">
+                <div class="fecha-check">
+                    <mat-checkbox
+                        name="usarFechaHoy"
+                        [ngModel]="usarFechaHoy"
+                        (ngModelChange)="cambiarFechaHoy($event)">
+                        Utilizar la fecha de hoy
+                    </mat-checkbox>
+                </div>
 
-                <mat-checkbox
-                    name="usarFechaHoy"
-                    [ngModel]="usarFechaHoy"
-                    (ngModelChange)="cambiarFechaHoy($event)">
-
-                    Utilizar la fecha de hoy
-
-                </mat-checkbox>
-
+                <mat-form-field appearance="outline">
+                    <mat-label>Fecha de venta</mat-label>
+                    <input
+                        matInput
+                        type="date"
+                        name="fecha_venta"
+                        [ngModel]="form.fecha_venta"
+                        (ngModelChange)="cambiarFechaVenta($event)"
+                        [max]="hoy"
+                        [readonly]="usarFechaHoy"
+                        required>
+                </mat-form-field>
             </div>
 
+            <div class="fecha-columna">
+                <div class="fecha-check">
+                    <mat-checkbox
+                        name="plazoUnaSemana"
+                        [ngModel]="plazoUnaSemana"
+                        (ngModelChange)="cambiarPlazoUnaSemana($event)">
+                        Plazo de entrega: 1 semana
+                    </mat-checkbox>
+                </div>
 
-            <!-- FECHAS -->
-
-            <mat-form-field appearance="outline">
-
-                <mat-label>Fecha de venta</mat-label>
-
-                <input
-                    matInput
-                    type="date"
-                    name="fecha_venta"
-                    [(ngModel)]="form.fecha_venta"
-                    [max]="hoy"
-                    [readonly]="usarFechaHoy"
-                    (ngModelChange)="validarFechaEntrega()"
-                    required>
-
-            </mat-form-field>
-
-
-            <mat-form-field appearance="outline">
-
-                <mat-label>Fecha límite de entrega</mat-label>
-
-                <input
-                    matInput
-                    type="date"
-                    name="fecha_entrega"
-                    [(ngModel)]="form.fecha_entrega"
-                    [min]="form.fecha_venta"
-                    required>
-
-            </mat-form-field>
+                <mat-form-field appearance="outline">
+                    <mat-label>Fecha límite de entrega</mat-label>
+                    <input
+                        matInput
+                        type="date"
+                        name="fecha_entrega"
+                        [(ngModel)]="form.fecha_entrega"
+                        [min]="form.fecha_venta"
+                        [readonly]="plazoUnaSemana"
+                        required>
+                </mat-form-field>
+            </div>
 
         </div>
 
