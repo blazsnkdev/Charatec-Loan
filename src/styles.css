@@ -81,9 +81,11 @@ a {
 }
 
 .workspace {
-    max-width: 1280px;
+    width: 95%;
+    max-width: 1800px;
     margin: 0 auto;
-    padding: 28px 24px
+    padding: 24px 0;
+    box-sizing: border-box;
 }
 
 .receipt {
@@ -338,9 +340,15 @@ a.mat-mdc-button-base {
         margin-bottom: 4px
     }
 
-    .nav-inner {
-        padding: 12px
-    }
+ .nav-inner {
+    width: 95%;
+    max-width: 1800px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+}
 
     .logo-slot {
         width: 100px
