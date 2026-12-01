@@ -12,8 +12,8 @@ export const CANALES_VENTA = [
 ] as const;
 
 export const EMPRESAS_VENTA = [
-    'CHARATEC',
-    'CORPORACION CHARATEC'
+    'CHARATEC - 964142745',
+    'CORPORACION CHARATEC - 943771361'
 ] as const;
 
 export const RESPONSABLES_TIKTOK = [

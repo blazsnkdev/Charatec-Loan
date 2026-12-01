@@ -19,15 +19,24 @@ export class PdfService {
 
 
     // ==========================================
-    // CONFIGURACION DE COLORES
+    // COLORES CORPORATIVOS
     // ==========================================
 
-    private readonly red: [number, number, number] =
+    private readonly rojo: [number, number, number] =
         [200, 16, 46];
 
+    private readonly negro: [number, number, number] =
+        [32, 32, 32];
+
+    private readonly gris: [number, number, number] =
+        [237, 237, 237];
+
+    private readonly plomo: [number, number, number] =
+        [105, 105, 105];
+
 
     // ==========================================
-    // FORMATO DE FECHA Y HORA
+    // FORMATO DE FECHA
     // ==========================================
 
     private formatoFecha(valor: string | null): string {
@@ -47,6 +56,10 @@ export class PdfService {
     }
 
 
+    // ==========================================
+    // FORMATO DE HORA
+    // ==========================================
+
     private formatoHora(valor: string | null): string {
 
         if (!valor) return '—';
@@ -61,6 +74,19 @@ export class PdfService {
                 timeZone: 'America/Lima'
             }
         );
+
+    }
+
+
+    // ==========================================
+    // FORMATO DE FECHA COMPLETA
+    // ==========================================
+
+    private fechaCompleta(valor: string | null): string {
+
+        if (!valor) return 'Pendiente de recepción';
+
+        return `${this.formatoFecha(valor)} - ${this.formatoHora(valor)}`;
 
     }
 
@@ -91,7 +117,7 @@ export class PdfService {
 
 
     // ==========================================
-    // CARGAR LOGO DESDE PUBLIC
+    // CARGAR LOGO CORPORATIVO
     // ==========================================
 
     private cargarLogo(): Promise<HTMLImageElement> {
@@ -103,34 +129,47 @@ export class PdfService {
             img.onload = () => resolve(img);
 
             img.onerror = () =>
-                reject(new Error('No se encontró logo-pdf.png'));
+                reject(new Error('Logo no disponible'));
 
-            img.src = '/logo.png';
+            img.src = '/logo_charatec.png';
 
         });
 
     }
 
 
-    // ==========================================
-    // GENERAR DOCUMENTO PDF
-    // ==========================================
-
     async descargar(m: Movimiento): Promise<void> {
 
         const d = new jsPDF({
+
             orientation: 'portrait',
+
             unit: 'mm',
+
             format: 'a4'
+
         });
 
-        const red = this.red;
 
-        const margen = 10;
+        const margen = 12;
 
-        const derecha = 200;
+        const derecha = 198;
 
-        const ancho = 190;
+        const ancho = derecha - margen;
+
+        const rojo = this.rojo;
+
+        const negro = this.negro;
+
+        const gris = this.gris;
+
+        const plomo = this.plomo;
+
+
+        const numero = String(m.numero)
+            .padStart(6, '0');
+
+        const recibido = !!m.recibido_at;
 
         const movimiento = m as Movimiento & {
             moneda?: 'USD' | 'PEN';
@@ -144,44 +183,50 @@ export class PdfService {
         const money = (n: number) =>
             this.formatoMoneda(n, monedaActual);
 
-        const recibido = !!m.recibido_at;
+        const titulos: Record<string, string> = {
 
+            PASE: 'CONSTANCIA DE PASE',
 
-        // ======================================
-        // FRANJA ROJA SUPERIOR
-        // ======================================
+            PRESTAMO: 'CONSTANCIA DE PRÉSTAMO',
 
-        d.setFillColor(...red);
+            VENTA: 'CONSTANCIA DE VENTA'
 
-        d.rect(0, 0, 210, 5, 'F');
+        };
 
-
-        // ======================================
-        // LOGO SUPERIOR IZQUIERDO
-        // ======================================
+        const titulo =
+            titulos[m.tipo] ||
+            'CONSTANCIA DE MOVIMIENTO';
 
         try {
 
             const logo = await this.cargarLogo();
 
             const proporcion =
-                logo.naturalWidth / logo.naturalHeight;
+                logo.naturalWidth /
+                logo.naturalHeight;
 
             const logoAncho = Math.min(
-                90,
-                25 * proporcion
+                70,
+                38 * proporcion
             );
 
             const logoAlto =
                 logoAncho / proporcion;
 
             d.addImage(
+
                 logo,
+
                 'PNG',
+
                 margen,
-                11,
+
+                10,
+
                 logoAncho,
+
                 logoAlto
+
             );
 
         } catch {
@@ -190,261 +235,370 @@ export class PdfService {
 
             d.setFontSize(24);
 
-            d.setTextColor(...red);
+            d.setTextColor(...negro);
 
-            d.text('CHARATEC', margen, 24);
+            d.text(
+                'CHARATEC',
+                margen,
+                25
+            );
+
+            d.setFontSize(8);
+
+            d.setFont('helvetica', 'normal');
+
+            d.text(
+                'TECNOLOGÍA EN TUS MANOS',
+                margen,
+                31
+            );
 
         }
 
-
-        // ======================================
-        // TITULO DEL DOCUMENTO
-        // ======================================
-
         d.setFont('helvetica', 'bold');
 
-        d.setFontSize(10);
+        d.setFontSize(12);
 
-        d.setTextColor(35);
+        d.setTextColor(...rojo);
 
         d.text(
-            'CONSTANCIA INTERNA DE MOVIMIENTO',
-            margen,
-            42
+
+            titulo,
+
+            derecha,
+
+            17,
+
+            { align: 'right' }
+
         );
+
+
+        d.setFontSize(23);
+
+        d.setTextColor(...negro);
+
+        d.text(
+
+            numero,
+
+            derecha,
+
+            27,
+
+            { align: 'right' }
+
+        );
+
 
         d.setFont('helvetica', 'normal');
 
         d.setFontSize(9);
 
-        d.setTextColor(100);
+        d.setTextColor(...plomo);
 
         d.text(
-            'Control de entrega y recepción de equipos',
-            margen,
-            48
+
+            `Registro: ${this.fechaCompleta(m.creado_at)}`,
+
+            derecha,
+
+            35,
+
+            { align: 'right' }
+
         );
 
 
-        // ======================================
-        // NUMERO DE DOCUMENTO - DERECHA
-        // ======================================
+        d.text(
 
-        d.setTextColor(...red);
+            `Recepción: ${this.fechaCompleta(m.recibido_at)}`,
+
+            derecha,
+
+            40,
+
+            { align: 'right' }
+
+        );
+
+
 
         d.setFont('helvetica', 'bold');
-
-        d.setFontSize(16);
-
-        d.text(
-            `${m.tipo} N. ${String(m.numero).padStart(6, '0')}`,
-            derecha,
-            17,
-            { align: 'right' }
-        );
-
-
-        // ======================================
-        // FECHA Y HORA DE REGISTRO
-        // ======================================
-
-        d.setTextColor(35);
-
-        d.setFontSize(8);
-
-        d.setFont('helvetica', 'bold');
-
-        d.text(
-            'FECHA DE REGISTRO',
-            derecha,
-            25,
-            { align: 'right' }
-        );
-
-        d.setFont('helvetica', 'normal');
 
         d.setFontSize(10);
 
-        d.text(
-            `${this.formatoFecha(m.creado_at)} - ${this.formatoHora(m.creado_at)}`,
-            derecha,
-            30,
-            { align: 'right' }
+        d.setTextColor(
+            ...(recibido ? negro : rojo)
         );
 
-
-        // ======================================
-        // FECHA Y HORA DE RECEPCION
-        // ======================================
-
-        d.setFont('helvetica', 'bold');
-
-        d.setFontSize(8);
-
         d.text(
-            'FECHA DE RECEPCIÓN',
-            derecha,
-            37,
-            { align: 'right' }
-        );
 
-        d.setFont('helvetica', 'normal');
-
-        d.setFontSize(10);
-
-        d.text(
-            recibido
-                ? `${this.formatoFecha(m.recibido_at)} - ${this.formatoHora(m.recibido_at)}`
-                : 'Pendiente de recepción',
-            derecha,
-            42,
-            { align: 'right' }
-        );
-
-
-        // ======================================
-        // ESTADO DEL MOVIMIENTO
-        // ======================================
-
-        d.setFont('helvetica', 'bold');
-
-        d.setFontSize(11);
-
-        if (recibido) {
-
-            d.setTextColor(22, 128, 60);
-
-        } else {
-
-            d.setTextColor(180, 110, 15);
-
-        }
-
-        d.text(
             recibido
                 ? 'ESTADO: RECIBIDO'
                 : 'ESTADO: PENDIENTE',
+
             derecha,
-            50,
+
+            46,
+
             { align: 'right' }
+
         );
 
+        const escribir = (
 
-        // ======================================
-        // LINEA DIVISORIA
-        // ======================================
+            texto: string,
 
-        d.setDrawColor(215);
+            x: number,
 
-        d.setLineWidth(0.3);
+            y: number,
 
-        d.line(
-            margen,
-            56,
-            derecha,
-            56
-        );
+            anchoTexto: number,
 
+            alineacion: 'left' | 'right' = 'left',
 
-        // ======================================
-        // INFORMACION DE LAS EMPRESAS
-        // ======================================
+            negrita = false
 
-        let y = 64;
+        ): number => {
 
-        d.setTextColor(35);
+            d.setFont(
+                'helvetica',
+                negrita ? 'bold' : 'normal'
+            );
 
-        d.setFontSize(10);
+            d.setFontSize(negrita ? 11 : 9);
 
-
-        const dato = (
-            etiqueta: string,
-            valor: string
-        ) => {
-
-            d.setFont('helvetica', 'bold');
-
-            d.text(etiqueta, margen, y);
-
-            d.setFont('helvetica', 'normal');
+            d.setTextColor(
+                ...(negrita ? negro : plomo)
+            );
 
             const lineas = d.splitTextToSize(
-                valor,
-                140
+
+                texto,
+
+                anchoTexto
+
             ) as string[];
 
-            d.text(lineas, 60, y);
+            d.text(
 
-            y += Math.max(7, lineas.length * 5 + 2);
+                lineas,
+
+                x,
+
+                y,
+
+                { align: alineacion }
+
+            );
+
+            return y + lineas.length * 5;
 
         };
 
 
-        dato('Empresa emisora:', m.emisor);
+        // ======================================
+        // EMPRESA EMISORA - IZQUIERDA
+        // ======================================
 
-        dato('Empresa receptora:', m.receptor);
+        let yIzquierda = 57;
 
-        dato('Responsable de entrega:', m.responsable);
+        let yDerecha = 57;
 
-        dato(
-            'Responsable de recepción:',
-            m.recibido_por || 'Pendiente'
+
+        d.setFont('helvetica', 'bold');
+
+        d.setFontSize(10);
+
+        d.setTextColor(...negro);
+
+        d.text(
+
+            'EMPRESA EMISORA',
+
+            margen,
+
+            yIzquierda
+
         );
 
-        dato(
-            'Moneda:',
+        yIzquierda += 6;
+
+
+        yIzquierda = escribir(
+
+            m.emisor,
+
+            margen,
+
+            yIzquierda,
+
+            88,
+
+            'left',
+
+            true
+
+        );
+
+
+        yIzquierda = escribir(
+
+            `Responsable: ${m.responsable}`,
+
+            margen,
+
+            yIzquierda,
+
+            88
+
+        );
+
+
+        yIzquierda = escribir(
+
             monedaActual === 'USD'
-                ? 'Dólares americanos (USD)'
-                : 'Soles peruanos (PEN)'
+
+                ? 'Moneda: Dólares americanos (USD)'
+
+                : 'Moneda: Soles peruanos (PEN)',
+
+            margen,
+
+            yIzquierda,
+
+            88
+
         );
 
 
         // ======================================
-        // TABLA DE EQUIPOS
+        // EMPRESA RECEPTORA - DERECHA
+        // ======================================
+
+        d.setFont('helvetica', 'bold');
+
+        d.setFontSize(10);
+
+        d.setTextColor(...negro);
+
+        d.text(
+
+            'EMPRESA RECEPTORA',
+
+            derecha,
+
+            yDerecha,
+
+            { align: 'right' }
+
+        );
+
+        yDerecha += 6;
+
+
+        yDerecha = escribir(
+
+            m.receptor,
+
+            derecha,
+
+            yDerecha,
+
+            88,
+
+            'right',
+
+            true
+
+        );
+
+
+        yDerecha = escribir(
+
+            `Responsable: ${m.recibido_por || 'Pendiente'}`,
+
+            derecha,
+
+            yDerecha,
+
+            88,
+
+            'right'
+
+        );
+
+
+        // ======================================
+        // POSICION INICIAL DE LA TABLA
+        // ======================================
+
+        let y = Math.max(
+
+            yIzquierda,
+
+            yDerecha
+
+        ) + 8;
+
+
+        // ======================================
+        // TABLA DE PRODUCTOS
         // ======================================
 
         autoTable(d, {
 
-            startY: y + 3,
+            startY: y,
 
             head: [[
-                '#',
-                'Equipo / Número de serie',
-                'Cant.',
-                `P. unit. ${monedaActual}`,
-                `Importe ${monedaActual}`
+
+                'Producto / Número de serie',
+
+                'Cantidad',
+
+                `Precio ${monedaActual}`,
+
+                `Total ${monedaActual}`
+
             ]],
 
-            body: m.items.map((i, k) => [
-
-                k + 1,
+            body: m.items.map(i => [
 
                 i.nombre +
+
                 '\nS/N: ' +
-                i.series.join(', '),
+
+                (i.series || []).join(', '),
 
                 i.cantidad,
 
                 money(i.precio),
 
                 money(
-                    Math.round(i.precio * 100)
-                    * i.cantidad / 100
+
+                    Math.round(i.precio * 100) *
+                    i.cantidad / 100
+
                 )
 
             ]),
 
-            theme: 'striped',
+            theme: 'plain',
 
             headStyles: {
 
-                fillColor: red,
+                fillColor: negro,
 
                 textColor: [255, 255, 255],
 
                 fontStyle: 'bold',
 
-                fontSize: 9
+                fontSize: 9,
+
+                lineColor: [255, 255, 255],
+
+                lineWidth: 0.25
 
             },
 
@@ -460,38 +614,53 @@ export class PdfService {
 
                 valign: 'middle',
 
-                textColor: [35, 35, 35]
+                textColor: negro,
 
-            },
+                lineColor: [220, 220, 220],
 
-            alternateRowStyles: {
-
-                fillColor: [245, 245, 245]
+                lineWidth: {
+                    bottom: 0.25
+                }
 
             },
 
             columnStyles: {
 
                 0: {
-                    cellWidth: 10
+
+                    cellWidth: 94
+
+                },
+
+                1: {
+
+                    cellWidth: 22,
+
+                    halign: 'center'
+
                 },
 
                 2: {
-                    halign: 'center',
-                    cellWidth: 15
+
+                    cellWidth: 35,
+
+                    halign: 'right'
+
                 },
 
                 3: {
-                    halign: 'right',
-                    cellWidth: 32
-                },
 
-                4: {
+                    cellWidth: 35,
+
                     halign: 'right',
-                    cellWidth: 32
+
+                    fillColor: gris
+
                 }
 
             },
+
+            rowPageBreak: 'avoid',
 
             margin: {
 
@@ -509,12 +678,18 @@ export class PdfService {
 
 
         y = (
+
             d as unknown as {
+
                 lastAutoTable: {
+
                     finalY: number
+
                 }
+
             }
-        ).lastAutoTable.finalY + 10;
+
+        ).lastAutoTable.finalY;
 
 
         // ======================================
@@ -527,7 +702,7 @@ export class PdfService {
 
                 d.addPage();
 
-                y = 18;
+                y = 15;
 
             }
 
@@ -535,123 +710,188 @@ export class PdfService {
 
 
         // ======================================
-        // TOTAL DE EQUIPOS E IMPORTE
+        // TOTAL DE PRODUCTOS
         // ======================================
+
+        y += 1;
 
         space(20);
 
-        d.setFontSize(10);
 
-        d.setTextColor(70);
+        const unidades = m.items.reduce(
+
+            (suma, item) =>
+                suma + item.cantidad,
+
+            0
+
+        );
+
 
         d.setFont('helvetica', 'normal');
 
-        const unidades = m.items.reduce(
-            (s, i) => s + i.cantidad,
-            0
-        );
+        d.setFontSize(9);
+
+        d.setTextColor(...plomo);
 
         d.text(
-            `Total de equipos: ${unidades}`,
+
+            `Total de unidades: ${unidades}`,
+
             margen,
-            y
+
+            y + 7
+
         );
 
-        d.setTextColor(25);
 
-        d.setFont('helvetica', 'bold');
+        // ======================================
+        // TOTAL GENERAL - FONDO ROJO
+        // ======================================
 
-        d.setFontSize(12);
+        const inicioTotal = 105;
 
-        d.text(
+        const anchoTotal = derecha - inicioTotal;
 
-            m.incluye_igv
+        const altoTotal = 12;
 
-                ? 'TOTAL INCLUIDO IGV'
 
-                : 'TOTAL SIN IGV',
+        d.setFillColor(...rojo);
 
-            derecha,
+        d.rect(
+
+            inicioTotal,
 
             y,
 
-            { align: 'right' }
+            anchoTotal,
+
+            altoTotal,
+
+            'F'
 
         );
 
-        d.setFontSize(19);
 
-        d.setTextColor(...red);
+        d.setFont('helvetica', 'bold');
+
+        d.setFontSize(11);
+
+        d.setTextColor(255, 255, 255);
+
+        d.text(
+
+            'TOTAL',
+
+            inicioTotal + 4,
+
+            y + 8
+
+        );
+
+
+        d.setFontSize(13);
 
         d.text(
 
             money(total(m)),
 
-            derecha,
+            derecha - 4,
 
-            y + 9,
+            y + 8,
 
             { align: 'right' }
 
         );
 
-        y += 21;
+
+        y += altoTotal + 13;
 
 
         // ======================================
         // OBSERVACIONES
         // ======================================
 
-        d.setTextColor(35);
-
-        d.setFontSize(10);
-
         const observaciones = [
 
             {
-                titulo: 'Observaciones de entrega:',
-                texto: m.observaciones || '—'
+
+                titulo: 'OBSERVACIONES DE ENTREGA',
+
+                texto: m.observaciones || 'Sin observaciones.'
+
             },
 
             {
-                titulo: 'Observaciones de recepción:',
-                texto: m.observacion_recepcion || '—'
+
+                titulo: 'OBSERVACIONES DE RECEPCIÓN',
+
+                texto: m.observacion_recepcion ||
+                    'Sin observaciones.'
+
             }
 
         ];
 
+
         for (const obs of observaciones) {
 
-            space(12);
+            space(15);
 
             d.setFont('helvetica', 'bold');
 
+            d.setFontSize(10);
+
+            d.setTextColor(...negro);
+
             d.text(
+
                 obs.titulo,
+
                 margen,
+
                 y
+
             );
 
             y += 6;
 
+
             d.setFont('helvetica', 'normal');
 
+            d.setFontSize(9);
+
+            d.setTextColor(...plomo);
+
+
             const lineas = d.splitTextToSize(
+
                 obs.texto,
+
                 ancho
+
             ) as string[];
+
 
             for (const linea of lineas) {
 
-                space(6);
+                space(5);
 
-                d.text(linea, margen, y);
+                d.text(
 
-                y += 5;
+                    linea,
+
+                    margen,
+
+                    y
+
+                );
+
+                y += 4.5;
 
             }
 
-            y += 4;
+            y += 7;
 
         }
 
@@ -660,52 +900,110 @@ export class PdfService {
         // FIRMAS DE CONFORMIDAD
         // ======================================
 
-        space(65);
+        const firmaAncho = 83;
+
+        const firmaAlto = 28;
+
+        const firmaIzquierda = margen;
+
+        const firmaDerecha = derecha - firmaAncho;
+
+
+        // Preparar nombres antes de paginar
+
+        d.setFont('helvetica', 'normal');
+
+        d.setFontSize(10);
+
+        const entrega = d.splitTextToSize(
+
+            m.responsable,
+
+            firmaAncho
+
+        ) as string[];
+
+
+        const recepcion = d.splitTextToSize(
+
+            m.recibido_por || 'Pendiente de firma',
+
+            firmaAncho
+
+        ) as string[];
+
+
+        const maxLineas = Math.max(
+
+            entrega.length,
+
+            recepcion.length
+
+        );
+
+
+        // Reservar espacio para todo el bloque
+
+        space(62 + maxLineas * 5);
 
         y += 5;
 
-        const firmaAncho = 90;
 
-        const firmaAlto = 32;
+        // ======================================
+        // DIBUJAR FIRMA DIGITAL
+        // ======================================
 
+        const dibujarFirma = (
 
-        const draw = (
             firma: Firma | null,
+
             x: number
+
         ) => {
 
-            d.setDrawColor(210);
+            const escala = Math.min(
 
-            d.setLineWidth(0.25);
+                (firmaAncho - 4) / 800,
 
-            d.rect(
-                x,
-                y,
-                firmaAncho,
-                firmaAlto
+                (firmaAlto - 4) / 220
+
             );
 
-            d.setDrawColor(30);
+            const origenX = x +
+
+                (firmaAncho - 800 * escala) / 2;
+
+            const origenY = y +
+
+                (firmaAlto - 220 * escala) / 2;
+
+
+            d.setDrawColor(...negro);
 
             d.setLineWidth(0.35);
 
-            for (const s of firma || []) {
 
-                for (let k = 1; k < s.length; k++) {
+            for (const trazo of firma || []) {
+
+                for (
+                    let k = 1;
+                    k < trazo.length;
+                    k++
+                ) {
 
                     d.line(
 
-                        x + 2 +
-                        s[k - 1][0] * 86 / 800,
+                        origenX +
+                        trazo[k - 1][0] * escala,
 
-                        y + 2 +
-                        s[k - 1][1] * 28 / 220,
+                        origenY +
+                        trazo[k - 1][1] * escala,
 
-                        x + 2 +
-                        s[k][0] * 86 / 800,
+                        origenX +
+                        trazo[k][0] * escala,
 
-                        y + 2 +
-                        s[k][1] * 28 / 220
+                        origenY +
+                        trazo[k][1] * escala
 
                     );
 
@@ -718,87 +1016,185 @@ export class PdfService {
 
         // FIRMA DE ENTREGA
 
-        draw(m.firma_entrega, margen);
+        dibujarFirma(
+
+            m.firma_entrega,
+
+            firmaIzquierda
+
+        );
 
 
         // FIRMA DE RECEPCION
 
-        draw(m.firma_recepcion, 110);
+        dibujarFirma(
+
+            m.firma_recepcion,
+
+            firmaDerecha
+
+        );
 
 
+        // ======================================
+        // LINEAS INFERIORES DE LAS FIRMAS
+        // ======================================
+
+        const lineaFirmaY = y + firmaAlto + 2;
+
+        d.setDrawColor(150);
+
+        d.setLineWidth(0.25);
+
+
+        d.line(
+
+            firmaIzquierda,
+
+            lineaFirmaY,
+
+            firmaIzquierda + firmaAncho,
+
+            lineaFirmaY
+
+        );
+
+
+        d.line(
+
+            firmaDerecha,
+
+            lineaFirmaY,
+
+            firmaDerecha + firmaAncho,
+
+            lineaFirmaY
+
+        );
+
+
+        // ======================================
         // TITULOS DE LAS FIRMAS
+        // ======================================
 
-        d.setTextColor(35);
+        const centroEntrega =
+            firmaIzquierda + firmaAncho / 2;
 
-        d.setFontSize(10);
+        const centroRecepcion =
+            firmaDerecha + firmaAncho / 2;
+
 
         d.setFont('helvetica', 'bold');
 
+        d.setFontSize(9);
+
+        d.setTextColor(...negro);
+
+
         d.text(
-            'ENTREGA',
-            margen,
-            y + 38
+
+            'RESPONSABLE DE ENTREGA',
+
+            centroEntrega,
+
+            lineaFirmaY + 6,
+
+            { align: 'center' }
+
         );
 
+
         d.text(
-            'RECEPCIÓN',
-            110,
-            y + 38
+
+            'RESPONSABLE DE RECEPCIÓN',
+
+            centroRecepcion,
+
+            lineaFirmaY + 6,
+
+            { align: 'center' }
+
         );
 
 
-        // RESPONSABLES
+        // ======================================
+        // NOMBRE DE LOS RESPONSABLES
+        // ======================================
 
         d.setFont('helvetica', 'normal');
 
-        d.setFontSize(9);
+        d.setFontSize(10);
 
-        const entrega = d.splitTextToSize(
-            m.responsable,
-            firmaAncho
-        ) as string[];
-
-        const recepcion = d.splitTextToSize(
-            m.recibido_por || 'Pendiente de firma',
-            firmaAncho
-        ) as string[];
 
         d.text(
+
             entrega,
-            margen,
-            y + 44
+
+            centroEntrega,
+
+            lineaFirmaY + 12,
+
+            { align: 'center' }
+
         );
+
 
         d.text(
+
             recepcion,
-            110,
-            y + 44
+
+            centroRecepcion,
+
+            lineaFirmaY + 12,
+
+            { align: 'center' }
+
         );
 
 
+        // ======================================
         // FECHAS DE LAS FIRMAS
+        // ======================================
 
         const fechaY =
-            y + 44 +
-            Math.max(entrega.length, recepcion.length) * 4
-            + 2;
+
+            lineaFirmaY +
+
+            12 +
+
+            maxLineas * 5 +
+
+            2;
+
 
         d.setFontSize(8);
 
-        d.setTextColor(90);
+        d.setTextColor(...plomo);
+
 
         d.text(
-            `${this.formatoFecha(m.creado_at)} - ${this.formatoHora(m.creado_at)}`,
-            margen,
-            fechaY
+
+            this.fechaCompleta(m.creado_at),
+
+            centroEntrega,
+
+            fechaY,
+
+            { align: 'center' }
+
         );
 
+
         d.text(
-            recibido
-                ? `${this.formatoFecha(m.recibido_at)} - ${this.formatoHora(m.recibido_at)}`
-                : 'Pendiente de recepción',
-            110,
-            fechaY
+
+            this.fechaCompleta(m.recibido_at),
+
+            centroRecepcion,
+
+            fechaY,
+
+            { align: 'center' }
+
         );
 
 
@@ -808,26 +1204,34 @@ export class PdfService {
 
         const paginas = d.getNumberOfPages();
 
+
         for (let p = 1; p <= paginas; p++) {
 
             d.setPage(p);
 
-            d.setDrawColor(215);
+            d.setDrawColor(210);
 
             d.setLineWidth(0.25);
 
             d.line(
+
                 margen,
+
                 282,
+
                 derecha,
+
                 282
+
             );
+
 
             d.setFont('helvetica', 'normal');
 
             d.setFontSize(8);
 
-            d.setTextColor(100);
+            d.setTextColor(...plomo);
+
 
             d.text(
 
@@ -838,6 +1242,7 @@ export class PdfService {
                 288
 
             );
+
 
             d.text(
 
@@ -860,7 +1265,7 @@ export class PdfService {
 
         d.save(
 
-            `${m.tipo.toLowerCase()}-${String(m.numero).padStart(6, '0')}.pdf`
+            `${m.tipo.toLowerCase()}-${numero}.pdf`
 
         );
 

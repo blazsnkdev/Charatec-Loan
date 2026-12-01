@@ -1,4 +1,3 @@
-
 import { Component, inject } from '@angular/core';
 
 import {
@@ -34,7 +33,7 @@ import { AuthService } from '../../core/services/auth.service';
                 <div class="logo-slot">
 
                     <img
-                        src="/logo.png"
+                        src="/logo_web_charatec.png"
                         alt="Corporación Charatec"
                         class="brand-logo"
                     />

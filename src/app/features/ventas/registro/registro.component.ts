@@ -1,9 +1,6 @@
-
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-
 import { Router, RouterLink } from '@angular/router';
-
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -26,10 +23,7 @@ import {
     hoyPeru
 } from '../../../core/models/venta.model';
 
-import {
-    VentasService
-} from '../../../core/services/ventas.service';
-
+import { VentasService } from '../../../core/services/ventas.service';
 
 @Component({
 

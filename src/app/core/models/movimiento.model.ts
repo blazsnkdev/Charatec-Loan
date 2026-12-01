@@ -1,14 +1,14 @@
 
 export const EMISORES = [
     'CHARATEC',
-    'CORPORACION CHARATEC E.I.R.L.'
+    'CORPORACION CHARATEC'
 ];
 
 export const RECEPTORES = [
     'GORANTEX',
     'YUYATEC',
-    'CORPORACION YAGUNO',
-    'MAKINON'
+    'CORPORACIÓN YAGUNO',
+    'MAQUINON'
 ];
 
 export const TIPOS = [

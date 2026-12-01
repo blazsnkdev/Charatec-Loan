@@ -1,8 +1,6 @@
 
 import { Injectable } from '@angular/core';
-
 import { jsPDF } from 'jspdf';
-
 import autoTable from 'jspdf-autotable';
 
 import {
@@ -21,12 +19,25 @@ import {
 })
 export class VentaPdfService {
 
-    private readonly red: [number, number, number] =
+    // ==========================================
+    // COLORES CORPORATIVOS
+    // ==========================================
+
+    private readonly rojo: [number, number, number] =
         [200, 16, 46];
+
+    private readonly negro: [number, number, number] =
+        [32, 32, 32];
+
+    private readonly gris: [number, number, number] =
+        [237, 237, 237];
+
+    private readonly plomo: [number, number, number] =
+        [105, 105, 105];
 
 
     // ==========================================
-    // CARGAR LOGO CORPORATIVO
+    // CARGAR LOGO
     // ==========================================
 
     private cargarLogo(): Promise<HTMLImageElement> {
@@ -40,7 +51,7 @@ export class VentaPdfService {
             img.onerror = () =>
                 reject(new Error('Logo no disponible'));
 
-            img.src = '/logo-pdf.png';
+            img.src = '/logo_charatec.png';
 
         });
 
@@ -48,24 +59,36 @@ export class VentaPdfService {
 
 
     // ==========================================
-    // GENERAR PDF
+    // GENERAR DOCUMENTO PDF
     // ==========================================
 
     async descargar(v: Venta): Promise<void> {
 
         const d = new jsPDF({
+
             orientation: 'portrait',
+
             unit: 'mm',
+
             format: 'a4'
+
         });
 
-        const margen = 10;
 
-        const derecha = 200;
+        const margen = 12;
 
-        const ancho = 190;
+        const derecha = 198;
 
-        const red = this.red;
+        const ancho = derecha - margen;
+
+        const rojo = this.rojo;
+
+        const negro = this.negro;
+
+        const gris = this.gris;
+
+        const plomo = this.plomo;
+
 
         const numero = String(v.numero)
             .padStart(6, '0');
@@ -79,19 +102,8 @@ export class VentaPdfService {
 
         const estado = estadoPago(v);
 
-        const unidades = v.items.reduce(
-            (suma, i) => suma + i.cantidad,
-            0
-        );
-
-
-        // ======================================
-        // FRANJA CORPORATIVA
-        // ======================================
-
-        d.setFillColor(...red);
-
-        d.rect(0, 0, 210, 5, 'F');
+        const cancelado =
+            v.estado_entrega === 'CANCELADO';
 
 
         // ======================================
@@ -107,8 +119,8 @@ export class VentaPdfService {
                 logo.naturalHeight;
 
             const logoAncho = Math.min(
-                90,
-                25 * proporcion
+                70,
+                38 * proporcion
             );
 
             const logoAlto =
@@ -122,7 +134,7 @@ export class VentaPdfService {
 
                 margen,
 
-                11,
+                10,
 
                 logoAncho,
 
@@ -136,50 +148,25 @@ export class VentaPdfService {
 
             d.setFontSize(24);
 
-            d.setTextColor(...red);
+            d.setTextColor(...negro);
 
-            d.text('CHARATEC', margen, 24);
+            d.text(
+                'CHARATEC',
+                margen,
+                25
+            );
+
+            d.setFontSize(8);
+
+            d.setFont('helvetica', 'normal');
+
+            d.text(
+                'TECNOLOGÍA EN TUS MANOS',
+                margen,
+                31
+            );
 
         }
-
-
-        // ======================================
-        // TITULO IZQUIERDO
-        // ======================================
-
-        d.setFont('helvetica', 'bold');
-
-        d.setFontSize(11);
-
-        d.setTextColor(35);
-
-        d.text(
-
-            esSeparacion
-                ? 'CONSTANCIA DE SEPARACIÓN'
-                : 'CONSTANCIA DE VENTA',
-
-            margen,
-
-            42
-
-        );
-
-        d.setFont('helvetica', 'normal');
-
-        d.setFontSize(9);
-
-        d.setTextColor(100);
-
-        d.text(
-
-            'Control comercial de productos',
-
-            margen,
-
-            48
-
-        );
 
 
         // ======================================
@@ -188,15 +175,15 @@ export class VentaPdfService {
 
         d.setFont('helvetica', 'bold');
 
-        d.setFontSize(15);
+        d.setFontSize(12);
 
-        d.setTextColor(...red);
+        d.setTextColor(...rojo);
 
         d.text(
 
-            `${esSeparacion
-                ? 'SEPARACIÓN'
-                : 'VENTA'} N. ${numero}`,
+            esSeparacion
+                ? 'CONSTANCIA DE SEPARACIÓN'
+                : 'CONSTANCIA DE VENTA',
 
             derecha,
 
@@ -207,32 +194,52 @@ export class VentaPdfService {
         );
 
 
-        // ======================================
-        // FECHAS SUPERIORES
-        // ======================================
+        d.setFontSize(23);
 
-        d.setFontSize(8);
-
-        d.setTextColor(35);
+        d.setTextColor(...negro);
 
         d.text(
-            'FECHA DE VENTA',
+
+            numero,
+
             derecha,
-            25,
+
+            27,
+
             { align: 'right' }
+
         );
+
+
+        // ======================================
+        // FECHAS Y ESTADO
+        // ======================================
+
+        d.setFontSize(9);
 
         d.setFont('helvetica', 'normal');
 
-        d.setFontSize(10);
+        d.setTextColor(...plomo);
 
         d.text(
 
-            fechaVenta(v.fecha_venta),
+            `Fecha de venta: ${fechaVenta(v.fecha_venta)}`,
 
             derecha,
 
-            30,
+            35,
+
+            { align: 'right' }
+
+        );
+
+        d.text(
+
+            `Fecha de entrega: ${fechaVenta(v.fecha_entrega)}`,
+
+            derecha,
+
+            40,
 
             { align: 'right' }
 
@@ -241,31 +248,19 @@ export class VentaPdfService {
 
         d.setFont('helvetica', 'bold');
 
-        d.setFontSize(8);
-
-        d.text(
-
-            'FECHA LÍMITE DE ENTREGA',
-
-            derecha,
-
-            37,
-
-            { align: 'right' }
-
+        d.setTextColor(
+            ...(cancelado ? rojo : negro)
         );
 
-        d.setFont('helvetica', 'normal');
-
-        d.setFontSize(10);
-
         d.text(
 
-            fechaVenta(v.fecha_entrega),
+            cancelado
+                ? 'OPERACIÓN CANCELADA'
+                : `Estado de pago: ${estado}`,
 
             derecha,
 
-            42,
+            45,
 
             { align: 'right' }
 
@@ -273,267 +268,287 @@ export class VentaPdfService {
 
 
         // ======================================
-        // ESTADO DEL PAGO
+        // DATOS COMERCIALES Y CLIENTE
         // ======================================
 
-        d.setFont('helvetica', 'bold');
+        const inicioDatos = 57;
 
-        d.setFontSize(10);
+        let yIzquierda = inicioDatos;
 
-        if (v.estado_entrega === 'CANCELADO') {
-
-            d.setTextColor(...red);
-
-            d.text(
-
-                'OPERACIÓN CANCELADA',
-
-                derecha,
-
-                50,
-
-                { align: 'right' }
-
-            );
-
-        } else {
-
-            if (estado === 'PAGADO') {
-
-                d.setTextColor(22, 128, 60);
-
-            } else {
-
-                d.setTextColor(180, 110, 15);
-
-            }
-
-            d.text(
-
-                `ESTADO DE PAGO: ${estado}`,
-
-                derecha,
-
-                50,
-
-                { align: 'right' }
-
-            );
-
-        }
+        let yDerecha = inicioDatos;
 
 
-        // ======================================
-        // DIVISOR
-        // ======================================
+        // FUNCION PARA ESCRIBIR DATOS COMPACTOS
 
-        d.setDrawColor(210);
+        const escribir = (
 
-        d.setLineWidth(0.3);
+            texto: string,
 
-        d.line(margen, 56, derecha, 56);
+            x: number,
 
+            y: number,
 
-        // ======================================
-        // CONTROL DE PAGINACION
-        // ======================================
+            anchoTexto: number,
 
-        let y = 64;
+            alineacion: 'left' | 'right' = 'left'
 
-        const space = (altura: number) => {
-
-            if (y + altura > 275) {
-
-                d.addPage();
-
-                y = 18;
-
-            }
-
-        };
-
-
-        // ======================================
-        // FUNCION PARA MOSTRAR DATOS
-        // ======================================
-
-        const dato = (
-            etiqueta: string,
-            valor: string
-        ) => {
-
-            d.setFontSize(10);
-
-            d.setTextColor(35);
+        ): number => {
 
             d.setFont('helvetica', 'normal');
+
+            d.setFontSize(9);
+
+            d.setTextColor(...plomo);
 
             const lineas = d.splitTextToSize(
-                valor || '—',
-                134
+
+                texto,
+
+                anchoTexto
+
             ) as string[];
 
-            space(7);
-
-            d.setFont('helvetica', 'bold');
-
             d.text(
-                etiqueta,
-                margen,
-                y
+
+                lineas,
+
+                x,
+
+                y,
+
+                { align: alineacion }
+
             );
 
-            d.setFont('helvetica', 'normal');
-
-            for (const linea of lineas) {
-
-                space(6);
-
-                d.text(linea, 66, y);
-
-                y += 5;
-
-            }
-
-            y += 2;
+            return y + lineas.length * 4.5;
 
         };
 
 
         // ======================================
-        // DATOS DEL CLIENTE
+        // DATOS COMERCIALES - IZQUIERDA
         // ======================================
 
         d.setFont('helvetica', 'bold');
 
         d.setFontSize(11);
 
-        d.setTextColor(...red);
+        d.setTextColor(...negro);
+
+        const empresa = v.canal === 'TIKTOK'
+            ? v.canal_whatsapp || 'CHARATEC'
+            : v.responsable;
 
         d.text(
-            '01 / DATOS DEL CLIENTE',
+
+            empresa,
+
             margen,
-            y
+
+            yIzquierda
+
         );
 
-        y += 8;
-
-        dato(
-            'Cliente:',
-            `${v.nombres} ${v.apellidos}`
-        );
-
-        dato(
-            `${v.tipo_documento}:`,
-            v.documento
-        );
-
-        dato(
-            'Celular:',
-            v.celular || '—'
-        );
-
-        dato(
-            'Correo:',
-            v.correo || '—'
-        );
+        yIzquierda += 6;
 
 
-        // ======================================
-        // DATOS COMERCIALES
-        // ======================================
+        yIzquierda = escribir(
 
-        y += 4;
+            `Canal de venta: ${v.canal}`,
 
-        space(15);
-
-        d.setFont('helvetica', 'bold');
-
-        d.setFontSize(11);
-
-        d.setTextColor(...red);
-
-        d.text(
-            '02 / DATOS COMERCIALES',
             margen,
-            y
+
+            yIzquierda,
+
+            90
+
         );
 
-        y += 8;
 
-        dato(
-            'Canal de venta:',
-            v.canal
+        yIzquierda = escribir(
+
+            `Responsable: ${v.responsable}`,
+
+            margen,
+
+            yIzquierda,
+
+            90
+
         );
 
-        dato(
-            'Responsable:',
-            v.responsable
-        );
 
         if (v.canal === 'TIKTOK') {
 
-            dato(
-                'Canal de WhatsApp:',
-                v.canal_whatsapp || '—'
+            yIzquierda = escribir(
+
+                `WhatsApp: ${v.canal_whatsapp || '—'}`,
+
+                margen,
+
+                yIzquierda,
+
+                90
+
             );
 
         } else {
 
-            dato(
-                'Número de orden:',
-                v.numero_orden || '—'
+            yIzquierda = escribir(
+
+                `Orden: ${v.numero_orden || '—'}`,
+
+                margen,
+
+                yIzquierda,
+
+                90
+
             );
 
         }
 
-        dato(
-            'Moneda:',
-            'Soles peruanos - Incluido IGV'
+
+        yIzquierda = escribir(
+
+            'Moneda: Soles peruanos',
+
+            margen,
+
+            yIzquierda,
+
+            90
+
         );
+
+
+        // ======================================
+        // DATOS CLIENTE - DERECHA
+        // ======================================
+
+        d.setFont('helvetica', 'bold');
+
+        d.setFontSize(11);
+
+        d.setTextColor(...negro);
+
+        d.text(
+
+            'CLIENTE',
+
+            derecha,
+
+            yDerecha,
+
+            { align: 'right' }
+
+        );
+
+        yDerecha += 6;
+
+
+        yDerecha = escribir(
+
+            `${v.nombres} ${v.apellidos}`,
+
+            derecha,
+
+            yDerecha,
+
+            85,
+
+            'right'
+
+        );
+
+
+        yDerecha = escribir(
+
+            `${v.tipo_documento}: ${v.documento}`,
+
+            derecha,
+
+            yDerecha,
+
+            85,
+
+            'right'
+
+        );
+
+
+        if (v.celular) {
+
+            yDerecha = escribir(
+
+                `Celular: ${v.celular}`,
+
+                derecha,
+
+                yDerecha,
+
+                85,
+
+                'right'
+
+            );
+
+        }
+
+
+        if (v.correo) {
+
+            yDerecha = escribir(
+
+                v.correo,
+
+                derecha,
+
+                yDerecha,
+
+                85,
+
+                'right'
+
+            );
+
+        }
+
+
+        // ======================================
+        // POSICION DE LA TABLA
+        // ======================================
+
+        let y = Math.max(
+
+            yIzquierda,
+
+            yDerecha
+
+        ) + 8;
 
 
         // ======================================
         // TABLA DE PRODUCTOS
         // ======================================
 
-        y += 4;
-
-        space(20);
-
-        d.setFont('helvetica', 'bold');
-
-        d.setFontSize(11);
-
-        d.setTextColor(...red);
-
-        d.text(
-            '03 / PRODUCTOS',
-            margen,
-            y
-        );
-
         autoTable(d, {
 
-            startY: y + 5,
+            startY: y,
 
             head: [[
 
-                '#',
+                'Producto',
 
-                'Descripción del producto',
+                'Cantidad',
 
-                'Cant.',
+                'Precio',
 
-                'P. unitario',
-
-                'Importe'
+                'Total'
 
             ]],
 
-            body: v.items.map((i, k) => [
-
-                k + 1,
+            body: v.items.map(i => [
 
                 i.nombre,
 
@@ -545,17 +560,21 @@ export class VentaPdfService {
 
             ]),
 
-            theme: 'striped',
+            theme: 'plain',
 
             headStyles: {
 
-                fillColor: red,
+                fillColor: negro,
 
                 textColor: [255, 255, 255],
 
                 fontStyle: 'bold',
 
-                fontSize: 9
+                fontSize: 10,
+
+                lineColor: [255, 255, 255],
+
+                lineWidth: 0.25
 
             },
 
@@ -565,224 +584,315 @@ export class VentaPdfService {
 
                 fontSize: 9,
 
-                cellPadding: 3,
+                cellPadding: 3.5,
 
                 overflow: 'linebreak',
 
                 valign: 'middle',
 
-                textColor: [35, 35, 35]
+                textColor: negro,
 
-            },
+                lineColor: [220, 220, 220],
 
-            alternateRowStyles: {
-
-                fillColor: [245, 245, 245]
+                lineWidth: {
+                    bottom: 0.25
+                }
 
             },
 
             columnStyles: {
 
                 0: {
-                    cellWidth: 10
+
+                    cellWidth: 98
+
+                },
+
+                1: {
+
+                    cellWidth: 22,
+
+                    halign: 'center'
+
                 },
 
                 2: {
-                    cellWidth: 15,
-                    halign: 'center'
+
+                    cellWidth: 33,
+
+                    halign: 'right'
+
                 },
 
                 3: {
-                    cellWidth: 30,
-                    halign: 'right'
-                },
 
-                4: {
-                    cellWidth: 34,
-                    halign: 'right'
+                    cellWidth: 33,
+
+                    halign: 'right',
+
+                    fillColor: gris
+
                 }
 
             },
 
+            rowPageBreak: 'avoid',
+
             margin: {
 
-                top: 15,
+                top: 14,
 
                 left: margen,
 
                 right: margen,
 
-                bottom: 22
+                bottom: 18
 
             }
 
         });
 
+
         y = (
+
             d as unknown as {
+
                 lastAutoTable: {
+
                     finalY: number
+
                 }
+
             }
-        ).lastAutoTable.finalY + 9;
+
+        ).lastAutoTable.finalY;
 
 
         // ======================================
-        // RESUMEN DE IMPORTES
+        // CONTROL DE PAGINACION
         // ======================================
 
-        space(42);
+        const space = (altura: number) => {
 
-        d.setFont('helvetica', 'normal');
+            if (y + altura > 275) {
 
-        d.setFontSize(9);
+                d.addPage();
 
-        d.setTextColor(100);
+                y = 15;
 
-        d.text(
+            }
 
-            `Total de unidades: ${unidades}`,
+        };
 
-            margen,
 
-            y
+        // ======================================
+        // RESUMEN DE TOTALES
+        // SIN DESGLOSE DE IGV
+        // ======================================
 
-        );
+        y += 1;
+
+        space(32);
+
+
+        const inicioResumen = 105;
+
+        const anchoEtiqueta = 51;
+
+        const anchoMonto =
+            derecha - inicioResumen - anchoEtiqueta;
+
+        const altoFila = 10;
 
 
         const filaMonto = (
 
-            titulo: string,
+            etiqueta: string,
 
-            monto: number,
+            monto: string,
 
-            color: [number, number, number],
-
-            tamano = 11
+            destacada = false
 
         ) => {
 
-            d.setFont('helvetica', 'bold');
 
-            d.setFontSize(tamano);
+            // FONDO ETIQUETA
 
-            d.setTextColor(...color);
+            if (destacada) {
 
-            d.text(
+                d.setFillColor(...rojo);
 
-                titulo,
+            } else {
 
-                140,
+                d.setFillColor(255, 255, 255);
+
+            }
+
+            d.rect(
+
+                inicioResumen,
 
                 y,
 
-                { align: 'right' }
+                anchoEtiqueta,
+
+                altoFila,
+
+                'F'
+
+            );
+
+
+            // FONDO IMPORTE
+
+            d.setFillColor(
+
+                ...(destacada ? rojo : gris)
+
+            );
+
+            d.rect(
+
+                inicioResumen + anchoEtiqueta,
+
+                y,
+
+                anchoMonto,
+
+                altoFila,
+
+                'F'
+
+            );
+
+
+            // TEXTO
+
+            d.setFont('helvetica', 'bold');
+
+            d.setFontSize(destacada ? 11 : 10);
+
+            if (destacada) {
+
+                d.setTextColor(255, 255, 255);
+
+            } else {
+
+                d.setTextColor(...negro);
+
+            }
+
+
+            d.text(
+
+                etiqueta,
+
+                inicioResumen + 3,
+
+                y + 6.5
 
             );
 
             d.text(
 
-                soles(monto),
+                monto,
+
+                derecha - 3,
+
+                y + 6.5,
+
+                { align: 'right' }
+
+            );
+
+
+            // DIVISOR ENTRE FILAS
+
+            d.setDrawColor(220);
+
+            d.setLineWidth(0.2);
+
+            d.line(
+
+                inicioResumen,
+
+                y + altoFila,
 
                 derecha,
 
-                y,
-
-                { align: 'right' }
+                y + altoFila
 
             );
 
-            y += 9;
+            y += altoFila;
 
         };
 
 
         filaMonto(
 
-            'TOTAL INCLUIDO IGV:',
+            'Total venta',
 
-            Number(v.total),
-
-            [35, 35, 35]
+            soles(Number(v.total))
 
         );
+
 
         filaMonto(
 
-            'TOTAL ABONADO:',
+            'Total abonado',
 
-            abonado,
-
-            [22, 128, 60]
+            soles(abonado)
 
         );
 
 
-        d.setDrawColor(210);
-
-        d.line(85, y - 5, derecha, y - 5);
-
-        y += 3;
-
-
-        if (v.estado_entrega !== 'CANCELADO') {
+        if (!cancelado) {
 
             filaMonto(
 
-                'SALDO PENDIENTE:',
+                'Saldo pendiente',
 
-                saldo,
+                soles(saldo),
 
-                saldo > 0
-                    ? red
-                    : [22, 128, 60],
-
-                13
+                true
 
             );
 
         } else {
 
-            d.setFontSize(10);
+            filaMonto(
 
-            d.setTextColor(...red);
+                'Estado',
 
-            d.text(
+                'CANCELADO',
 
-                'OPERACIÓN CANCELADA',
-
-                derecha,
-
-                y,
-
-                { align: 'right' }
+                true
 
             );
-
-            y += 9;
 
         }
 
 
         // ======================================
-        // HISTORIAL DE ABONOS
+        // REGISTRO DE PAGOS
         // ======================================
 
         if (v.abonos.length > 0) {
 
-            y += 4;
+            y += 12;
 
-            space(23);
+            space(24);
 
             d.setFont('helvetica', 'bold');
 
-            d.setFontSize(11);
+            d.setFontSize(10);
 
-            d.setTextColor(...red);
+            d.setTextColor(...negro);
 
             d.text(
 
-                '04 / REGISTRO DE PAGOS',
+                'REGISTRO DE PAGOS',
 
                 margen,
 
@@ -793,7 +903,7 @@ export class VentaPdfService {
 
             autoTable(d, {
 
-                startY: y + 5,
+                startY: y + 4,
 
                 head: [[
 
@@ -819,13 +929,21 @@ export class VentaPdfService {
 
                 ]),
 
-                theme: 'striped',
+                theme: 'plain',
 
                 headStyles: {
 
-                    fillColor: [35, 35, 35],
+                    fillColor: negro,
 
-                    textColor: [255, 255, 255]
+                    textColor: [255, 255, 255],
+
+                    fontStyle: 'bold',
+
+                    fontSize: 9,
+
+                    lineColor: [255, 255, 255],
+
+                    lineWidth: 0.25
 
                 },
 
@@ -837,28 +955,43 @@ export class VentaPdfService {
 
                     cellPadding: 3,
 
-                    overflow: 'linebreak'
+                    textColor: negro,
+
+                    overflow: 'linebreak',
+
+                    lineColor: [220, 220, 220],
+
+                    lineWidth: {
+                        bottom: 0.2
+                    }
 
                 },
 
                 columnStyles: {
 
                     3: {
+
+                        cellWidth: 38,
+
                         halign: 'right',
-                        cellWidth: 35
+
+                        fillColor: gris
+
                     }
 
                 },
 
+                rowPageBreak: 'avoid',
+
                 margin: {
 
-                    top: 15,
+                    top: 14,
 
                     left: margen,
 
                     right: margen,
 
-                    bottom: 22
+                    bottom: 18
 
                 }
 
@@ -866,12 +999,18 @@ export class VentaPdfService {
 
 
             y = (
+
                 d as unknown as {
+
                     lastAutoTable: {
+
                         finalY: number
+
                     }
+
                 }
-            ).lastAutoTable.finalY + 10;
+
+            ).lastAutoTable.finalY;
 
         }
 
@@ -880,30 +1019,39 @@ export class VentaPdfService {
         // OBSERVACIONES
         // ======================================
 
-        space(16);
+        y += 12;
+
+        space(15);
 
         d.setFont('helvetica', 'bold');
 
         d.setFontSize(10);
 
-        d.setTextColor(35);
+        d.setTextColor(...negro);
 
         d.text(
+
             'OBSERVACIONES',
+
             margen,
+
             y
+
         );
 
-        y += 6;
+        y += 5;
+
 
         d.setFont('helvetica', 'normal');
 
         d.setFontSize(9);
 
+        d.setTextColor(...plomo);
+
+
         const observaciones = d.splitTextToSize(
 
-            v.observaciones ||
-                'Sin observaciones adicionales.',
+            v.observaciones || 'Sin observaciones.',
 
             ancho
 
@@ -912,38 +1060,55 @@ export class VentaPdfService {
 
         for (const linea of observaciones) {
 
-            space(6);
+            space(5);
 
-            d.text(linea, margen, y);
+            d.text(
 
-            y += 5;
+                linea,
+
+                margen,
+
+                y
+
+            );
+
+            y += 4.5;
 
         }
 
 
         // ======================================
-        // INFORMACION DE ENTREGA
+        // ESTADO DE ENTREGA
         // ======================================
 
-        y += 5;
+        y += 4;
 
-        space(22);
+        space(12);
 
-        dato(
+        y = escribir(
 
-            'Estado de entrega:',
+            `Estado de entrega: ${v.estado_entrega}`,
 
-            v.estado_entrega
+            margen,
+
+            y,
+
+            ancho
 
         );
 
+
         if (v.fecha_entregado) {
 
-            dato(
+            escribir(
 
-                'Entrega efectiva:',
+                `Entrega efectiva: ${fechaVenta(v.fecha_entregado)}`,
 
-                fechaVenta(v.fecha_entregado)
+                margen,
+
+                y,
+
+                ancho
 
             );
 
@@ -956,13 +1121,14 @@ export class VentaPdfService {
 
         const paginas = d.getNumberOfPages();
 
+
         for (let p = 1; p <= paginas; p++) {
 
             d.setPage(p);
 
             d.setDrawColor(210);
 
-            d.setLineWidth(.25);
+            d.setLineWidth(0.25);
 
             d.line(
 
@@ -976,11 +1142,12 @@ export class VentaPdfService {
 
             );
 
+
             d.setFont('helvetica', 'normal');
 
             d.setFontSize(8);
 
-            d.setTextColor(100);
+            d.setTextColor(...plomo);
 
             d.text(
 
@@ -991,6 +1158,7 @@ export class VentaPdfService {
                 288
 
             );
+
 
             d.text(
 
@@ -1008,7 +1176,7 @@ export class VentaPdfService {
 
 
         // ======================================
-        // DESCARGAR ARCHIVO
+        // DESCARGAR PDF
         // ======================================
 
         d.save(
