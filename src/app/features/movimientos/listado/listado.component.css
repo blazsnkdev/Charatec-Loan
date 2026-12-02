@@ -366,3 +366,15 @@ a[mat-flat-button] {
     }
 
 }
+
+/* ==========================================
+   SEPARACION DEL ENCABEZADO Y FILTROS
+========================================== */
+
+.filtros-island .section-head {
+    margin-bottom: 18px;
+}
+
+.filtros-island .filtros-grid {
+    margin-top: 0;
+}
