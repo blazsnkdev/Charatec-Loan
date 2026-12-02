@@ -126,7 +126,25 @@ import { AuthService } from '../../core/services/auth.service';
                         </button>
 
                     </mat-menu>
+<!-- MENU DE MARKETPLACE -->
 
+<button
+    mat-button
+    class="nav-ventas"
+    [class.nav-ventas-active]="marketplaceActivo"
+    [matMenuTriggerFor]="menuMarketplace">
+
+    Marketplace
+
+    <span class="nav-arrow">▾</span>
+
+</button>
+
+<mat-menu #menuMarketplace="matMenu">
+    <button mat-menu-item routerLink="/marketplace/seller">
+        Seller Center
+    </button>
+</mat-menu>
 
                     <!-- MENU DE ADMINISTRACION -->
 
@@ -253,7 +271,25 @@ export class MainLayoutComponent {
         });
 
     }
+    // ==========================================
+    // MODULO DE MARKETPLACE ACTIVO
+    // ==========================================
 
+    get marketplaceActivo(): boolean {
+
+        return this.r.isActive('/marketplace', {
+
+            paths: 'subset',
+
+            queryParams: 'ignored',
+
+            fragment: 'ignored',
+
+            matrixParams: 'ignored'
+
+        });
+
+    }
 
     // ==========================================
     // MODULO DE ADMINISTRACION ACTIVO

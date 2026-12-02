@@ -84,7 +84,22 @@ export const routes: Routes = [
                 component: VentasDetalleComponent
             },
 
-
+            {
+                path: 'marketplace',
+                children: [
+                    {
+                        path: '',
+                        redirectTo: 'seller',
+                        pathMatch: 'full'
+                    },
+                    {
+                        path: 'seller',
+                        loadComponent: () =>
+                            import('./features/marketplace/listado/listado.component')
+                                .then(m => m.ListadoMarketplaceComponent)
+                    }
+                ]
+            },
             // ==================================
             // MODULO DE MOVIMIENTOS
             // ==================================

@@ -1,0 +1,952 @@
+
+<!-- ==========================================
+     ENCABEZADO
+========================================== -->
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="eyebrow">
+
+            MARKETPLACE / SELLER CENTER
+
+        </div>
+
+        <h1>Pedidos de Saga Falabella</h1>
+
+        <p>
+
+            Gestiona los pedidos, despachos y
+            facturación de las empresas.
+
+        </p>
+
+    </div>
+
+    <button
+        mat-flat-button
+        class="primary"
+        type="button"
+        (click)="abrirImportacion()"
+        [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
+
+        <mat-icon>upload_file</mat-icon>
+
+        Importar Excel
+
+    </button>
+
+    <input
+        #fileInput
+        type="file"
+        accept=".xlsx"
+        hidden
+        (change)="importarArchivo($event)"
+    />
+
+</div>
+
+
+<!-- ==========================================
+     SELECCION DE EMPRESA
+========================================== -->
+
+<section class="island">
+
+    <div class="section-head">
+
+        <div>
+
+            <h2>Seleccionar empresa</h2>
+
+            <p class="section-description">
+
+                Selecciona la cuenta de Seller Center
+                que deseas administrar.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="empresas-grid">
+
+        @for(empresa of empresas; track empresa) {
+
+            <button
+                type="button"
+                class="empresa-card"
+                [class.empresa-activa]="filtros.empresa === empresa"
+                [attr.aria-pressed]="filtros.empresa === empresa"
+                [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible"
+                (click)="seleccionarEmpresa(empresa)">
+
+                <div class="empresa-icono">
+
+                    <mat-icon>business</mat-icon>
+
+                </div>
+
+                <div class="empresa-info">
+
+                    <span class="empresa-nombre">
+
+                        {{ empresa }}
+
+                    </span>
+
+                    <span class="empresa-descripcion">
+
+                        SAGA FALABELLA / SELLER CENTER
+
+                    </span>
+
+                </div>
+
+                @if(filtros.empresa === empresa) {
+
+                    <mat-icon class="empresa-check">
+
+                        check_circle
+
+                    </mat-icon>
+
+                }
+
+            </button>
+
+        }
+
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     FILTROS DE BUSQUEDA
+========================================== -->
+
+<section class="island">
+
+    <div class="section-head">
+
+        <div>
+
+            <h2>Filtros de búsqueda</h2>
+
+            <p class="section-description">
+
+                Consulta los pedidos de la empresa
+                seleccionada.
+
+            </p>
+
+        </div>
+
+        <button
+            mat-stroked-button
+            type="button"
+            (click)="limpiarFiltros()"
+            [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
+
+            Limpiar filtros
+
+        </button>
+
+    </div>
+
+
+    <div class="filtros-grid">
+
+
+        <!-- ESTADO DEL PEDIDO -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Estado del pedido</mat-label>
+
+            <mat-select
+                [(ngModel)]="filtros.estado"
+                (selectionChange)="aplicarFiltros()"
+                [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
+
+                @for(estado of estados; track estado) {
+
+                    <mat-option [value]="estado">
+
+                        {{ estado === 'TODOS'
+                            ? 'TODOS LOS ESTADOS'
+                            : estado }}
+
+                    </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+
+        <!-- FECHA DE ACTUALIZACION -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Fecha de actualización</mat-label>
+
+            <mat-select
+                [(ngModel)]="filtros.fecha"
+                (selectionChange)="aplicarFiltros()"
+                [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
+
+                @for(periodo of periodos; track periodo.valor) {
+
+                    <mat-option [value]="periodo.valor">
+
+                        {{ periodo.nombre }}
+
+                    </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+
+        <!-- BUSCADOR -->
+
+        <mat-form-field
+            appearance="outline"
+            class="buscador">
+
+            <mat-label>Buscar pedido</mat-label>
+
+            <input
+                matInput
+                [(ngModel)]="filtros.buscar"
+                (keyup.enter)="aplicarFiltros()"
+                placeholder="SKU, número de pedido o artículo"
+                [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible"
+            />
+
+            <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                aria-label="Buscar pedidos"
+                (click)="aplicarFiltros()"
+                [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
+
+                <mat-icon>search</mat-icon>
+
+            </button>
+
+        </mat-form-field>
+
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     LISTADO DE PEDIDOS
+========================================== -->
+
+<section class="island">
+
+    <div class="section-head">
+
+        <div>
+
+            <h2>Listado de pedidos</h2>
+
+            <div class="empresa-listado">
+
+                <span class="plataforma-texto">
+
+                    SAGA FALABELLA
+
+                </span>
+
+                <span class="empresa-separador">
+
+                    /
+
+                </span>
+
+                <span class="empresa-listado-nombre">
+
+                    {{ filtros.empresa }}
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <button
+            mat-stroked-button
+            type="button"
+            (click)="actualizar()"
+            [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
+
+            <mat-icon>refresh</mat-icon>
+
+            Actualizar
+
+        </button>
+
+    </div>
+
+
+    <div class="facturacion-barra">
+        <span>{{ seleccionados.size }} pedidos seleccionados en esta página</span>
+        <button mat-flat-button class="primary" type="button"
+            [disabled]="ocupado || !seleccionados.size"
+            (click)="confirmarFacturacion()">
+            @if(facturando) {
+                <mat-spinner diameter="18" />
+                Procesando...
+            } @else {
+                <mat-icon>receipt_long</mat-icon>
+                Marcar como facturado ({{ seleccionados.size }})
+            }
+        </button>
+    </div>
+
+    @if(mensajeExito) {
+        <div class="mensaje-exito" role="status">
+            <mat-icon>check_circle_outline</mat-icon>
+            <span>{{ mensajeExito }}</span>
+            <button mat-icon-button type="button" aria-label="Cerrar mensaje"
+                (click)="mensajeExito = ''">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+    }
+
+    <!-- MENSAJE DE ERROR -->
+
+    @if(error) {
+
+        <div class="mensaje-error" role="alert">
+
+            <mat-icon>error_outline</mat-icon>
+
+            <span>{{ error }}</span>
+
+        </div>
+
+    }
+
+
+    <!-- TABLA DE PEDIDOS -->
+
+    <div class="table-wrap">
+
+        <table class="tabla-pedidos">
+
+            <thead>
+
+                <tr>
+
+                    <th class="celda-check">
+                        <input type="checkbox" aria-label="Seleccionar todos los pedidos entregados de esta página"
+                            [checked]="todosSeleccionados"
+                            [indeterminate]="seleccionados.size > 0 && !todosSeleccionados"
+                            [disabled]="ocupado || !facturables.length"
+                            (change)="seleccionarTodos($any($event.target).checked)" />
+                    </th>
+                    <th>Empresa</th>
+
+                    <th>SKU</th>
+
+                    <th>Fecha de compra</th>
+
+                    <th>N.º de pedido</th>
+
+                    <th>Artículo</th>
+
+                    <th>Serie</th>
+
+                    <th>Envío prometido</th>
+
+                    <th>Estado</th>
+
+                    <th>Última actualización</th>
+
+                    <th>Acción</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+
+                <!-- CARGANDO INFORMACION -->
+
+                @if(cargando) {
+
+                    <tr>
+
+                        <td colspan="11">
+
+                            <div class="estado-vacio">
+
+                                <mat-spinner
+                                    diameter="30"
+                                />
+
+                                <strong>
+
+                                    Consultando pedidos...
+
+                                </strong>
+
+                                <span>
+
+                                    Recuperando información
+                                    de la base de datos.
+
+                                </span>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                } @else if(!registros.length) {
+
+
+                    <!-- SIN REGISTROS -->
+
+                    <tr>
+
+                        <td colspan="11">
+
+                            <div class="estado-vacio">
+
+                                <mat-icon>
+
+                                    inventory_2
+
+                                </mat-icon>
+
+                                <strong>
+
+                                    No se encontraron pedidos
+
+                                </strong>
+
+                                <span>
+
+                                    Cambia los filtros o importa
+                                    un archivo Excel del Seller Center.
+
+                                </span>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                } @else {
+
+
+                    <!-- REGISTROS -->
+
+                    @for(item of registros; track item.id) {
+
+                        <tr
+
+                            [class.fila-pendiente]="
+                                item.estado === 'PENDIENTE'
+                            "
+
+                            [class.fila-enviada]="
+                                item.estado === 'ENVIADO'
+                            "
+
+                            [class.fila-entregada]="
+                                item.estado === 'ENTREGADO'
+                            "
+
+                            [class.fila-facturada]="
+                                item.estado === 'FACTURADO'
+                            "
+
+                            [class.fila-cancelada]="
+                                item.estado === 'CANCELADO'
+                            "
+
+                        >
+
+
+                            <td class="celda-check">
+                                <input type="checkbox"
+                                    [attr.aria-label]="'Seleccionar pedido ' + item.numero_pedido"
+                                    [checked]="seleccionados.has(item.id)"
+                                    [disabled]="ocupado || !puedeFacturar(item)"
+                                    (change)="seleccionarPedido(item, $any($event.target).checked)" />
+                            </td>
+
+                            <!-- EMPRESA -->
+
+                            <td>
+
+                                <div class="celda-empresa">
+
+                                    <strong>
+
+                                        {{ item.empresa }}
+
+                                    </strong>
+
+                                    <small>
+
+                                        SAGA FALABELLA
+
+                                    </small>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- SKU -->
+
+                            <td class="celda-sku">
+
+                                {{ item.sku }}
+
+                            </td>
+
+
+                            <!-- FECHA DE COMPRA -->
+
+                            <td class="celda-fecha">
+
+                                {{ formatoFecha(
+                                    item.fecha_compra
+                                ) }}
+
+                            </td>
+
+
+                            <!-- NUMERO DE PEDIDO -->
+
+                            <td class="celda-pedido">
+
+                                <strong>
+
+                                    {{ item.numero_pedido }}
+
+                                </strong>
+
+                            </td>
+
+
+                            <!-- ARTICULO -->
+
+                            <td class="celda-articulo">
+
+                                {{ item.articulo }}
+
+                            </td>
+
+
+                            <!-- SERIE -->
+
+                            <td class="celda-serie">
+                                @if(puedeEntregar(item)) {
+                                    <input type="text" class="input-serie"
+                                        placeholder="Ingresar serie"
+                                        maxlength="100" autocomplete="off"
+                                        [attr.aria-label]="'Serie del pedido ' + item.numero_pedido"
+                                        [(ngModel)]="seriesIngresadas[item.id]"
+                                        (keyup.enter)="confirmarEntrega(item)"
+                                        [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible" />
+                                } @else if(item.serie) {
+                                    <strong class="serie-registrada">{{ item.serie }}</strong>
+                                } @else {
+                                    <span class="sin-serie">Sin registrar</span>
+                                }
+                            </td>
+
+
+                            <!-- ENVIO PROMETIDO -->
+
+                            <td class="celda-fecha">
+
+                                {{ formatoFecha(
+                                    item.tiempo_envio_prometido
+                                ) }}
+
+                            </td>
+
+
+                            <!-- ESTADO -->
+
+                            <td>
+
+                                <span
+                                    class="estado"
+
+                                    [class.estado-pendiente]="
+                                        item.estado === 'PENDIENTE'
+                                    "
+
+                                    [class.estado-enviado]="
+                                        item.estado === 'ENVIADO'
+                                    "
+
+                                    [class.estado-entregado]="
+                                        item.estado === 'ENTREGADO'
+                                    "
+
+                                    [class.estado-facturado]="
+                                        item.estado === 'FACTURADO'
+                                    "
+
+                                    [class.estado-cancelado]="
+                                        item.estado === 'CANCELADO'
+                                    ">
+
+                                    {{ item.estado }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- FECHA DE ACTUALIZACION -->
+
+                            <td class="celda-actualizacion">
+
+                                {{ formatoFechaHora(
+                                    item.fecha_actualizacion
+                                ) }}
+
+                            </td>
+
+                            <!-- ACCIONES DEL PEDIDO -->
+                            <td class="celda-accion">
+                                @if(puedeEntregar(item)) {
+                                    <button mat-flat-button class="primary boton-entregar" type="button"
+                                        (click)="confirmarEntrega(item)"
+                                        [disabled]="!serieIngresadaValida(item.id) || facturando || entregandoId !== null || cargando || importando || popupVisible">
+                                        @if(entregandoId === item.id) {
+                                            <mat-spinner diameter="18"/>
+                                        } @else {
+                                            <mat-icon>check</mat-icon>
+                                            Entregar
+                                        }
+                                    </button>
+                                } @else if(item.estado === 'ENTREGADO') {
+                                    <span class="accion-completada"><mat-icon>check_circle</mat-icon> Entregado</span>
+                                } @else if(item.estado === 'FACTURADO') {
+                                    <span class="accion-facturada"><mat-icon>receipt_long</mat-icon> Facturado</span>
+                                } @else {
+                                    <span class="sin-serie">No disponible</span>
+                                }
+                            </td>
+
+                        </tr>
+
+                    }
+
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- ==========================================
+         PAGINACION
+    ========================================== -->
+
+    <div class="table-footer">
+
+        <div class="registros-texto">
+
+            Mostrando
+
+            {{ desdeRegistro }} - {{ hastaRegistro }}
+
+            de {{ totalRegistros }} registros
+
+        </div>
+
+
+        <div class="pagination">
+
+
+            <!-- FILAS POR PAGINA -->
+
+            <span class="pagination-label">
+
+                Filas por página:
+
+            </span>
+
+            <mat-form-field
+                appearance="outline"
+                class="pagination-select">
+
+                <mat-select
+                    [value]="limite"
+                    (selectionChange)="cambiarLimite($event.value)"
+                    [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
+
+                    @for(l of limites; track l) {
+
+                        <mat-option [value]="l">
+
+                            {{ l }}
+
+                        </mat-option>
+
+                    }
+
+                </mat-select>
+
+            </mat-form-field>
+
+
+            <!-- PAGINA ANTERIOR -->
+
+            <button
+                mat-stroked-button
+                class="pagination-button"
+                type="button"
+                aria-label="Página anterior"
+                (click)="anterior()"
+                [disabled]="
+                    pagina === 0 ||
+                    cargando ||
+                    importando ||
+                    facturando || entregandoId !== null ||
+                    popupVisible
+                ">
+
+                <mat-icon>chevron_left</mat-icon>
+
+            </button>
+
+
+            <!-- PAGINA ACTUAL -->
+
+            <span class="pagination-count">
+
+                {{ pagina + 1 }} / {{ totalPaginas }}
+
+            </span>
+
+
+            <!-- PAGINA SIGUIENTE -->
+
+            <button
+                mat-stroked-button
+                class="pagination-button"
+                type="button"
+                aria-label="Página siguiente"
+                (click)="siguiente()"
+                [disabled]="
+                    pagina + 1 >= totalPaginas ||
+                    cargando ||
+                    importando ||
+                    facturando || entregandoId !== null ||
+                    popupVisible
+                ">
+
+                <mat-icon>chevron_right</mat-icon>
+
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     POPUP DE IMPORTACION
+========================================== -->
+
+@if(popupVisible) {
+
+    <div class="popup-backdrop">
+
+        <div
+            class="popup-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-importacion">
+
+
+            <!-- ESTADO CARGANDO -->
+
+            @if(popupEstado === 'CARGANDO') {
+
+                <div class="popup-icono">
+
+                    <mat-spinner diameter="52"/>
+
+                </div>
+
+                <h2 id="titulo-importacion">
+
+                    Importando pedidos
+
+                </h2>
+
+            } @else if(popupEstado === 'CORRECTO') {
+
+
+                <!-- ESTADO CORRECTO -->
+
+                <div class="popup-icono popup-correcto">
+
+                    <mat-icon>check_circle_outline</mat-icon>
+
+                </div>
+
+                <h2 id="titulo-importacion">
+
+                    Importación completada
+
+                </h2>
+
+            } @else {
+
+
+                <!-- ESTADO ERROR -->
+
+                <div class="popup-icono popup-error">
+
+                    <mat-icon>error_outline</mat-icon>
+
+                </div>
+
+                <h2 id="titulo-importacion">
+
+                    Error de importación
+
+                </h2>
+
+            }
+
+
+            <!-- MENSAJE -->
+
+            <p class="popup-mensaje" aria-live="polite">
+
+                {{ popupMensaje }}
+
+            </p>
+
+
+            <!-- INFORMACION DEL ARCHIVO -->
+
+            <div class="popup-informacion">
+
+                <div class="popup-dato">
+
+                    <small>EMPRESA</small>
+
+                    <strong>
+
+                        {{ empresaImportacion }}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="popup-dato">
+
+                    <small>PLATAFORMA</small>
+
+                    <strong>
+
+                        SAGA FALABELLA
+
+                    </strong>
+
+                </div>
+
+
+                <div class="popup-dato">
+
+                    <small>ARCHIVO IMPORTADO</small>
+
+                    <strong>
+
+                        {{ nombreArchivo }}
+
+                    </strong>
+
+                </div>
+
+
+                @if(popupEstado === 'CORRECTO') {
+
+                    <div class="popup-dato">
+
+                        <small>REGISTROS PROCESADOS</small>
+
+                        <strong class="popup-cantidad">
+
+                            {{ registrosImportados }}
+
+                        </strong>
+
+                    </div>
+
+                }
+
+            </div>
+
+
+            <!-- BOTON CERRAR -->
+
+            @if(!importando) {
+
+                <button
+                    mat-flat-button
+                    class="primary popup-boton"
+                    type="button"
+                    (click)="cerrarPopup()">
+
+                    Aceptar
+
+                </button>
+
+            } @else {
+
+                <div class="popup-aviso">
+
+                    No cierres esta ventana mientras
+                    se procesa el archivo.
+
+                </div>
+
+            }
+
+        </div>
+
+    </div>
+
+}
