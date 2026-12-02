@@ -129,7 +129,21 @@ export class ReportesComponent implements OnDestroy {
 
     readonly meses = MESES;
 
-    readonly canales = CANALES_VENTA;
+    readonly canales = CANALES_VENTA.filter(
+        canal => canal !== 'SAGA FALABELLA'
+    );
+
+    readonly plataformasMarketplace = ['SAGA FALABELLA'] as const;
+
+    readonly empresasMarketplace = ['CHARATEC', 'CORPORACION CHARATEC'] as const;
+
+    readonly estadosMarketplace = [
+        'PENDIENTE', 'ENVIADO', 'ENTREGADO', 'FACTURADO', 'CANCELADO'
+    ] as const;
+
+    get esPedidos(): boolean {
+        return this.filtros.modulo === 'PEDIDOS';
+    }
 
     readonly tamaniosPagina = [
 
@@ -276,6 +290,8 @@ export class ReportesComponent implements OnDestroy {
 
     get tiposDisponibles(): readonly string[] {
 
+        if (this.esPedidos) return [];
+
         return this.filtros.modulo === 'MOVIMIENTOS'
 
             ? this.tiposMovimiento
@@ -286,6 +302,8 @@ export class ReportesComponent implements OnDestroy {
 
 
     get estadosDisponibles(): readonly string[] {
+
+        if (this.esPedidos) return this.estadosMarketplace;
 
         if (this.filtros.modulo === 'ABONOS') {
 
@@ -376,7 +394,9 @@ export class ReportesComponent implements OnDestroy {
 
         this.filtros.tipo = '';
 
-        this.filtros.canal = '';
+        this.filtros.canal = this.esPedidos ? 'SAGA FALABELLA' : '';
+
+        this.filtros.empresa = '';
 
         this.filtros.estado = '';
 
@@ -461,6 +481,12 @@ export class ReportesComponent implements OnDestroy {
             case 'ABONOS':
 
                 this.prepararAbonos(resultado);
+
+                break;
+
+            case 'PEDIDOS':
+
+                this.prepararPedidos(resultado);
 
                 break;
 
@@ -714,6 +740,47 @@ export class ReportesComponent implements OnDestroy {
 
     }
 
+
+    // ==========================================
+    // TABLA DE PEDIDOS MARKETPLACE
+    // ==========================================
+
+    private prepararPedidos(resultado: ResultadoReporte): void {
+
+        this.columnas = [
+            { titulo: 'N.º pedido' },
+            { titulo: 'Empresa' },
+            { titulo: 'Plataforma' },
+            { titulo: 'Fecha de compra' },
+            { titulo: 'SKU' },
+            { titulo: 'Artículo' },
+            { titulo: 'Cantidad', numerica: true },
+            { titulo: 'Serie' },
+            { titulo: 'Estado Seller Center' },
+            { titulo: 'Estado' },
+            { titulo: 'Fecha de entrega' },
+            { titulo: 'Fecha de facturación' }
+        ];
+
+        this.filas = (resultado.pedidos || []).map(p => ({
+            id: p.id,
+            celdas: [
+                p.numero_pedido,
+                p.empresa,
+                p.canal,
+                formatoFechaReporte(p.fecha_compra),
+                p.sku || '—',
+                p.articulo || '—',
+                String(p.cantidad),
+                p.serie || '—',
+                p.estado_marketplace || '—',
+                p.estado,
+                formatoFechaReporte(p.fecha_entrega),
+                formatoFechaReporte(p.fecha_facturacion)
+            ]
+        }));
+
+    }
 
     // ==========================================
     // CONSULTAR REPORTE

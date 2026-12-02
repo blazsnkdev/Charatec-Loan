@@ -9,6 +9,8 @@ import {
     Movimiento
 } from './movimiento.model';
 
+import { PedidoMarketplace } from './marketplace.model';
+
 
 // ==========================================
 // CONFIGURACION DE MODULOS
@@ -17,7 +19,8 @@ import {
 export const MODULOS_REPORTE = [
     { valor: 'VENTAS', nombre: 'Ventas y separaciones' },
     { valor: 'MOVIMIENTOS', nombre: 'Movimientos' },
-    { valor: 'ABONOS', nombre: 'Abonos' }
+    { valor: 'ABONOS', nombre: 'Abonos' },
+    { valor: 'PEDIDOS', nombre: 'Pedidos Marketplace' }
 ] as const;
 
 
@@ -115,6 +118,8 @@ export interface FiltrosReporte {
 
     moneda: MonedaReporte | '';
 
+    empresa?: string;
+
 }
 
 
@@ -187,6 +192,8 @@ export interface ResultadoReporte {
     movimientos: MovimientoReporte[];
 
     abonos: AbonoReporte[];
+
+    pedidos?: PedidoMarketplace[];
 
     cantidad: number;
 
@@ -478,7 +485,9 @@ export function filtrosIniciales(): FiltrosReporte {
 
         anio: anio,
 
-        moneda: ''
+        moneda: '',
+
+        empresa: ''
 
     };
 

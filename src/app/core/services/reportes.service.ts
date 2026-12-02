@@ -22,6 +22,8 @@ import {
     sumarDias
 } from '../models/reporte.model';
 
+import { PedidoMarketplace } from '../models/marketplace.model';
+
 
 // ==========================================
 // RELACIONES INTERNAS
@@ -187,7 +189,9 @@ export class ReportesService {
 
         filtros: FiltrosReporte,
 
-        rango: RangoFechas = obtenerRango(filtros)
+        rango: RangoFechas = obtenerRango(filtros),
+
+        incluirFalabella: boolean = false
 
     ): Promise<Venta[]> {
 
@@ -219,6 +223,12 @@ export class ReportesService {
 
                 }
 
+
+                // EXCLUIR FALABELLA DE REPORTES DE VENTAS
+
+                if (!incluirFalabella) {
+                    query = query.neq('canal', 'SAGA FALABELLA');
+                }
 
                 // CANAL COMERCIAL
 
@@ -438,7 +448,9 @@ export class ReportesService {
 
         filtros: FiltrosReporte,
 
-        rango: RangoFechas = obtenerRango(filtros)
+        rango: RangoFechas = obtenerRango(filtros),
+
+        incluirFalabella: boolean = false
 
     ): Promise<AbonoReporte[]> {
 
@@ -465,6 +477,12 @@ export class ReportesService {
                             )
                         `);
 
+
+                    // EXCLUIR FALABELLA DE REPORTES DE ABONOS
+
+                    if (!incluirFalabella) {
+                        query = query.neq('venta.canal', 'SAGA FALABELLA');
+                    }
 
                     // CANAL COMERCIAL
 
@@ -621,6 +639,53 @@ export class ReportesService {
 
 
     // ==========================================
+    // CONSULTAR PEDIDOS MARKETPLACE
+    // ==========================================
+
+    async consultarPedidos(
+        filtros: FiltrosReporte,
+        rango: RangoFechas = obtenerRango(filtros)
+    ): Promise<PedidoMarketplace[]> {
+
+        this.validarRango(rango);
+
+        return this.paginar<PedidoMarketplace>((desde, hasta) => {
+
+            let query = this.c
+                .from('marketplace_pedidos')
+                .select('*');
+
+            // Plataforma disponible actualmente.
+            query = query.eq('canal', 'SAGA FALABELLA');
+
+            if (filtros.empresa && filtros.empresa !== 'TODOS') {
+                query = query.eq('empresa', filtros.empresa);
+            }
+
+            if (filtros.estado && filtros.estado !== 'TODOS') {
+                query = query.eq('estado', filtros.estado);
+            }
+
+            // Periodo basado en fecha de compra (hora de Lima).
+            if (rango.desde) {
+                query = query.gte('fecha_compra', this.inicioDia(rango.desde));
+            }
+
+            if (rango.hasta) {
+                query = query.lt('fecha_compra', this.finDia(rango.hasta));
+            }
+
+            return query
+                .order('fecha_compra', { ascending: false, nullsFirst: false })
+                .order('id', { ascending: false })
+                .range(desde, hasta);
+
+        });
+
+    }
+
+
+    // ==========================================
     // GENERAR REPORTE SEGUN MODULO
     // ==========================================
 
@@ -662,6 +727,8 @@ export class ReportesService {
 
             abonos: [],
 
+            pedidos: [],
+
             cantidad: 0,
 
             generado_at: new Date().toISOString()
@@ -670,6 +737,17 @@ export class ReportesService {
 
 
         switch (configuracion.modulo) {
+
+            case 'PEDIDOS': {
+
+                const pedidos = await this.consultarPedidos(configuracion, rango);
+
+                resultado.pedidos = pedidos;
+                resultado.cantidad = pedidos.length;
+
+                break;
+
+            }
 
 
             // VENTAS Y SEPARACIONES
@@ -770,14 +848,14 @@ export class ReportesService {
             this.consultarVentas({
                 ...filtros,
                 modulo: 'VENTAS'
-            }),
+            }, obtenerRango(filtros), true),
 
             this.consultarProductos(),
 
             this.consultarAbonos({
                 ...filtros,
                 modulo: 'ABONOS'
-            }),
+            }, obtenerRango(filtros), true),
 
             this.consultarMovimientos({
                 ...filtros,

@@ -143,6 +143,10 @@ export class ReportePdfService {
 
                 return 'REPORTE DE ABONOS';
 
+            case 'PEDIDOS':
+
+                return 'REPORTE DE PEDIDOS MARKETPLACE';
+
         }
 
     }
@@ -637,6 +641,58 @@ export class ReportePdfService {
     // OBTENER TABLA SEGUN MODULO
     // ==========================================
 
+    private tablaPedidos(reporte: ResultadoReporte): TablaReporte {
+
+        const pedidos = reporte.pedidos || [];
+
+        const ordenes = new Set(pedidos.map(p =>
+            JSON.stringify([p.empresa, p.canal, p.numero_pedido])
+        ));
+
+        const unidades = pedidos.reduce(
+            (suma, p) => suma + Number(p.cantidad), 0
+        );
+
+        return {
+            encabezados: [
+                'Empresa / Plataforma', 'N.º pedido', 'Fecha compra',
+                'SKU', 'Artículo', 'Cant.', 'Serie',
+                'Estado interno', 'Entrega / Facturación'
+            ],
+            filas: pedidos.map(p => [
+                `${p.empresa}\n${p.canal}`,
+                String(p.numero_pedido),
+                formatoFechaReporte(p.fecha_compra),
+                String(p.sku || '—'),
+                p.articulo || '—',
+                Number(p.cantidad),
+                String(p.serie || '—'),
+                p.estado,
+                `E: ${formatoFechaReporte(p.fecha_entrega)}\nF: ${formatoFechaReporte(p.fecha_facturacion)}`
+            ]),
+            // 273 mm útiles en A4 horizontal con márgenes de 12 mm.
+            columnas: {
+                0: { cellWidth: 34 },
+                1: { cellWidth: 26 },
+                2: { cellWidth: 26 },
+                3: { cellWidth: 28 },
+                4: { cellWidth: 47 },
+                5: { cellWidth: 13, halign: 'center' },
+                6: { cellWidth: 30 },
+                7: { cellWidth: 29, halign: 'center' },
+                8: { cellWidth: 40 }
+            },
+            totales: [
+                { etiqueta: 'PEDIDOS ÚNICOS', importe: String(ordenes.size) },
+                ...(['PENDIENTE', 'ENVIADO', 'ENTREGADO', 'FACTURADO', 'CANCELADO'] as const).map(estado => ({
+                    etiqueta: `LÍNEAS ${estado}`,
+                    importe: String(pedidos.filter(p => p.estado === estado).length)
+                })),
+                { etiqueta: 'UNIDADES CONSULTADAS', importe: String(unidades) }
+            ]
+        };
+    }
+
     private obtenerTabla(
 
         reporte: ResultadoReporte
@@ -656,6 +712,10 @@ export class ReportePdfService {
             case 'ABONOS':
 
                 return this.tablaAbonos(reporte);
+
+            case 'PEDIDOS':
+
+                return this.tablaPedidos(reporte);
 
         }
 
@@ -871,7 +931,13 @@ export class ReportePdfService {
 
         const filtros = reporte.filtros;
 
-        const datosIzquierda = [
+        const datosIzquierda = reporte.modulo === 'PEDIDOS'
+            ? [
+                `Empresa: ${filtros.empresa || 'TODAS'}`,
+                'Plataforma: SAGA FALABELLA',
+                `Estado: ${filtros.estado || 'TODOS'}`,
+                'Criterio: fecha de compra (Perú)'
+            ] : [
 
             `Tipo: ${filtros.tipo || 'TODOS'}`,
 
@@ -912,7 +978,7 @@ export class ReportePdfService {
                     : 'Sin límite'
             }`,
 
-            `Registros encontrados: ${reporte.cantidad}`
+            `${reporte.modulo === 'PEDIDOS' ? 'Líneas de pedido' : 'Registros encontrados'}: ${reporte.cantidad}`
 
         ];
 
@@ -1176,7 +1242,7 @@ export class ReportePdfService {
 
         d.text(
 
-            `Total de registros: ${reporte.cantidad}`,
+            `${reporte.modulo === 'PEDIDOS' ? 'Total de líneas' : 'Total de registros'}: ${reporte.cantidad}`,
 
             margen,
 
@@ -1282,7 +1348,9 @@ export class ReportePdfService {
 
                     ? 'Los importes se presentan por moneda. No se realiza conversión entre soles y dólares.'
 
-                    : 'El importe corresponde a los abonos registrados durante el periodo seleccionado.';
+                     : reporte.modulo === 'PEDIDOS'
+                        ? 'El periodo corresponde a la fecha de compra. Los estados son los actuales. Las unidades incluyen todos los estados consultados. E: entrega; F: facturación. Sin importes monetarios.'
+                        : 'El importe corresponde a los abonos registrados durante el periodo seleccionado.';
 
 
         d.setFont('helvetica', 'normal');

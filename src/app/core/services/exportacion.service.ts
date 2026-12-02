@@ -654,6 +654,56 @@ export class ExportacionService {
 
 
     // ==========================================
+    // HOJA DE PEDIDOS MARKETPLACE
+    // ==========================================
+
+    private hojaPedidos(pedidos: NonNullable<ResultadoReporte['pedidos']>): HojaExportacion {
+
+        return {
+            nombre: 'Pedidos Marketplace',
+            columnas: [
+                { titulo: 'Empresa', ancho: 30 },
+                { titulo: 'Plataforma', ancho: 24 },
+                { titulo: 'Item ID', ancho: 25 },
+                { titulo: 'Orden ID', ancho: 25 },
+                { titulo: 'Número de pedido', ancho: 25 },
+                { titulo: 'SKU', ancho: 24 },
+                { titulo: 'Artículo', ancho: 65 },
+                { titulo: 'Cantidad', ancho: 14 },
+                { titulo: 'Número de serie', ancho: 28 },
+                { titulo: 'Fecha de compra', ancho: 26 },
+                { titulo: 'Fecha límite de despacho', ancho: 29 },
+                { titulo: 'Estado Seller Center', ancho: 28 },
+                { titulo: 'Estado interno', ancho: 22 },
+                { titulo: 'Fecha de entrega', ancho: 26 },
+                { titulo: 'Fecha de facturación', ancho: 26 },
+                { titulo: 'Número de comprobante', ancho: 29 },
+                { titulo: 'Observaciones', ancho: 50 }
+            ],
+            filas: pedidos.map(p => [
+                p.empresa,
+                p.canal,
+                String(p.item_id ?? ''),
+                String(p.orden_id ?? ''),
+                String(p.numero_pedido ?? ''),
+                String(p.sku ?? ''),
+                p.articulo || '',
+                Number(p.cantidad),
+                String(p.serie ?? ''),
+                p.fecha_compra ? formatoFechaReporte(p.fecha_compra) : '',
+                p.tiempo_envio_prometido ? formatoFechaReporte(p.tiempo_envio_prometido) : '',
+                p.estado_marketplace || '',
+                p.estado,
+                p.fecha_entrega ? formatoFechaReporte(p.fecha_entrega) : '',
+                p.fecha_facturacion ? formatoFechaReporte(p.fecha_facturacion) : '',
+                String(p.numero_comprobante ?? ''),
+                p.observaciones || ''
+            ])
+        };
+    }
+
+
+    // ==========================================
     // HOJA DE RESUMEN DEL REPORTE
     // ==========================================
 
@@ -690,6 +740,29 @@ export class ExportacionService {
             ]
 
         ];
+
+
+        if (reporte.modulo === 'PEDIDOS') {
+            const pedidos = reporte.pedidos || [];
+            // Sustituir los criterios que no aplican a Marketplace.
+            filas.splice(4, 4,
+                ['Empresa', reporte.filtros.empresa || 'TODAS'],
+                ['Plataforma', 'SAGA FALABELLA'],
+                ['Estado', reporte.filtros.estado || 'TODOS'],
+                ['Líneas de pedido', pedidos.length]
+            );
+            const ordenes = new Set(pedidos.map(p =>
+                JSON.stringify([p.empresa, p.canal, p.numero_pedido])
+            ));
+            filas.push(
+                ['Criterio de fecha', 'Fecha de compra (Perú)'],
+                ['Pedidos únicos', ordenes.size],
+                ['Unidades (todos los estados consultados)', pedidos.reduce((suma, p) => suma + Number(p.cantidad), 0)]
+            );
+            for (const estado of ['PENDIENTE', 'ENVIADO', 'ENTREGADO', 'FACTURADO', 'CANCELADO']) {
+                filas.push([`Líneas ${estado}`, pedidos.filter(p => p.estado === estado).length]);
+            }
+        }
 
 
         if (reporte.modulo === 'VENTAS') {
@@ -1198,6 +1271,11 @@ export class ExportacionService {
 
 
         switch (reporte.modulo) {
+
+            case 'PEDIDOS':
+                hojas.push(this.hojaPedidos(reporte.pedidos || []));
+                break;
+
 
             case 'VENTAS':
 

@@ -91,86 +91,40 @@
             </mat-form-field>
 
 
-            <!-- TIPO DE OPERACION -->
-
-            <mat-form-field appearance="outline">
-
-                <mat-label>Tipo de operación</mat-label>
-
-                <mat-select
-                    name="tipo"
-                    [(ngModel)]="filtros.tipo"
-                    (selectionChange)="invalidarResultado()"
-                    [disabled]="bloqueado">
-
-                    <mat-option value="">
-
-                        TODOS
-
-                    </mat-option>
-
-                    @for(t of tiposDisponibles; track t) {
-
-                        <mat-option [value]="t">
-
-                            {{ t === 'SEPARACION'
-                                ? 'SEPARACIÓN'
-                                : t }}
-
-                        </mat-option>
-
-                    }
-
-                </mat-select>
-
-            </mat-form-field>
-
-
-            <!-- MONEDA / CANAL -->
-
-            @if(filtros.modulo === 'MOVIMIENTOS') {
+            @if(esPedidos) {
 
                 <mat-form-field appearance="outline">
-
-                    <mat-label>Moneda</mat-label>
-
-                    <mat-select
-                        name="moneda"
-                        [(ngModel)]="filtros.moneda"
-                        (selectionChange)="invalidarResultado()"
-                        [disabled]="bloqueado">
-
-                        <mat-option value="">
-
-                            TODAS
-
-                        </mat-option>
-
-                        <mat-option value="PEN">
-
-                            SOLES - PEN
-
-                        </mat-option>
-
-                        <mat-option value="USD">
-
-                            DÓLARES - USD
-
-                        </mat-option>
-
+                    <mat-label>Plataforma</mat-label>
+                    <mat-select name="canal" [(ngModel)]="filtros.canal"
+                        (selectionChange)="invalidarResultado()" [disabled]="bloqueado">
+                        @for(p of plataformasMarketplace; track p) {
+                            <mat-option [value]="p">{{ p }}</mat-option>
+                        }
                     </mat-select>
+                </mat-form-field>
 
+                <mat-form-field appearance="outline">
+                    <mat-label>Empresa</mat-label>
+                    <mat-select name="empresa" [(ngModel)]="filtros.empresa"
+                        (selectionChange)="invalidarResultado()" [disabled]="bloqueado">
+                        <mat-option value="">TODAS LAS EMPRESAS</mat-option>
+                        @for(e of empresasMarketplace; track e) {
+                            <mat-option [value]="e">{{ e }}</mat-option>
+                        }
+                    </mat-select>
                 </mat-form-field>
 
             } @else {
 
+                <!-- TIPO DE OPERACION -->
+
                 <mat-form-field appearance="outline">
 
-                    <mat-label>Canal comercial</mat-label>
+                    <mat-label>Tipo de operación</mat-label>
 
                     <mat-select
-                        name="canal"
-                        [(ngModel)]="filtros.canal"
+                        name="tipo"
+                        [(ngModel)]="filtros.tipo"
                         (selectionChange)="invalidarResultado()"
                         [disabled]="bloqueado">
 
@@ -180,11 +134,13 @@
 
                         </mat-option>
 
-                        @for(c of canales; track c) {
+                        @for(t of tiposDisponibles; track t) {
 
-                            <mat-option [value]="c">
+                            <mat-option [value]="t">
 
-                                {{ c }}
+                                {{ t === 'SEPARACION'
+                                    ? 'SEPARACIÓN'
+                                    : t }}
 
                             </mat-option>
 
@@ -194,6 +150,78 @@
 
                 </mat-form-field>
 
+
+                <!-- MONEDA / CANAL -->
+
+                @if(filtros.modulo === 'MOVIMIENTOS') {
+
+                    <mat-form-field appearance="outline">
+
+                        <mat-label>Moneda</mat-label>
+
+                        <mat-select
+                            name="moneda"
+                            [(ngModel)]="filtros.moneda"
+                            (selectionChange)="invalidarResultado()"
+                            [disabled]="bloqueado">
+
+                            <mat-option value="">
+
+                                TODAS
+
+                            </mat-option>
+
+                            <mat-option value="PEN">
+
+                                SOLES - PEN
+
+                            </mat-option>
+
+                            <mat-option value="USD">
+
+                                DÓLARES - USD
+
+                            </mat-option>
+
+                        </mat-select>
+
+                    </mat-form-field>
+
+                } @else {
+
+                    <mat-form-field appearance="outline">
+
+                        <mat-label>Canal comercial</mat-label>
+
+                        <mat-select
+                            name="canal"
+                            [(ngModel)]="filtros.canal"
+                            (selectionChange)="invalidarResultado()"
+                            [disabled]="bloqueado">
+
+                            <mat-option value="">
+
+                                TODOS
+
+                            </mat-option>
+
+                            @for(c of canales; track c) {
+
+                                <mat-option [value]="c">
+
+                                    {{ c }}
+
+                                </mat-option>
+
+                            }
+
+                        </mat-select>
+
+                    </mat-form-field>
+
+                }
+
+
             }
 
 
@@ -201,7 +229,7 @@
 
             <mat-form-field appearance="outline">
 
-                <mat-label>Estado</mat-label>
+                <mat-label>{{ esPedidos ? 'Estado del pedido' : 'Estado' }}</mat-label>
 
                 <mat-select
                     name="estado"
@@ -381,6 +409,10 @@
 
                     }
 
+                    @case('PEDIDOS') {
+                        El periodo corresponde a la fecha de compra del pedido.
+                    }
+
                 }
 
             </span>
@@ -549,7 +581,7 @@
 
             <span>
 
-                {{ resultado.cantidad }} registros encontrados
+                {{ resultado.cantidad }} {{ resultado.modulo === 'PEDIDOS' ? 'líneas de pedido encontradas' : 'registros encontrados' }}
 
             </span>
 
@@ -614,7 +646,8 @@
                                         [class.estado-completo]="
                                             celda === 'PAGADO' ||
                                             celda === 'ENTREGADO' ||
-                                            celda === 'RECIBIDO'
+                                            celda === 'RECIBIDO' ||
+                                            celda === 'FACTURADO'
                                         "
 
                                         [class.estado-cancelado]="
@@ -680,6 +713,10 @@
                     Los importes corresponden a los pagos
                     registrados en el periodo seleccionado.
 
+                }
+
+                @case('PEDIDOS') {
+                    El reporte muestra líneas de pedido, sin importes monetarios.
                 }
 
             }

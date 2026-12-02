@@ -63,7 +63,7 @@ interface RegistroGrafico {
 
     valor: number;
 
-    moneda: MonedaReporte;
+    moneda?: MonedaReporte;
 
 }
 
@@ -131,7 +131,17 @@ export class GraficosComponent
 
     readonly meses = MESES;
 
-    readonly canales = CANALES_VENTA;
+    readonly canales = CANALES_VENTA.filter(c => c !== 'SAGA FALABELLA');
+
+    readonly plataformasMarketplace = ['SAGA FALABELLA'] as const;
+
+    readonly empresasMarketplace = ['CHARATEC', 'CORPORACION CHARATEC'] as const;
+
+    readonly estadosMarketplace = ['PENDIENTE', 'ENVIADO', 'ENTREGADO', 'FACTURADO', 'CANCELADO'] as const;
+
+    get esMarketplace(): boolean {
+        return this.filtros.modulo === 'PEDIDOS';
+    }
 
     readonly tiposMovimiento = [
 
@@ -237,6 +247,13 @@ export class GraficosComponent
 
     get metricasDisponibles() {
 
+        if (this.esMarketplace) {
+            return [
+                { valor: 'OPERACIONES' as const, nombre: 'Cantidad de pedidos' },
+                { valor: 'UNIDADES' as const, nombre: 'Unidades registradas' }
+            ];
+        }
+
         return METRICAS_GRAFICO.filter(m => {
 
             if (this.filtros.modulo === 'ABONOS') {
@@ -266,7 +283,7 @@ export class GraficosComponent
 
     get nombreMetrica(): string {
 
-        return METRICAS_GRAFICO.find(
+        return this.metricasDisponibles.find(
 
             m => m.valor === this.metrica
 
@@ -277,9 +294,8 @@ export class GraficosComponent
 
     get esImporte(): boolean {
 
-        return this.metrica === 'IMPORTE' ||
-
-            this.metrica === 'ABONOS';
+        return !this.esMarketplace && (this.metrica === 'IMPORTE' ||
+            this.metrica === 'ABONOS');
 
     }
 
@@ -362,8 +378,13 @@ export class GraficosComponent
         this.filtros.estado = '';
 
         this.filtros.moneda = '';
+        this.filtros.empresa = '';
 
-        this.metrica = 'IMPORTE';
+        if (this.esMarketplace) {
+            this.filtros.canal = 'SAGA FALABELLA';
+        }
+
+        this.metrica = this.esMarketplace ? 'OPERACIONES' : 'IMPORTE';
 
         this.limpiarResultado();
 
@@ -652,6 +673,36 @@ export class GraficosComponent
 
     ): RegistroGrafico[] {
 
+        // PEDIDOS MARKETPLACE POR FECHA DE COMPRA
+        if (resultado.modulo === 'PEDIDOS') {
+            const pedidos = resultado.pedidos || [];
+            const registros: RegistroGrafico[] = [];
+            const ordenes = new Map<string, string>();
+
+            for (const p of pedidos) {
+                // Sin fecha válida no es posible asignar un periodo.
+                if (!p.fecha_compra || !Number.isFinite(Date.parse(p.fecha_compra))) continue;
+                const fecha = this.fechaPeru(p.fecha_compra);
+
+                if (this.metrica === 'UNIDADES') {
+                    registros.push({ fecha, valor: Number(p.cantidad) });
+                } else {
+                    // Una orden por empresa y plataforma, no una por línea.
+                    const clave = JSON.stringify([p.empresa, p.canal, p.orden_id || p.numero_pedido]);
+                    const anterior = ordenes.get(clave);
+                    if (!anterior || fecha < anterior) ordenes.set(clave, fecha);
+                }
+            }
+
+            if (this.metrica === 'OPERACIONES') {
+                for (const fecha of ordenes.values()) {
+                    registros.push({ fecha, valor: 1 });
+                }
+            }
+
+            return registros;
+        }
+
         // ABONOS POR FECHA REAL DEL PAGO
 
         if (resultado.modulo === 'ABONOS') {
@@ -914,6 +965,15 @@ export class GraficosComponent
 
             };
 
+
+            if (filtros.modulo === 'PEDIDOS') {
+                filtros.canal = 'SAGA FALABELLA';
+                filtros.tipo = '';
+                filtros.moneda = '';
+                if (this.metrica !== 'OPERACIONES' && this.metrica !== 'UNIDADES') {
+                    this.metrica = 'OPERACIONES';
+                }
+            }
 
             // PAGOS SEGUN SU FECHA REAL
 
@@ -1463,7 +1523,9 @@ export class GraficosComponent
 
         pdf.text(
 
-            `Canal: ${this.resultado.filtros.canal || 'TODOS'}`,
+            this.resultado.modulo === 'PEDIDOS'
+                ? 'Plataforma: SAGA FALABELLA'
+                : `Canal: ${this.resultado.filtros.canal || 'TODOS'}`,
 
             12,
 
@@ -1473,7 +1535,9 @@ export class GraficosComponent
 
         pdf.text(
 
-            `Tipo: ${this.resultado.filtros.tipo || 'TODOS'}`,
+            this.resultado.modulo === 'PEDIDOS'
+                ? `Empresa: ${this.resultado.filtros.empresa || 'TODAS'}`
+                : `Tipo: ${this.resultado.filtros.tipo || 'TODOS'}`,
 
             12,
 
@@ -1516,6 +1580,10 @@ export class GraficosComponent
             { align: 'right' }
 
         );
+
+        if (this.resultado.modulo === 'PEDIDOS') {
+            pdf.text(`Estado: ${this.resultado.filtros.estado || 'TODOS'}`, derecha, 58, { align: 'right' });
+        }
 
         const imagen = this.chart.toBase64Image();
 
