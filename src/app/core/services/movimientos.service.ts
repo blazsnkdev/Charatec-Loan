@@ -6,7 +6,9 @@ import { SupabaseService } from './supabase.service';
 import {
     Movimiento,
     MovimientoInput,
-    Firma
+    Firma,
+    FiltrosMovimiento,
+    ResultadoMovimientos
 } from '../models/movimiento.model';
 
 
@@ -56,6 +58,330 @@ export class MovimientosService {
             if (data.length < 100) return rows;
 
         }
+
+    }
+
+
+    // ==========================================
+    // LISTAR MOVIMIENTOS CON FILTROS
+    // ==========================================
+
+    async listarFiltrado(
+
+        filtros: FiltrosMovimiento,
+
+        pagina: number = 0,
+
+        limite: number = 10
+
+    ): Promise<ResultadoMovimientos> {
+
+        if (
+            !Number.isInteger(pagina) ||
+            pagina < 0 ||
+            ![10, 15, 25, 50, 100].includes(limite)
+        ) {
+
+            throw new Error('Paginación inválida.');
+
+        }
+
+
+        // VALIDAR FECHAS
+
+        const fechaValida = (valor: string): boolean => {
+
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
+
+                return false;
+
+            }
+
+            const fecha = new Date(
+                `${valor}T00:00:00Z`
+            );
+
+            return Number.isFinite(fecha.getTime()) &&
+                fecha.toISOString().slice(0, 10) === valor;
+
+        };
+
+
+        if (
+            (filtros.desde && !fechaValida(filtros.desde)) ||
+            (filtros.hasta && !fechaValida(filtros.hasta))
+        ) {
+
+            throw new Error('Selecciona fechas válidas.');
+
+        }
+
+
+        if (
+            filtros.desde &&
+            filtros.hasta &&
+            filtros.desde > filtros.hasta
+        ) {
+
+            throw new Error(
+                'La fecha inicial no puede ser mayor a la fecha final.'
+            );
+
+        }
+
+
+        // CONSULTA PRINCIPAL
+
+        let query = this.c
+            .from('movimientos')
+            .select(`
+                id,
+                numero,
+                tipo,
+                emisor,
+                receptor,
+                responsable,
+                observaciones,
+                items,
+                creado_at,
+                recibido_at,
+                recibido_por,
+                vence_at,
+                incluye_igv,
+                moneda
+            `, {
+                count: 'exact'
+            });
+
+
+        // FILTRO POR EMISOR
+
+        if (filtros.emisor) {
+
+            query = query.eq(
+                'emisor',
+                filtros.emisor
+            );
+
+        }
+
+
+        // FILTRO POR RECEPTOR
+
+        if (filtros.receptor) {
+
+            query = query.eq(
+                'receptor',
+                filtros.receptor
+            );
+
+        }
+
+
+        // FILTRO POR TIPO
+
+        if (filtros.tipo) {
+
+            query = query.eq(
+                'tipo',
+                filtros.tipo
+            );
+
+        }
+
+
+        // FILTRO POR ESTADO
+
+        if (filtros.estado === 'RECIBIDO') {
+
+            query = query.not(
+                'recibido_at',
+                'is',
+                null
+            );
+
+        }
+
+
+        if (filtros.estado === 'PENDIENTE') {
+
+            query = query.is(
+                'recibido_at',
+                null
+            );
+
+        }
+
+
+        // FECHA INICIAL - HORARIO PERU
+
+        if (filtros.desde) {
+
+            query = query.gte(
+
+                'creado_at',
+
+                `${filtros.desde}T00:00:00-05:00`
+
+            );
+
+        }
+
+
+        // FECHA FINAL - HORARIO PERU
+
+        if (filtros.hasta) {
+
+            const siguiente = new Date(
+                `${filtros.hasta}T00:00:00Z`
+            );
+
+            siguiente.setUTCDate(
+                siguiente.getUTCDate() + 1
+            );
+
+            const fechaHasta = siguiente
+                .toISOString()
+                .slice(0, 10);
+
+            query = query.lt(
+
+                'creado_at',
+
+                `${fechaHasta}T00:00:00-05:00`
+
+            );
+
+        }
+
+
+        // ORDENAMIENTO
+
+        if (filtros.estado === 'RECIBIDO') {
+
+            query = query.order('recibido_at', {
+
+                ascending: false,
+
+                nullsFirst: false
+
+            });
+
+        } else {
+
+            query = query.order('creado_at', {
+
+                ascending: false
+
+            });
+
+        }
+
+
+        query = query
+
+            .order('numero', {
+                ascending: false
+            })
+
+            .order('id', {
+                ascending: false
+            });
+
+
+        // BUSQUEDA POR EMPRESA, EQUIPO O SERIE
+
+        const buscar = filtros.buscar
+            .trim()
+            .toUpperCase();
+
+
+        if (buscar) {
+
+            const registros: Movimiento[] = [];
+
+            let offset = 0;
+
+            while (true) {
+
+                const { data, error } = await query
+                    .range(offset, offset + 99);
+
+                if (error) throw error;
+
+                const filas = (data || []) as Movimiento[];
+
+                registros.push(...filas);
+
+                if (filas.length < 100) break;
+
+                offset += filas.length;
+
+            }
+
+
+            const encontrados = registros.filter(m => {
+
+                const contenido = [
+
+                    String(m.numero),
+
+                    m.emisor,
+
+                    m.receptor,
+
+                    m.responsable,
+
+                    ...(m.items || []).flatMap(i => [
+
+                        i.nombre,
+
+                        ...(i.series || [])
+
+                    ])
+
+                ].join(' ').toUpperCase();
+
+                return contenido.includes(buscar);
+
+            });
+
+
+            const inicio = pagina * limite;
+
+            return {
+
+                registros: encontrados.slice(
+                    inicio,
+                    inicio + limite
+                ),
+
+                total: encontrados.length
+
+            };
+
+        }
+
+
+        // PAGINACION DESDE SUPABASE
+
+        const inicio = pagina * limite;
+
+        const fin = inicio + limite - 1;
+
+        const { data, error, count } = await query
+            .range(inicio, fin);
+
+        if (error) throw error;
+
+
+        return {
+
+            registros: (data || []) as Movimiento[],
+
+            total: count || 0
+
+        };
 
     }
 
@@ -111,7 +437,11 @@ export class MovimientosService {
         if (error) throw error;
 
         if (!data) {
-            throw new Error('Enlace inválido o vencido.');
+
+            throw new Error(
+                'Enlace inválido o vencido.'
+            );
+
         }
 
         return data as Movimiento;

@@ -1,67 +1,513 @@
+
+<!-- ==========================================
+     ENCABEZADO
+========================================== -->
+
 <div class="page-heading">
+
     <div>
-        <div class="eyebrow">CONTROL INTERNO / MOVIMIENTOS</div>
+
+        <div class="eyebrow">
+            CONTROL INTERNO / MOVIMIENTOS
+        </div>
+
         <h1>Movimientos de equipos</h1>
-        <p>Consulta las entregas y confirmaciones de recepción.</p>
-    </div><a mat-flat-button class="primary" routerLink="/movimientos/nuevo">+ Nuevo registro</a>
+
+        <p>
+            Consulta las entregas y confirmaciones de recepción.
+        </p>
+
+    </div>
+
+    <a
+        mat-flat-button
+        class="primary"
+        routerLink="/movimientos/nuevo">
+
+        + Nuevo registro
+
+    </a>
+
 </div>
+
+
+<!-- ==========================================
+     INDICADORES GENERALES
+========================================== -->
+
 <div class="metrics">
-    <div class="island"><small>DOCUMENTOS REGISTRADOS</small><strong>{{rows.length}}</strong></div>
-    <div class="island"><small>PENDIENTES DE RECEPCCIÓN</small><strong>{{pendientes}}</strong></div>
-    <div class="island"><small>RECEPCIONES CONFIRMADAS</small><strong>{{rows.length-pendientes}}</strong></div>
+
+    <div class="island">
+
+        <small>DOCUMENTOS REGISTRADOS</small>
+
+        <strong>{{ documentosRegistrados }}</strong>
+
+    </div>
+
+    <div class="island">
+
+        <small>PENDIENTES DE RECEPCIÓN</small>
+
+        <strong>{{ pendientes }}</strong>
+
+    </div>
+
+    <div class="island">
+
+        <small>RECEPCIONES CONFIRMADAS</small>
+
+        <strong>{{ recibidos }}</strong>
+
+    </div>
+
 </div>
-<section class="island">
+
+<!-- ==========================================
+     FILTROS DE BUSQUEDA
+========================================== -->
+
+<section class="island filtros-island">
+
     <div class="section-head">
-        <h2>Historial de movimientos</h2><button mat-stroked-button (click)="cargar()"
-            [disabled]="busy">Actualizar</button>
+
+        <h2>Filtros de búsqueda</h2>
+
+        <button
+            mat-stroked-button
+            type="button"
+            (click)="limpiarFiltros()">
+
+            Limpiar filtros
+
+        </button>
+
     </div>
-    <br>
-    <div class="filters"><mat-form-field appearance="outline"><mat-label>Buscar empresa, equipo, serie</mat-label><input
-                matInput [(ngModel)]="query" (ngModelChange)="page=1"></mat-form-field><mat-form-field
-            appearance="outline"><mat-label>Estado</mat-label><mat-select [(ngModel)]="estado"
-                (ngModelChange)="page=1"><mat-option value="">Todos</mat-option><mat-option
-                    value="pendiente">Pendiente</mat-option><mat-option
-                    value="recibido">Recibido</mat-option></mat-select></mat-form-field><mat-form-field
-            appearance="outline"><mat-label>Tipo</mat-label><mat-select [(ngModel)]="tipo"
-                (ngModelChange)="page=1"><mat-option value="">Todos</mat-option>@for(t of
-                ['PASE','PRESTAMO','VENTA'];track t){<mat-option
-                    [value]="t">{{t}}</mat-option>}</mat-select></mat-form-field></div>@if(error){<p class="error">
-        {{error}}</p>}<div class="table-wrap">
-        <table>
+
+<div class="filtros-grid">
+
+    <!-- EMISOR -->
+    <mat-form-field appearance="outline">
+        <mat-label>Emisor</mat-label>
+        <mat-select
+            [(ngModel)]="filtros.emisor"
+            (selectionChange)="aplicarFiltros()">
+            <mat-option value="">TODOS LOS EMISORES</mat-option>
+            @for(e of emisores; track e) {
+                <mat-option [value]="e">{{ e }}</mat-option>
+            }
+        </mat-select>
+    </mat-form-field>
+
+    <!-- RECEPTOR -->
+    <mat-form-field appearance="outline">
+        <mat-label>Receptor</mat-label>
+        <mat-select
+            [(ngModel)]="filtros.receptor"
+            (selectionChange)="aplicarFiltros()">
+            <mat-option value="">TODOS LOS RECEPTORES</mat-option>
+            @for(r of receptores; track r) {
+                <mat-option [value]="r">{{ r }}</mat-option>
+            }
+        </mat-select>
+    </mat-form-field>
+
+    <!-- TIPO -->
+    <mat-form-field appearance="outline">
+        <mat-label>Tipo de movimiento</mat-label>
+        <mat-select
+            [(ngModel)]="filtros.tipo"
+            (selectionChange)="aplicarFiltros()">
+            <mat-option value="">TODOS</mat-option>
+            @for(t of tipos; track t) {
+                <mat-option [value]="t">{{ t }}</mat-option>
+            }
+        </mat-select>
+    </mat-form-field>
+
+    <!-- ESTADO -->
+    <mat-form-field appearance="outline">
+        <mat-label>Estado</mat-label>
+        <mat-select
+            [(ngModel)]="filtros.estado"
+            (selectionChange)="aplicarFiltros()">
+            @for(e of estados; track e.valor) {
+                <mat-option [value]="e.valor">{{ e.nombre }}</mat-option>
+            }
+        </mat-select>
+    </mat-form-field>
+
+    <!-- FECHA DESDE -->
+    <mat-form-field appearance="outline">
+        <mat-label>Fecha desde</mat-label>
+        <input
+            matInput
+            type="date"
+            [(ngModel)]="filtros.desde"
+            (change)="aplicarFiltros()">
+    </mat-form-field>
+
+    <!-- FECHA HASTA -->
+    <mat-form-field appearance="outline">
+        <mat-label>Fecha hasta</mat-label>
+        <input
+            matInput
+            type="date"
+            [(ngModel)]="filtros.hasta"
+            [min]="filtros.desde || ''"
+            (change)="aplicarFiltros()">
+    </mat-form-field>
+
+    <!-- BUSCAR -->
+    <mat-form-field
+        appearance="outline"
+        class="buscador-movimientos">
+        <mat-label>Buscar movimiento</mat-label>
+        <input
+            matInput
+            placeholder="Empresa, equipo, serie o número"
+            [ngModel]="filtros.buscar"
+            (ngModelChange)="buscar($event)">
+    </mat-form-field>
+
+</div>
+
+</section>
+
+<!-- ==========================================
+     HISTORIAL DE MOVIMIENTOS
+========================================== -->
+
+<section class="island historial-movimientos">
+
+    <div class="section-head">
+
+        <div>
+
+            <h2>Historial de movimientos</h2>
+
+            <p class="section-description">
+
+                Consulta las entregas y recepciones registradas.
+
+            </p>
+
+        </div>
+
+        <button
+            mat-stroked-button
+            type="button"
+            (click)="actualizar()"
+            [disabled]="busy">
+
+            {{ busy ? 'Actualizando...' : 'Actualizar' }}
+
+        </button>
+
+    </div>
+
+
+    <!-- MENSAJE DE ERROR -->
+
+    @if(error) {
+
+        <div class="mensaje-error" role="alert">
+
+            {{ error }}
+
+        </div>
+
+    }
+
+
+    <!-- TABLA -->
+
+    <div class="table-wrap">
+
+        <table class="tabla-movimientos">
+
             <thead>
+
                 <tr>
-                    <th>N° / Tipo</th>
+
+                    <th>N.º / Tipo</th>
+
                     <th>Emisor</th>
+
                     <th>Receptor</th>
-                    <th>Registro</th>
-                    <th>Recepción</th>
-                    <th>Total</th>
+
+                    <th>Fecha de registro</th>
+
+                    <th>Fecha de recepción</th>
+
+                    <th class="align-right">Total</th>
+
                     <th>Estado</th>
-                    <th></th>
+
+                    <th>Acciones</th>
+
                 </tr>
+
             </thead>
-            <tbody>@for(m of visibles;track m.id){<tr>
-                    <td><b>#{{m.numero}}</b><small>{{m.tipo}}</small></td>
-                    <td>{{m.emisor}}</td>
-                    <td>{{m.receptor}}</td>
-                    <td>{{fecha(m.creado_at)}}</td>
-                    <td>{{fecha(m.recibido_at)}}</td>
-                    <td>
-                        <b>{{ moneda(total(m), m.moneda) }}</b>
-                        <small>
-                            {{ m.incluye_igv ? 'Incl. IGV' : 'Sin IGV' }}
-                        </small>
-                    </td>
-                    <td><span class="status"
-                            [class.received]="m.recibido_at">{{m.recibido_at?'RECIBIDO':'PENDIENTE'}}</span></td>
-                    <td><a mat-stroked-button [routerLink]="['/movimientos',m.id]">Ver</a></td>
-                </tr>}@empty{<tr>
-                    <td colspan="8">{{busy?'Cargando…':'No hay movimientos.'}}</td>
-                </tr>}</tbody>
+
+
+            <tbody>
+
+                @if(busy) {
+
+                    <tr>
+
+                        <td colspan="8" class="sin-registros">
+
+                            Consultando movimientos...
+
+                        </td>
+
+                    </tr>
+
+                } @else {
+
+                    @for(m of visibles; track m.id) {
+
+                        <tr>
+
+                            <!-- NUMERO Y TIPO -->
+
+                            <td>
+
+                                <strong class="numero-movimiento">
+
+                                    #{{ numero(m.numero) }}
+
+                                </strong>
+
+                                <small class="texto-secundario">
+
+                                    {{ m.tipo === 'PRESTAMO'
+                                        ? 'PRÉSTAMO'
+                                        : m.tipo }}
+
+                                </small>
+
+                            </td>
+
+
+                            <!-- EMISOR -->
+
+                            <td>
+
+                                {{ m.emisor }}
+
+                            </td>
+
+
+                            <!-- RECEPTOR -->
+
+                            <td>
+
+                                {{ m.receptor }}
+
+                            </td>
+
+
+                            <!-- FECHA DE REGISTRO -->
+
+                            <td>
+
+                                {{ fecha(m.creado_at) }}
+
+                            </td>
+
+
+                            <!-- FECHA DE RECEPCION -->
+
+                            <td>
+
+                                {{ fecha(m.recibido_at) }}
+
+                            </td>
+
+
+                            <!-- TOTAL -->
+
+                            <td class="align-right">
+
+                                <strong class="importe-movimiento">
+
+                                    {{ moneda(total(m), m.moneda) }}
+
+                                </strong>
+
+                                <small class="texto-secundario">
+
+                                    {{ m.incluye_igv
+                                        ? 'Incl. IGV'
+                                        : 'Sin IGV' }}
+
+                                </small>
+
+                            </td>
+
+
+                            <!-- ESTADO -->
+
+                            <td>
+
+                                <span
+                                    class="estado-movimiento"
+                                    [class.estado-recibido]="
+                                        !!m.recibido_at
+                                    "
+                                    [class.estado-pendiente]="
+                                        !m.recibido_at
+                                    ">
+
+                                    {{ m.recibido_at
+                                        ? 'RECIBIDO'
+                                        : 'PENDIENTE' }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- ACCIONES -->
+
+                            <td>
+
+                                <a
+                                    mat-stroked-button
+                                    class="detalle-button"
+                                    [routerLink]="[
+                                        '/movimientos',
+                                        m.id
+                                    ]">
+
+                                    Ver detalle
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    } @empty {
+
+                        <tr>
+
+                            <td colspan="8" class="sin-registros">
+
+                                No se encontraron movimientos.
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+                }
+
+            </tbody>
+
         </table>
+
     </div>
-    <div class="pagination"><small>{{filtrados.length}} registros · Página {{page}} de {{paginas}}</small><button
-            mat-stroked-button [disabled]="page===1" (click)="page=page-1">Anterior</button><button mat-stroked-button
-            [disabled]="page>=paginas" (click)="page=page+1">Siguiente</button></div><small>Actualización automática
-        cada 15 segundos.</small>
+
+
+    <!-- ======================================
+         PAGINACION
+    ====================================== -->
+
+    <div class="paginacion-movimientos">
+
+        <div class="paginacion-info">
+
+            Mostrando
+
+            <strong>{{ desdeRegistro }}</strong>
+
+            -
+
+            <strong>{{ hastaRegistro }}</strong>
+
+            de
+
+            <strong>{{ totalRegistros }}</strong>
+
+            registros
+
+        </div>
+
+
+        <div class="paginacion-controles">
+
+            <span class="filas-label">
+
+                Filas por página:
+
+            </span>
+
+
+            <mat-form-field
+                appearance="outline"
+                class="selector-pagina"
+                subscriptSizing="dynamic">
+
+                <mat-select
+                    [ngModel]="size"
+                    (ngModelChange)="cambiarTamanioPagina($event)"
+                    [disabled]="busy"
+                    aria-label="Filas por página">
+
+                    @for(t of tamaniosPagina; track t) {
+
+                        <mat-option [value]="t">
+
+                            {{ t }}
+
+                        </mat-option>
+
+                    }
+
+                </mat-select>
+
+            </mat-form-field>
+
+
+            <button
+                mat-stroked-button
+                class="pagina-button"
+                type="button"
+                (click)="anterior()"
+                [disabled]="busy || page <= 1"
+                aria-label="Página anterior">
+
+                <mat-icon>chevron_left</mat-icon>
+
+            </button>
+
+
+            <span class="pagina-actual">
+
+                {{ page }} / {{ paginas }}
+
+            </span>
+
+
+            <button
+                mat-stroked-button
+                class="pagina-button"
+                type="button"
+                (click)="siguiente()"
+                [disabled]="busy || page >= paginas"
+                aria-label="Página siguiente">
+
+                <mat-icon>chevron_right</mat-icon>
+
+            </button>
+
+        </div>
+
+    </div>
+
 </section>

@@ -177,3 +177,68 @@ export const moneda = (
     return `${importe} (Sin moneda)`;
 
 };
+// ==========================================
+// FILTROS DE MOVIMIENTOS
+// ==========================================
+
+export type EstadoMovimiento =
+    '' | 'PENDIENTE' | 'RECIBIDO';
+
+
+export interface FiltrosMovimiento {
+
+    buscar: string;
+
+    emisor: string;
+
+    receptor: string;
+
+    tipo: string;
+
+    estado: EstadoMovimiento;
+
+    desde: string;
+
+    hasta: string;
+
+}
+
+
+// ==========================================
+// RESULTADO PAGINADO
+// ==========================================
+
+export interface ResultadoMovimientos {
+
+    registros: Movimiento[];
+
+    total: number;
+
+}
+
+
+// ==========================================
+// FILTROS INICIALES
+// ==========================================
+
+export function filtrosInicialesMovimiento(): FiltrosMovimiento {
+
+    return {
+
+        buscar: '',
+
+        emisor: '',
+
+        receptor: '',
+
+        tipo: '',
+
+        estado: 'RECIBIDO',
+
+        desde: '',
+
+        hasta: ''
+
+    };
+
+}
