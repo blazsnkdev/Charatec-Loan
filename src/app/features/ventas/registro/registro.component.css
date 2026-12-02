@@ -440,3 +440,85 @@ a[mat-stroked-button] {
     }
 
 }
+
+
+/* ==========================================
+   FORMULARIO DE CIERRE DE VENTA TIKTOK
+========================================== */
+
+.cierre-venta-form {
+
+    margin-top: 20px;
+
+    padding: 20px;
+
+    background: #ffffff;
+
+    border: 1px solid #dddddd;
+
+    border-radius: 0;
+
+}
+
+.cierre-venta-form h3 {
+
+    margin: 0 0 8px;
+
+    font-size: 16px;
+
+    font-weight: 700;
+
+    color: #171717;
+
+}
+
+.cierre-venta-form .section-description {
+
+    margin: 0 0 20px;
+
+    font-size: 12px;
+
+    line-height: 1.6;
+
+    color: #777777;
+
+}
+
+.cierre-venta-form .form-grid {
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 0 16px;
+
+}
+
+.cierre-venta-form textarea {
+
+    min-height: 75px;
+
+    resize: vertical;
+
+    line-height: 1.6;
+
+}
+
+
+/* ==========================================
+   RESPONSIVE - CIERRE DE VENTA
+========================================== */
+
+@media (max-width: 600px) {
+
+    .cierre-venta-form {
+
+        padding: 12px;
+
+    }
+
+    .cierre-venta-form .form-grid {
+
+        grid-template-columns: minmax(0, 1fr);
+
+    }
+
+}

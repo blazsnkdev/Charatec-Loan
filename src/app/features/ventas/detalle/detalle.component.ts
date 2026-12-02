@@ -1,7 +1,9 @@
+
 import { VentaPdfService } from '../../../core/services/venta-pdf.service';
+
 import {
     Component,
-    inject, 
+    inject,
     OnInit,
     ChangeDetectorRef
 } from '@angular/core';
@@ -22,6 +24,11 @@ import {
     Venta,
     MedioPago,
     MEDIOS_PAGO,
+    METODOS_ENTREGA,
+    AGENCIAS_ENVIO,
+    MetodoEntrega,
+    AgenciaEnvio,
+    CierreVentaInput,
     soles,
     fechaVenta,
     totalAbonado,
@@ -70,6 +77,8 @@ export class DetalleComponent implements OnInit {
     private readonly pdf = inject(VentaPdfService);
 
     descargandoPdf = false;
+
+
     // ==========================================
     // ESTADOS
     // ==========================================
@@ -111,6 +120,15 @@ export class DetalleComponent implements OnInit {
 
 
     // ==========================================
+    // SELECTORES DE CIERRE
+    // ==========================================
+
+    readonly metodosEntrega = METODOS_ENTREGA;
+
+    readonly agenciasEnvio = AGENCIAS_ENVIO;
+
+
+    // ==========================================
     // FORMULARIO DE ABONO
     // ==========================================
 
@@ -130,6 +148,23 @@ export class DetalleComponent implements OnInit {
 
 
     // ==========================================
+    // FORMULARIO DE CIERRE DE VENTA
+    // ==========================================
+
+    cierre: CierreVentaInput = {
+
+        metodo_entrega: '',
+
+        agencia_envio: '',
+
+        agencia_otra: '',
+
+        observaciones_cierre: ''
+
+    };
+
+
+    // ==========================================
     // INICIALIZACION
     // ==========================================
 
@@ -143,49 +178,50 @@ export class DetalleComponent implements OnInit {
     }
 
 
-// ==========================================
-// DESCARGAR PDF DE SEPARACION
-// ==========================================
+    // ==========================================
+    // DESCARGAR PDF DE SEPARACION
+    // ==========================================
 
-async descargarPdf(): Promise<void> {
+    async descargarPdf(): Promise<void> {
 
-    if (
+        if (
 
-        !this.venta ||
+            !this.venta ||
 
-        !this.esSeparacion ||
+            !this.esSeparacion ||
 
-        this.descargandoPdf ||
+            this.descargandoPdf ||
 
-        this.busy ||
+            this.busy ||
 
-        this.cargando
+            this.cargando
 
-    ) return;
+        ) return;
 
-    this.descargandoPdf = true;
+        this.descargandoPdf = true;
 
-    this.error = '';
+        this.error = '';
 
-    try {
+        try {
 
-        await this.pdf.descargar(this.venta);
+            await this.pdf.descargar(this.venta);
 
-    } catch (e) {
+        } catch (e) {
 
-        this.error =
-            (e as { message?: string }).message ||
-            'No fue posible generar el PDF.';
+            this.error =
+                (e as { message?: string }).message ||
+                'No fue posible generar el PDF.';
 
-    } finally {
+        } finally {
 
-        this.descargandoPdf = false;
+            this.descargandoPdf = false;
 
-        this.cdr.markForCheck();
+            this.cdr.markForCheck();
+
+        }
 
     }
 
-}
 
     // ==========================================
     // CONSULTAR VENTA
@@ -243,6 +279,13 @@ async descargarPdf(): Promise<void> {
     get esSeparacion(): boolean {
 
         return this.venta?.tipo === 'SEPARACION';
+
+    }
+
+
+    get esTikTok(): boolean {
+
+        return this.venta?.canal === 'TIKTOK';
 
     }
 
@@ -328,6 +371,232 @@ async descargarPdf(): Promise<void> {
 
 
     // ==========================================
+    // IDENTIFICAR VENTA PAGADA
+    // ==========================================
+
+    get ventaPagada(): boolean {
+
+        return !!this.venta &&
+
+            this.saldo === 0;
+
+    }
+
+
+    // ==========================================
+    // IDENTIFICAR CIERRE REGISTRADO
+    // ==========================================
+
+    get cierreRegistrado(): boolean {
+
+        return !!this.venta?.fecha_cierre &&
+
+            !!this.venta?.metodo_entrega;
+
+    }
+
+
+    // ==========================================
+    // DETECTAR ULTIMO ABONO DE TIKTOK
+    // ==========================================
+
+    get requiereCierre(): boolean {
+
+        return (
+
+            this.esTikTok &&
+
+            this.puedeAbonar &&
+
+            this.abonoValido &&
+
+            Math.round(
+                Number(this.abono.monto) * 100
+            ) === Math.round(
+                this.saldo * 100
+            )
+
+        );
+
+    }
+
+
+    // ==========================================
+    // REINICIAR FORMULARIO DE CIERRE
+    // ==========================================
+
+    private reiniciarCierre(): void {
+
+        this.cierre = {
+
+            metodo_entrega: '',
+
+            agencia_envio: '',
+
+            agencia_otra: '',
+
+            observaciones_cierre: ''
+
+        };
+
+    }
+
+
+    // ==========================================
+    // CAMBIAR METODO DE ENTREGA
+    // ==========================================
+
+    cambiarMetodoEntrega(
+        metodo: MetodoEntrega | ''
+    ): void {
+
+        if (this.busy) return;
+
+        this.cierre.metodo_entrega = metodo;
+
+        this.cierre.agencia_envio = '';
+
+        this.cierre.agencia_otra = '';
+
+    }
+
+
+    // ==========================================
+    // CAMBIAR AGENCIA DE ENVIO
+    // ==========================================
+
+    cambiarAgenciaEnvio(
+        agencia: AgenciaEnvio | ''
+    ): void {
+
+        if (this.busy) return;
+
+        this.cierre.agencia_envio = agencia;
+
+        if (agencia !== 'OTROS') {
+
+            this.cierre.agencia_otra = '';
+
+        }
+
+    }
+
+
+    // ==========================================
+    // MODALIDAD DE ENTREGA
+    // ==========================================
+
+    get modalidadEntrega(): string {
+
+        if (!this.venta?.metodo_entrega) {
+
+            return '—';
+
+        }
+
+        if (this.venta.metodo_entrega === 'AGENCIA') {
+
+            if (this.venta.agencia_envio === 'OTROS') {
+
+                return this.venta.agencia_otra ||
+                    'OTROS';
+
+            }
+
+            return this.venta.agencia_envio || '—';
+
+        }
+
+        return this.venta.metodo_entrega;
+
+    }
+
+
+    // ==========================================
+    // VALIDAR DATOS DE CIERRE
+    // ==========================================
+
+    private validarCierre(): string | null {
+
+        if (!this.requiereCierre) return null;
+
+
+        const metodo = this.cierre.metodo_entrega;
+
+        const agencia = this.cierre.agencia_envio;
+
+        const otra =
+            this.cierre.agencia_otra.trim();
+
+        const observaciones =
+            this.cierre.observaciones_cierre.trim();
+
+
+        // METODO DE ENTREGA
+
+        const metodos: readonly string[] =
+            METODOS_ENTREGA;
+
+        if (!metodos.includes(metodo)) {
+
+            return 'Selecciona el método de entrega.';
+
+        }
+
+
+        // AGENCIA DE TRANSPORTE
+
+        if (metodo === 'AGENCIA') {
+
+            const agencias: readonly string[] =
+                AGENCIAS_ENVIO;
+
+            if (!agencias.includes(agencia)) {
+
+                return 'Selecciona la agencia de transporte.';
+
+            }
+
+            if (agencia === 'OTROS') {
+
+                if (!otra) {
+
+                    return 'Ingresa el nombre de la agencia.';
+
+                }
+
+                if (otra.length > 150) {
+
+                    return 'El nombre de la agencia no debe superar los 150 caracteres.';
+
+                }
+
+            }
+
+        }
+
+
+        // OBSERVACIONES
+
+        if (observaciones.length > 1000) {
+
+            return 'Las observaciones no deben superar los 1000 caracteres.';
+
+        }
+
+        return null;
+
+    }
+
+
+    get cierreValido(): boolean {
+
+        return this.validarCierre() === null;
+
+    }
+
+
+    // ==========================================
     // ABRIR FORMULARIO DE ABONO
     // ==========================================
 
@@ -351,6 +620,8 @@ async descargarPdf(): Promise<void> {
 
         };
 
+        this.reiniciarCierre();
+
     }
 
 
@@ -362,15 +633,23 @@ async descargarPdf(): Promise<void> {
 
         this.error = '';
 
+        this.reiniciarCierre();
+
     }
 
 
     completarSaldo(): void {
 
+        if (this.busy) return;
+
         this.abono.monto = this.saldo;
 
     }
 
+
+    // ==========================================
+    // VALIDAR MONTO DEL ABONO
+    // ==========================================
 
     get abonoValido(): boolean {
 
@@ -407,7 +686,7 @@ async descargarPdf(): Promise<void> {
 
 
     // ==========================================
-    // REGISTRAR ABONO
+    // REGISTRAR ABONO Y CIERRE DE VENTA
     // ==========================================
 
     async guardarAbono(): Promise<void> {
@@ -426,6 +705,9 @@ async descargarPdf(): Promise<void> {
 
         this.mensaje = '';
 
+
+        // VALIDAR MONTO
+
         if (!this.abonoValido) {
 
             this.error =
@@ -434,6 +716,56 @@ async descargarPdf(): Promise<void> {
             return;
 
         }
+
+
+        // VALIDAR DATOS DE CIERRE
+
+        const errorCierre = this.validarCierre();
+
+        if (errorCierre) {
+
+            this.error = errorCierre;
+
+            return;
+
+        }
+
+
+        // IDENTIFICAR SI COMPLETA EL PAGO
+
+        const esCierre = this.requiereCierre;
+
+
+        // PREPARAR DATOS DE CIERRE
+
+        const datosCierre: CierreVentaInput | null =
+            esCierre
+
+                ? {
+
+                    metodo_entrega:
+                        this.cierre.metodo_entrega,
+
+                    agencia_envio:
+                        this.cierre.metodo_entrega === 'AGENCIA'
+                            ? this.cierre.agencia_envio
+                            : '',
+
+                    agencia_otra:
+                        this.cierre.metodo_entrega === 'AGENCIA' &&
+                        this.cierre.agencia_envio === 'OTROS'
+
+                            ? this.cierre.agencia_otra.trim()
+
+                            : '',
+
+                    observaciones_cierre:
+                        this.cierre.observaciones_cierre.trim()
+
+                }
+
+                : null;
+
 
         this.busy = true;
 
@@ -449,7 +781,9 @@ async descargarPdf(): Promise<void> {
 
                 this.abono.medio,
 
-                this.abono.operacion.trim()
+                this.abono.operacion.trim(),
+
+                datosCierre
 
             );
 
@@ -467,10 +801,24 @@ async descargarPdf(): Promise<void> {
 
         }
 
+
+        // LIMPIAR FORMULARIO
+
         this.mostrarAbono = false;
 
-        this.mensaje =
-            'Abono registrado correctamente.';
+        this.reiniciarCierre();
+
+
+        // MENSAJE DE CONFIRMACION
+
+        this.mensaje = esCierre
+
+            ? 'Pago completado al 100 %. Cierre de venta registrado correctamente.'
+
+            : 'Abono registrado correctamente.';
+
+
+        // ACTUALIZAR INFORMACION
 
         await this.cargar();
 

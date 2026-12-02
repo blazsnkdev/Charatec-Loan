@@ -719,6 +719,82 @@
                 </div>
 
 
+                <!-- DATOS DE CIERRE DE VENTA TIKTOK -->
+                @if(requiereCierre) {
+                    <div class="cierre-venta-form">
+                        <h3>Datos de cierre de venta</h3>
+                        <p class="section-description">
+                            Este abono completará el 100 % del pago.
+                            Selecciona el método de entrega.
+                        </p>
+
+                        <div class="form-grid">
+                            <mat-form-field appearance="outline">
+                                <mat-label>Método de entrega</mat-label>
+                                <mat-select
+                                    [ngModel]="cierre.metodo_entrega"
+                                    (ngModelChange)="cambiarMetodoEntrega($event)"
+                                    [disabled]="busy"
+                                    required>
+                                    @for(m of metodosEntrega; track m) {
+                                        <mat-option [value]="m">{{ m }}</mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+
+                            @if(cierre.metodo_entrega === 'AGENCIA') {
+                                <mat-form-field appearance="outline">
+                                    <mat-label>Agencia de transporte</mat-label>
+                                    <mat-select
+                                        [ngModel]="cierre.agencia_envio"
+                                        (ngModelChange)="cambiarAgenciaEnvio($event)"
+                                        [disabled]="busy"
+                                        required>
+                                        @for(a of agenciasEnvio; track a) {
+                                            <mat-option [value]="a">{{ a }}</mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+                            } @else {
+                                <mat-form-field appearance="outline">
+                                    <mat-label>Modalidad de entrega</mat-label>
+                                    <mat-select
+                                        [value]="cierre.metodo_entrega"
+                                        [disabled]="true">
+                                        @if(cierre.metodo_entrega) {
+                                            <mat-option [value]="cierre.metodo_entrega">
+                                                {{ cierre.metodo_entrega }}
+                                            </mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+                            }
+
+                            @if(cierre.metodo_entrega === 'AGENCIA' && cierre.agencia_envio === 'OTROS') {
+                                <mat-form-field appearance="outline" class="campo-completo">
+                                    <mat-label>Nombre de la agencia</mat-label>
+                                    <input matInput
+                                        [(ngModel)]="cierre.agencia_otra"
+                                        maxlength="150"
+                                        [disabled]="busy"
+                                        required>
+                                </mat-form-field>
+                            }
+
+                            <mat-form-field appearance="outline" class="campo-completo">
+                                <mat-label>Observaciones adicionales (opcional)</mat-label>
+                                <textarea matInput
+                                    [(ngModel)]="cierre.observaciones_cierre"
+                                    maxlength="1000"
+                                    rows="3"
+                                    placeholder="Licencias, programas, accesorios o indicaciones de envío"
+                                    [disabled]="busy"></textarea>
+                            </mat-form-field>
+                        </div>
+                    </div>
+                }
+
+
                 <div class="actions">
 
                     <button
@@ -736,12 +812,14 @@
                         mat-flat-button
                         type="button"
                         class="primary"
-                        [disabled]="busy || !abonoValido"
+                        [disabled]="busy || !abonoValido || !cierreValido"
                         (click)="guardarAbono()">
 
                         {{ busy
                             ? 'Registrando...'
-                            : 'Confirmar abono' }}
+                            : requiereCierre
+                                ? 'Confirmar abono y cerrar venta'
+                                : 'Confirmar abono' }}
 
                     </button>
 
@@ -843,6 +921,32 @@
     <section class="island">
 
         <h2>05 / Observaciones y entrega</h2>
+
+        <!-- DATOS DE CIERRE REGISTRADOS -->
+        @if(esTikTok && cierreRegistrado) {
+            <div class="cierre-venta-registrado">
+                <h3>Datos de cierre de venta</h3>
+                <div class="datos-grid">
+                    <div class="dato">
+                        <span>Método de entrega</span>
+                        <strong>{{ v.metodo_entrega }}</strong>
+                    </div>
+                    <div class="dato">
+                        <span>Agencia / Modalidad</span>
+                        <strong>{{ modalidadEntrega }}</strong>
+                    </div>
+                    <div class="dato">
+                        <span>Fecha de cierre</span>
+                        <strong>{{ fecha(v.fecha_cierre || null) }}</strong>
+                    </div>
+                    <div class="dato campo-completo">
+                        <span>Observaciones adicionales</span>
+                        <strong class="observaciones-cierre-texto">{{ v.observaciones_cierre || 'Sin observaciones.' }}</strong>
+                    </div>
+                </div>
+            </div>
+        }
+
 
         <div class="observaciones">
 

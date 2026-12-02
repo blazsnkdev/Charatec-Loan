@@ -1,8 +1,3 @@
-
-// ==========================================
-// CONFIGURACION DE SELECTORES
-// ==========================================
-
 export const CANALES_VENTA = [
     'SAGA FALABELLA',
     'MERCADO LIBRE',
@@ -38,7 +33,40 @@ export const MEDIOS_PAGO = [
     'TARJETA',
     'MARKETPLACE'
 ] as const;
+// ==========================================
+// METODOS DE ENTREGA
+// ==========================================
 
+export const METODOS_ENTREGA = [
+
+    'AGENCIA',
+
+    'TIENDA',
+
+    'DELIVERY'
+
+] as const;
+
+
+// ==========================================
+// AGENCIAS DE ENVIO
+// ==========================================
+
+export const AGENCIAS_ENVIO = [
+
+    'OLVA',
+
+    'SHALOM',
+
+    'EMTRASA',
+
+    'MOVILBUS',
+
+    'CAVASSA',
+
+    'OTROS'
+
+] as const;
 
 // ==========================================
 // TIPOS DE DATOS
@@ -65,7 +93,12 @@ export type EstadoPago =
     'PENDIENTE' |
     'PARCIAL' |
     'PAGADO';
+export type MetodoEntrega =
+    typeof METODOS_ENTREGA[number];
 
+
+export type AgenciaEnvio =
+    typeof AGENCIAS_ENVIO[number];
 
 // ==========================================
 // PRODUCTOS
@@ -149,6 +182,17 @@ export interface VentaInput {
     // OBSERVACIONES
 
     observaciones: string;
+    // ==========================================
+    // DATOS DE CIERRE DE VENTA DIRECTA
+    // ==========================================
+
+    metodo_entrega?: MetodoEntrega | '';
+
+    agencia_envio?: AgenciaEnvio | '';
+
+    agencia_otra?: string;
+
+    observaciones_cierre?: string;
 
 }
 
@@ -189,6 +233,26 @@ export interface Venta {
 
     estado_entrega: EstadoEntrega;
 
+
+    // ==========================================
+    // DATOS DE CIERRE DE VENTA
+    // ==========================================
+
+    metodo_entrega?: MetodoEntrega | null;
+
+    agencia_envio?: AgenciaEnvio | null;
+
+    agencia_otra?: string | null;
+
+    observaciones_cierre?: string | null;
+
+    fecha_cierre?: string | null;
+
+    cerrado_por?: string | null;
+
+
+    // OBSERVACIONES GENERALES
+
     observaciones: string;
 
     creado_por: string;
@@ -199,7 +263,21 @@ export interface Venta {
 
 }
 
+// ==========================================
+// FORMULARIO DE CIERRE DE VENTA
+// ==========================================
 
+export interface CierreVentaInput {
+
+    metodo_entrega: MetodoEntrega | '';
+
+    agencia_envio: AgenciaEnvio | '';
+
+    agencia_otra: string;
+
+    observaciones_cierre: string;
+
+}
 // ==========================================
 // CALCULAR IMPORTE DEL PRODUCTO
 // ==========================================

@@ -9,7 +9,8 @@ import {
     MedioPago,
     CanalVenta,
     TipoVenta,
-    EstadoEntrega
+    EstadoEntrega,
+    CierreVentaInput
 } from '../models/venta.model';
 
 
@@ -64,7 +65,9 @@ export class VentasService {
 
         pagina: number = 0,
 
-        limite: number = 10
+        limite: number = 10,
+
+        excluirFalabella: boolean = false
 
     ): Promise<{
         registros: Venta[];
@@ -79,7 +82,16 @@ export class VentasService {
             );
 
 
-        // FILTRO POR CANAL DE VENTA
+
+        if (excluirFalabella) {
+
+            query = query.neq(
+                'canal',
+                'SAGA FALABELLA'
+            );
+
+        }
+
 
         if (filtros.canal) {
 
@@ -294,46 +306,76 @@ export class VentasService {
     }
 
 
-    // ==========================================
-    // REGISTRAR ABONO ADICIONAL
-    // ==========================================
+    
+// ==========================================
+// REGISTRAR ABONO ADICIONAL Y CIERRE DE VENTA
+// ==========================================
 
-    async registrarAbono(
+async registrarAbono(
 
-        ventaId: string,
+    ventaId: string,
 
-        monto: number,
+    monto: number,
 
-        medio: MedioPago,
+    medio: MedioPago,
 
-        operacion: string = ''
+    operacion: string = '',
 
-    ): Promise<string> {
+    cierre: CierreVentaInput | null = null
 
-        const { data, error } = await this.c
-
-            .rpc(
-                'registrar_abono_venta',
-                {
-
-                    p_venta_id: ventaId,
-
-                    p_monto: monto,
-
-                    p_medio: medio,
-
-                    p_operacion: operacion || null
-
-                }
-            );
+): Promise<string> {
 
 
-        if (error) throw error;
+    const { data, error } = await this.c
+
+        .rpc(
+
+            'registrar_abono_venta',
+
+            {
+
+                p_venta_id: ventaId,
+
+                p_monto: monto,
+
+                p_medio: medio,
+
+                p_operacion:
+                    operacion.trim() || null,
 
 
-        return data as string;
+                // ==================================
+                // DATOS DE CIERRE DE VENTA
+                // ==================================
 
-    }
+                p_metodo_entrega:
+                    cierre?.metodo_entrega || null,
+
+                p_agencia_envio:
+                    cierre?.metodo_entrega === 'AGENCIA'
+                        ? cierre.agencia_envio || null
+                        : null,
+
+                p_agencia_otra:
+                    cierre?.metodo_entrega === 'AGENCIA' &&
+                    cierre?.agencia_envio === 'OTROS'
+                        ? cierre.agencia_otra.trim() || null
+                        : null,
+
+                p_observaciones_cierre:
+                    cierre?.observaciones_cierre.trim() || null
+
+            }
+
+        );
+
+
+    if (error) throw error;
+
+
+    return data as string;
+
+}
 
 
     // ==========================================

@@ -20,7 +20,12 @@ import {
     importeItem,
     totalVenta,
     soles,
-    hoyPeru
+    hoyPeru,
+    METODOS_ENTREGA,
+    AGENCIAS_ENVIO,
+    MetodoEntrega,
+    AgenciaEnvio,
+    CierreVentaInput,
 } from '../../../core/models/venta.model';
 
 import { VentasService } from '../../../core/services/ventas.service';
@@ -62,7 +67,96 @@ export class RegistroComponent {
         medio => medio !== 'MARKETPLACE'
     );
 
+    // ==========================================
+    // CONFIGURACION DE CIERRE DE VENTA
+    // ==========================================
 
+    readonly metodosEntrega = METODOS_ENTREGA;
+
+    readonly agenciasEnvio = AGENCIAS_ENVIO;
+
+    cierre: CierreVentaInput = {
+
+        metodo_entrega: '',
+
+        agencia_envio: '',
+
+        agencia_otra: '',
+
+        observaciones_cierre: ''
+
+    };
+
+    get requiereCierre(): boolean {
+
+        return this.esTikTok &&
+            this.form.tipo === 'VENTA';
+
+    }
+
+    get montoPagado(): number {
+
+        return this.requiereCierre
+            ? this.total
+            : this.montoSeparado;
+
+    }
+
+    cambiarMetodoEntrega(metodo: MetodoEntrega | ''): void {
+
+        this.cierre.metodo_entrega = metodo;
+
+        this.cierre.agencia_envio = '';
+
+        this.cierre.agencia_otra = '';
+
+    }
+
+    cambiarAgenciaEnvio(agencia: AgenciaEnvio | ''): void {
+
+        this.cierre.agencia_envio = agencia;
+
+        this.cierre.agencia_otra = '';
+
+    }
+    private reiniciarCierre(): void {
+
+        this.cierre = {
+
+            metodo_entrega: '',
+
+            agencia_envio: '',
+
+            agencia_otra: '',
+
+            observaciones_cierre: ''
+
+        };
+
+    }
+    get cierreValido(): boolean {
+
+        if (!this.requiereCierre) return true;
+
+        if (!this.cierre.metodo_entrega) return false;
+
+        if (this.cierre.metodo_entrega === 'AGENCIA') {
+
+            if (!this.cierre.agencia_envio) return false;
+
+            if (this.cierre.agencia_envio === 'OTROS' &&
+                !this.cierre.agencia_otra.trim()) {
+
+                return false;
+
+            }
+
+        }
+
+        return this.cierre.agencia_otra.trim().length <= 150 &&
+            this.cierre.observaciones_cierre.trim().length <= 1000;
+
+    }
     // ==========================================
     // SERVICIOS
     // ==========================================
@@ -175,6 +269,8 @@ export class RegistroComponent {
 
         this.form.tipo = 'VENTA';
 
+        this.reiniciarCierre();
+
         if (canal === 'TIKTOK') {
 
             this.form.responsable = 'YONNIE';
@@ -197,6 +293,8 @@ export class RegistroComponent {
         this.form.tipo = this.esTikTok
             ? tipo
             : 'VENTA';
+
+        this.reiniciarCierre();
 
         if (!this.esSeparacion) {
 
@@ -359,10 +457,13 @@ export class RegistroComponent {
     get saldo(): number {
 
         return Math.max(
+
             0,
+
             Math.round(
-                (this.total - this.montoSeparado) * 100
+                (this.total - this.montoPagado) * 100
             ) / 100
+
         );
 
     }
@@ -545,7 +646,11 @@ export class RegistroComponent {
             return 'El monto de separación debe ser mayor a cero y menor al total.';
 
         }
+        if (!this.cierreValido) {
 
+            return 'Completa correctamente los datos de cierre de venta.';
+
+        }
         return null;
 
     }
@@ -615,8 +720,27 @@ export class RegistroComponent {
                     ? this.montoSeparado
                     : 0,
 
-                numero_operacion: this.esSeparacion
+                numero_operacion: this.esSeparacion || this.requiereCierre
                     ? f.numero_operacion.trim()
+                    : '',
+
+                metodo_entrega: this.requiereCierre
+                    ? this.cierre.metodo_entrega
+                    : '',
+
+                agencia_envio: this.requiereCierre &&
+                    this.cierre.metodo_entrega === 'AGENCIA'
+                    ? this.cierre.agencia_envio
+                    : '',
+
+                agencia_otra: this.requiereCierre &&
+                    this.cierre.metodo_entrega === 'AGENCIA' &&
+                    this.cierre.agencia_envio === 'OTROS'
+                    ? this.cierre.agencia_otra.trim()
+                    : '',
+
+                observaciones_cierre: this.requiereCierre
+                    ? this.cierre.observaciones_cierre.trim()
                     : '',
 
                 items: f.items.map(i => ({

@@ -223,15 +223,17 @@ ngOnInit(): void {
 
         try {
 
-            const resultado = await this.servicio.listar(
+const resultado = await this.servicio.listar(
 
-                { ...this.filtros },
+    { ...this.filtros },
 
-                this.pagina,
+    this.pagina,
 
-                this.limite
+    this.limite,
 
-            );
+    true
+
+);
 
             if (actual !== this.solicitud) return;
 

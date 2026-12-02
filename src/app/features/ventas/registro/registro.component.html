@@ -535,6 +535,121 @@
 
         }
 
+        @if(requiereCierre) {
+        <div class="separacion-card">
+            <h3>Datos del pago</h3>
+            <p class="section-description">Registra el pago completo del cliente.</p>
+            <div class="form-grid">
+                <mat-form-field appearance="outline">
+                    <mat-label>Importe pagado S/</mat-label>
+                    <input matInput [value]="soles(montoPagado)" readonly>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                    <mat-label>Medio de pago</mat-label>
+                    <mat-select name="medio_pago" [(ngModel)]="form.medio_pago" [disabled]="busy" required>
+                        @for(m of mediosPago; track m) {
+                            <mat-option [value]="m">{{ m }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="campo-completo">
+                    <mat-label>Número de operación</mat-label>
+                    <input matInput name="numero_operacion" [(ngModel)]="form.numero_operacion" maxlength="100" [disabled]="busy">
+                </mat-form-field>
+            </div>
+            <div class="resumen-separacion">
+                <div class="resumen-fila">
+                    <span>Importe total pagado</span>
+                    <strong class="monto-abonado">{{ soles(montoPagado) }}</strong>
+                </div>
+                <div class="resumen-fila saldo-pendiente">
+                    <strong>SALDO PENDIENTE</strong>
+                    <strong>{{ soles(saldo) }}</strong>
+                </div>
+            </div>
+        </div>
+        }
+
+        <!-- DATOS DE CIERRE DE VENTA TIKTOK -->
+        @if(requiereCierre) {
+            <div class="cierre-venta-form">
+                <h3>Datos de cierre de venta</h3>
+                <p class="section-description">
+                    El pago corresponde al 100 % del importe de venta.
+                    Selecciona el método de entrega.
+                </p>
+
+                <div class="form-grid">
+                    <mat-form-field appearance="outline">
+                        <mat-label>Método de entrega</mat-label>
+                        <mat-select
+                            name="metodo_entrega"
+                            [ngModel]="cierre.metodo_entrega"
+                            (ngModelChange)="cambiarMetodoEntrega($event)"
+                            [disabled]="busy"
+                            required>
+                            @for(m of metodosEntrega; track m) {
+                                <mat-option [value]="m">{{ m }}</mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+
+                    @if(cierre.metodo_entrega === 'AGENCIA') {
+                        <mat-form-field appearance="outline">
+                            <mat-label>Agencia de transporte</mat-label>
+                            <mat-select
+                                name="agencia_envio"
+                                [ngModel]="cierre.agencia_envio"
+                                (ngModelChange)="cambiarAgenciaEnvio($event)"
+                                [disabled]="busy"
+                                required>
+                                @for(a of agenciasEnvio; track a) {
+                                    <mat-option [value]="a">{{ a }}</mat-option>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+                    } @else {
+                        <mat-form-field appearance="outline">
+                            <mat-label>Modalidad de entrega</mat-label>
+                            <mat-select
+                                [value]="cierre.metodo_entrega"
+                                [disabled]="true">
+                                @if(cierre.metodo_entrega) {
+                                    <mat-option [value]="cierre.metodo_entrega">
+                                        {{ cierre.metodo_entrega }}
+                                    </mat-option>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+                    }
+
+                    @if(cierre.metodo_entrega === 'AGENCIA' && cierre.agencia_envio === 'OTROS') {
+                        <mat-form-field appearance="outline" class="campo-completo">
+                            <mat-label>Nombre de la agencia</mat-label>
+                            <input matInput
+                                name="agencia_otra"
+                                [(ngModel)]="cierre.agencia_otra"
+                                maxlength="150"
+                                [disabled]="busy"
+                                required>
+                        </mat-form-field>
+                    }
+
+                    <mat-form-field appearance="outline" class="campo-completo">
+                        <mat-label>Observaciones adicionales (opcional)</mat-label>
+                        <textarea matInput
+                            name="observaciones_cierre"
+                            [(ngModel)]="cierre.observaciones_cierre"
+                            maxlength="1000"
+                            rows="3"
+                            placeholder="Licencias, programas, accesorios o indicaciones de envío"
+                            [disabled]="busy"></textarea>
+                    </mat-form-field>
+                </div>
+            </div>
+        }
+
+
     </section>
 
 
@@ -575,7 +690,7 @@
 
             </a>
 
-            <button mat-flat-button type="submit" class="primary" [disabled]="busy">
+            <button mat-flat-button type="submit" class="primary" [disabled]="busy || !cierreValido">
 
                 {{ busy
                 ? 'Guardando...'
