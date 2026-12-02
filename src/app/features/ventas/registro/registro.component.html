@@ -1,8 +1,3 @@
-
-<!-- ==========================================
-     ENCABEZADO
-========================================== -->
-
 <div class="page-heading">
 
     <div>
@@ -13,8 +8,8 @@
 
         <h1>
             {{ esSeparacion
-                ? 'Registrar separación'
-                : 'Registrar venta' }}
+            ? 'Registrar separación'
+            : 'Registrar venta' }}
         </h1>
 
         <p>
@@ -50,16 +45,15 @@
 
                 <mat-label>Canal de venta</mat-label>
 
-                <mat-select
-                    name="canal"
-                    [ngModel]="form.canal"
-                    (ngModelChange)="cambiarCanal($event)">
+                <mat-select name="canal" [ngModel]="form.canal" (ngModelChange)="cambiarCanal($event)">
 
                     @for(c of canales; track c) {
 
-                        <mat-option [value]="c">
-                            {{ c }}
-                        </mat-option>
+                    <mat-option [value]="c" [disabled]="c === 'SAGA FALABELLA'">
+
+                        {{ c }}
+
+                    </mat-option>
 
                     }
 
@@ -74,10 +68,7 @@
 
                 <mat-label>Tipo de operación</mat-label>
 
-                <mat-select
-                    name="tipo"
-                    [ngModel]="form.tipo"
-                    (ngModelChange)="cambiarTipo($event)"
+                <mat-select name="tipo" [ngModel]="form.tipo" (ngModelChange)="cambiarTipo($event)"
                     [disabled]="!esTikTok">
 
                     <mat-option value="VENTA">
@@ -86,9 +77,9 @@
 
                     @if(esTikTok) {
 
-                        <mat-option value="SEPARACION">
-                            SEPARACIÓN
-                        </mat-option>
+                    <mat-option value="SEPARACION">
+                        SEPARACIÓN
+                    </mat-option>
 
                     }
 
@@ -103,30 +94,27 @@
 
                 <mat-label>Responsable de venta</mat-label>
 
-                <mat-select
-                    name="responsable"
-                    [(ngModel)]="form.responsable"
-                    required>
+                <mat-select name="responsable" [(ngModel)]="form.responsable" required>
 
                     @if(esTikTok) {
 
-                        @for(r of responsablesTikTok; track r) {
+                    @for(r of responsablesTikTok; track r) {
 
-                            <mat-option [value]="r">
-                                {{ r }}
-                            </mat-option>
+                    <mat-option [value]="r">
+                        {{ r }}
+                    </mat-option>
 
-                        }
+                    }
 
                     } @else {
 
-                        @for(e of empresas; track e) {
+                    @for(e of empresas; track e) {
 
-                            <mat-option [value]="e">
-                                {{ e }}
-                            </mat-option>
+                    <mat-option [value]="e">
+                        {{ e }}
+                    </mat-option>
 
-                        }
+                    }
 
                     }
 
@@ -139,41 +127,33 @@
 
             @if(esTikTok) {
 
-                <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline">
 
-                    <mat-label>Canal de WhatsApp</mat-label>
+                <mat-label>Canal de WhatsApp</mat-label>
 
-                    <mat-select
-                        name="canal_whatsapp"
-                        [(ngModel)]="form.canal_whatsapp"
-                        required>
+                <mat-select name="canal_whatsapp" [(ngModel)]="form.canal_whatsapp" required>
 
-                        @for(e of empresas; track e) {
+                    @for(e of empresas; track e) {
 
-                            <mat-option [value]="e">
-                                {{ e }}
-                            </mat-option>
+                    <mat-option [value]="e">
+                        {{ e }}
+                    </mat-option>
 
-                        }
+                    }
 
-                    </mat-select>
+                </mat-select>
 
-                </mat-form-field>
+            </mat-form-field>
 
             } @else {
 
-                <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline">
 
-                    <mat-label>Número de orden</mat-label>
+                <mat-label>Número de orden</mat-label>
 
-                    <input
-                        matInput
-                        name="numero_orden"
-                        [(ngModel)]="form.numero_orden"
-                        maxlength="100"
-                        required>
+                <input matInput name="numero_orden" [(ngModel)]="form.numero_orden" maxlength="100" required>
 
-                </mat-form-field>
+            </mat-form-field>
 
             }
 
@@ -182,9 +162,7 @@
 
             <div class="fecha-columna">
                 <div class="fecha-check">
-                    <mat-checkbox
-                        name="usarFechaHoy"
-                        [ngModel]="usarFechaHoy"
+                    <mat-checkbox name="usarFechaHoy" [ngModel]="usarFechaHoy"
                         (ngModelChange)="cambiarFechaHoy($event)">
                         Utilizar la fecha de hoy
                     </mat-checkbox>
@@ -192,23 +170,14 @@
 
                 <mat-form-field appearance="outline">
                     <mat-label>Fecha de venta</mat-label>
-                    <input
-                        matInput
-                        type="date"
-                        name="fecha_venta"
-                        [ngModel]="form.fecha_venta"
-                        (ngModelChange)="cambiarFechaVenta($event)"
-                        [max]="hoy"
-                        [readonly]="usarFechaHoy"
-                        required>
+                    <input matInput type="date" name="fecha_venta" [ngModel]="form.fecha_venta"
+                        (ngModelChange)="cambiarFechaVenta($event)" [max]="hoy" [readonly]="usarFechaHoy" required>
                 </mat-form-field>
             </div>
 
             <div class="fecha-columna">
                 <div class="fecha-check">
-                    <mat-checkbox
-                        name="plazoUnaSemana"
-                        [ngModel]="plazoUnaSemana"
+                    <mat-checkbox name="plazoUnaSemana" [ngModel]="plazoUnaSemana"
                         (ngModelChange)="cambiarPlazoUnaSemana($event)">
                         Plazo de entrega: 1 semana
                     </mat-checkbox>
@@ -216,14 +185,8 @@
 
                 <mat-form-field appearance="outline">
                     <mat-label>Fecha límite de entrega</mat-label>
-                    <input
-                        matInput
-                        type="date"
-                        name="fecha_entrega"
-                        [(ngModel)]="form.fecha_entrega"
-                        [min]="form.fecha_venta"
-                        [readonly]="plazoUnaSemana"
-                        required>
+                    <input matInput type="date" name="fecha_entrega" [(ngModel)]="form.fecha_entrega"
+                        [min]="form.fecha_venta" [readonly]="plazoUnaSemana" required>
                 </mat-form-field>
             </div>
 
@@ -247,12 +210,7 @@
 
                 <mat-label>Nombres completos</mat-label>
 
-                <input
-                    matInput
-                    name="nombres"
-                    [(ngModel)]="form.nombres"
-                    maxlength="100"
-                    required>
+                <input matInput name="nombres" [(ngModel)]="form.nombres" maxlength="100" required>
 
             </mat-form-field>
 
@@ -261,12 +219,7 @@
 
                 <mat-label>Apellidos completos</mat-label>
 
-                <input
-                    matInput
-                    name="apellidos"
-                    [(ngModel)]="form.apellidos"
-                    maxlength="100"
-                    required>
+                <input matInput name="apellidos" [(ngModel)]="form.apellidos" maxlength="100" required>
 
             </mat-form-field>
 
@@ -275,18 +228,16 @@
 
                 <mat-label>Tipo de documento</mat-label>
 
-                <mat-select
-                    name="tipo_documento"
-                    [(ngModel)]="form.tipo_documento"
+                <mat-select name="tipo_documento" [(ngModel)]="form.tipo_documento"
                     (selectionChange)="cambiarTipoDocumento()">
 
                     @for(d of documentos; track d) {
 
-                        <mat-option [value]="d">
-                            {{ d === 'CE'
-                                ? 'CARNÉ DE EXTRANJERÍA'
-                                : 'DNI' }}
-                        </mat-option>
+                    <mat-option [value]="d">
+                        {{ d === 'CE'
+                        ? 'CARNÉ DE EXTRANJERÍA'
+                        : 'DNI' }}
+                    </mat-option>
 
                     }
 
@@ -299,23 +250,17 @@
 
                 <mat-label>Número de documento</mat-label>
 
-                <input
-                    matInput
-                    name="documento"
-                    [ngModel]="form.documento"
-                    (ngModelChange)="limpiarDocumento($event)"
+                <input matInput name="documento" [ngModel]="form.documento" (ngModelChange)="limpiarDocumento($event)"
                     [attr.inputmode]="form.tipo_documento === 'DNI'
                         ? 'numeric'
-                        : 'text'"
-                    [maxlength]="form.tipo_documento === 'DNI'
+                        : 'text'" [maxlength]="form.tipo_documento === 'DNI'
                         ? 8
-                        : 20"
-                    required>
+                        : 20" required>
 
                 <mat-hint>
                     {{ form.tipo_documento === 'DNI'
-                        ? '8 dígitos'
-                        : 'Número de carné' }}
+                    ? '8 dígitos'
+                    : 'Número de carné' }}
                 </mat-hint>
 
             </mat-form-field>
@@ -325,13 +270,8 @@
 
                 <mat-label>Celular</mat-label>
 
-                <input
-                    matInput
-                    name="celular"
-                    inputmode="numeric"
-                    [ngModel]="form.celular"
-                    (ngModelChange)="limpiarCelular($event)"
-                    maxlength="9">
+                <input matInput name="celular" inputmode="numeric" [ngModel]="form.celular"
+                    (ngModelChange)="limpiarCelular($event)" maxlength="9">
 
             </mat-form-field>
 
@@ -340,12 +280,7 @@
 
                 <mat-label>Correo electrónico</mat-label>
 
-                <input
-                    matInput
-                    type="email"
-                    name="correo"
-                    [(ngModel)]="form.correo"
-                    maxlength="150">
+                <input matInput type="email" name="correo" [(ngModel)]="form.correo" maxlength="150">
 
             </mat-form-field>
 
@@ -372,11 +307,7 @@
 
             </div>
 
-            <button
-                mat-stroked-button
-                type="button"
-                (click)="agregarProducto()"
-                [disabled]="form.items.length >= 50">
+            <button mat-stroked-button type="button" (click)="agregarProducto()" [disabled]="form.items.length >= 50">
 
                 + Agregar producto
 
@@ -391,102 +322,79 @@
 
             @for(item of form.items; track item; let n = $index) {
 
-                <div class="producto-card">
+            <div class="producto-card">
 
-                    <div class="producto-header">
+                <div class="producto-header">
 
-                        <strong>Producto {{ n + 1 }}</strong>
+                    <strong>Producto {{ n + 1 }}</strong>
 
-                        <button
-                            mat-button
-                            type="button"
-                            class="eliminar-btn"
-                            [disabled]="form.items.length === 1"
-                            (click)="eliminarProducto(n)">
+                    <button mat-button type="button" class="eliminar-btn" [disabled]="form.items.length === 1"
+                        (click)="eliminarProducto(n)">
 
-                            Eliminar
+                        Eliminar
 
-                        </button>
+                    </button>
 
-                    </div>
+                </div>
 
 
-                    <!-- NOMBRE -->
+                <!-- NOMBRE -->
+
+                <mat-form-field appearance="outline">
+
+                    <mat-label>
+                        Nombre del producto
+                    </mat-label>
+
+                    <input matInput [name]="'producto' + n" [(ngModel)]="item.nombre" maxlength="200" required>
+
+                </mat-form-field>
+
+
+                <!-- CANTIDAD Y PRECIO -->
+
+                <div class="precio-grid">
 
                     <mat-form-field appearance="outline">
 
-                        <mat-label>
-                            Nombre del producto
-                        </mat-label>
+                        <mat-label>Cantidad</mat-label>
 
-                        <input
-                            matInput
-                            [name]="'producto' + n"
-                            [(ngModel)]="item.nombre"
-                            maxlength="200"
-                            required>
+                        <input matInput type="number" min="1" max="100" [name]="'cantidad' + n"
+                            [ngModel]="item.cantidad" (ngModelChange)="cambiarCantidad(
+                                    item,
+                                    $event
+                                )" required>
 
                     </mat-form-field>
 
 
-                    <!-- CANTIDAD Y PRECIO -->
+                    <mat-form-field appearance="outline">
 
-                    <div class="precio-grid">
+                        <mat-label>
+                            Precio unitario S/
+                        </mat-label>
 
-                        <mat-form-field appearance="outline">
+                        <input matInput type="number" min="0.01" max="1000000" step="0.01" [name]="'precio' + n"
+                            [(ngModel)]="item.precio" required>
 
-                            <mat-label>Cantidad</mat-label>
-
-                            <input
-                                matInput
-                                type="number"
-                                min="1"
-                                max="100"
-                                [name]="'cantidad' + n"
-                                [ngModel]="item.cantidad"
-                                (ngModelChange)="cambiarCantidad(
-                                    item,
-                                    $event
-                                )"
-                                required>
-
-                        </mat-form-field>
-
-
-                        <mat-form-field appearance="outline">
-
-                            <mat-label>
-                                Precio unitario S/
-                            </mat-label>
-
-                            <input
-                                matInput
-                                type="number"
-                                min="0.01"
-                                max="1000000"
-                                step="0.01"
-                                [name]="'precio' + n"
-                                [(ngModel)]="item.precio"
-                                required>
-
-                        </mat-form-field>
-
-                    </div>
-
-
-                    <div class="producto-importe">
-
-                        <span>Importe:</span>
-
-                        <strong>
-
-                            {{ soles(importeItem(item)) }}
-
-                        </strong>
-
-                    </div>
+                    </mat-form-field>
 
                 </div>
+
+
+                <div class="producto-importe">
+
+                    <span>Importe:</span>
+
+                    <strong>
+
+                        {{ soles(importeItem(item)) }}
+
+                    </strong>
+
+                </div>
+
+            </div>
 
             }
 
@@ -518,126 +426,112 @@
 
         @if(esSeparacion) {
 
-            <div class="separacion-card">
+        <div class="separacion-card">
 
-                <h3>Datos de la separación</h3>
+            <h3>Datos de la separación</h3>
 
-                <p class="section-description">
+            <p class="section-description">
 
-                    Registra el monto abonado por el cliente.
+                Registra el monto abonado por el cliente.
 
-                </p>
-
-
-                <div class="form-grid">
-
-                    <mat-form-field appearance="outline">
-
-                        <mat-label>
-                            Monto de separación S/
-                        </mat-label>
-
-                        <input
-                            matInput
-                            type="number"
-                            name="monto_separacion"
-                            [(ngModel)]="form.monto_separacion"
-                            min="0.01"
-                            step="0.01"
-                            required>
-
-                    </mat-form-field>
+            </p>
 
 
-                    <mat-form-field appearance="outline">
+            <div class="form-grid">
 
-                        <mat-label>Medio de pago</mat-label>
+                <mat-form-field appearance="outline">
 
-                        <mat-select
-                            name="medio_pago"
-                            [(ngModel)]="form.medio_pago">
+                    <mat-label>
+                        Monto de separación S/
+                    </mat-label>
 
-                            @for(m of mediosPago; track m) {
+                    <input matInput type="number" name="monto_separacion" [(ngModel)]="form.monto_separacion" min="0.01"
+                        step="0.01" required>
 
-                                <mat-option [value]="m">
-                                    {{ m }}
-                                </mat-option>
-
-                            }
-
-                        </mat-select>
-
-                    </mat-form-field>
+                </mat-form-field>
 
 
-                    <mat-form-field
-                        appearance="outline"
-                        class="campo-completo">
+                <mat-form-field appearance="outline">
 
-                        <mat-label>
-                            Número de operación
-                        </mat-label>
+                    <mat-label>Medio de pago</mat-label>
 
-                        <input
-                            matInput
-                            name="numero_operacion"
-                            [(ngModel)]="form.numero_operacion"
-                            maxlength="100">
+                    <mat-select name="medio_pago" [(ngModel)]="form.medio_pago">
 
-                    </mat-form-field>
+                        @for(m of mediosPago; track m) {
 
-                </div>
+                        <mat-option [value]="m">
+                            {{ m }}
+                        </mat-option>
 
+                        }
 
-                <!-- RESUMEN DE SEPARACION -->
+                    </mat-select>
 
-                <div class="resumen-separacion">
-
-                    <div class="resumen-fila">
-
-                        <span>Precio total acordado</span>
-
-                        <strong>{{ soles(total) }}</strong>
-
-                    </div>
+                </mat-form-field>
 
 
-                    <div class="resumen-fila">
+                <mat-form-field appearance="outline" class="campo-completo">
 
-                        <span>Monto de separación</span>
+                    <mat-label>
+                        Número de operación
+                    </mat-label>
 
-                        <strong class="monto-abonado">
+                    <input matInput name="numero_operacion" [(ngModel)]="form.numero_operacion" maxlength="100">
 
-                            {{ soles(montoSeparado) }}
-
-                        </strong>
-
-                    </div>
-
-
-                    <div class="resumen-fila saldo-pendiente">
-
-                        <strong>SALDO PENDIENTE</strong>
-
-                        <strong>{{ soles(saldo) }}</strong>
-
-                    </div>
-
-                </div>
-
-
-                @if(!separacionValida) {
-
-                    <p class="error">
-
-                        El monto de separación debe ser mayor
-                        a cero y menor al total de venta.
-
-                    </p>
-
-                }
+                </mat-form-field>
 
             </div>
+
+
+            <!-- RESUMEN DE SEPARACION -->
+
+            <div class="resumen-separacion">
+
+                <div class="resumen-fila">
+
+                    <span>Precio total acordado</span>
+
+                    <strong>{{ soles(total) }}</strong>
+
+                </div>
+
+
+                <div class="resumen-fila">
+
+                    <span>Monto de separación</span>
+
+                    <strong class="monto-abonado">
+
+                        {{ soles(montoSeparado) }}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="resumen-fila saldo-pendiente">
+
+                    <strong>SALDO PENDIENTE</strong>
+
+                    <strong>{{ soles(saldo) }}</strong>
+
+                </div>
+
+            </div>
+
+
+            @if(!separacionValida) {
+
+            <p class="error">
+
+                El monto de separación debe ser mayor
+                a cero y menor al total de venta.
+
+            </p>
+
+            }
+
+        </div>
 
         }
 
@@ -652,18 +546,11 @@
 
         <h2>04 / Observaciones</h2>
 
-        <mat-form-field
-            appearance="outline"
-            class="campo-completo">
+        <mat-form-field appearance="outline" class="campo-completo">
 
             <mat-label>Observaciones adicionales</mat-label>
 
-            <textarea
-                matInput
-                name="observaciones"
-                [(ngModel)]="form.observaciones"
-                maxlength="1000"
-                rows="4">
+            <textarea matInput name="observaciones" [(ngModel)]="form.observaciones" maxlength="1000" rows="4">
             </textarea>
 
         </mat-form-field>
@@ -671,11 +558,11 @@
 
         @if(error) {
 
-            <div class="mensaje-error" role="alert">
+        <div class="mensaje-error" role="alert">
 
-                {{ error }}
+            {{ error }}
 
-            </div>
+        </div>
 
         }
 
@@ -688,17 +575,13 @@
 
             </a>
 
-            <button
-                mat-flat-button
-                type="submit"
-                class="primary"
-                [disabled]="busy">
+            <button mat-flat-button type="submit" class="primary" [disabled]="busy">
 
                 {{ busy
-                    ? 'Guardando...'
-                    : esSeparacion
-                        ? 'Registrar separación'
-                        : 'Registrar venta' }}
+                ? 'Guardando...'
+                : esSeparacion
+                ? 'Registrar separación'
+                : 'Registrar venta' }}
 
             </button>
 

@@ -97,11 +97,11 @@ export class RegistroComponent {
 
     form: VentaInput = {
 
-        canal: 'SAGA FALABELLA',
+        canal: 'TIKTOK',
 
         tipo: 'VENTA',
 
-        responsable: '',
+        responsable: 'YONNIE',
 
         numero_orden: '',
 
@@ -160,6 +160,8 @@ export class RegistroComponent {
     // ==========================================
 
     cambiarCanal(canal: CanalVenta): void {
+
+        if (canal === 'SAGA FALABELLA') return;
 
         this.form.canal = canal;
 
