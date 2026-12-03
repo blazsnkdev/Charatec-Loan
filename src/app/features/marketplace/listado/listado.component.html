@@ -23,8 +23,32 @@
 
     </div>
 
-    <button mat-flat-button class="primary" type="button" (click)="abrirImportacion()"
-        [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
+<div class="acciones-encabezado">
+
+    <!-- NUEVO REGISTRO -->
+
+    <button
+        mat-flat-button
+        class="primary"
+        type="button"
+        (click)="nuevoRegistro()"
+        [disabled]="ocupado">
+
+        <mat-icon>add</mat-icon>
+
+        Nuevo registro
+
+    </button>
+
+
+    <!-- IMPORTAR EXCEL -->
+
+    <button
+        mat-flat-button
+        class="primary"
+        type="button"
+        (click)="abrirImportacion()"
+        [disabled]="ocupado">
 
         <mat-icon>upload_file</mat-icon>
 
@@ -32,7 +56,9 @@
 
     </button>
 
-    <input #fileInput type="file" accept=".xlsx" hidden (change)="importarArchivo($event)" />
+</div>
+
+    <input #fileInput type="file" accept=".xlsx" hidden [disabled]="ocupado" (change)="importarArchivo($event)" />
 
 </div>
 
@@ -61,7 +87,7 @@
 
         <button type="button" class="empresa-card" [class.empresa-activa]="filtros.empresa === empresa"
             [attr.aria-pressed]="filtros.empresa === empresa"
-            [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible"
+            [disabled]="ocupado"
             (click)="seleccionarEmpresa(empresa)">
 
             <div class="empresa-icono">
@@ -121,7 +147,7 @@
         </div>
 
         <button mat-stroked-button type="button" (click)="limpiarFiltros()"
-            [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
+            [disabled]="ocupado">
 
             Limpiar filtros
 
@@ -140,7 +166,7 @@
             <mat-label>Estado del pedido</mat-label>
 
             <mat-select [(ngModel)]="filtros.estado" (selectionChange)="aplicarFiltros()"
-                [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
+                [disabled]="ocupado">
 
                 @for(estado of estados; track estado) {
 
@@ -159,13 +185,13 @@
         </mat-form-field>
 
 
-        <!-- FECHA DE ACTUALIZACION -->
+        <!-- FECHA DE ENVIO PROMETIDO -->
 
         <mat-form-field appearance="outline">
 
-            <mat-label>Fecha de actualización</mat-label>
+            <mat-label>Fecha de envío prometido</mat-label>
 
-            <mat-select [(ngModel)]="filtros.fecha" (selectionChange)="cambiarFechaActualizacion()"
+            <mat-select [(ngModel)]="filtros.fecha" (selectionChange)="cambiarPeriodoEnvio()"
                 [disabled]="ocupado">
 
                 @for(periodo of periodos; track periodo.valor) {
@@ -191,10 +217,10 @@
 
             <input matInput [(ngModel)]="filtros.buscar" (keyup.enter)="aplicarFiltros()"
                 placeholder="SKU, número de pedido o artículo"
-                [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible" />
+                [disabled]="ocupado" />
 
             <button mat-icon-button matSuffix type="button" aria-label="Buscar pedidos" (click)="aplicarFiltros()"
-                [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
+                [disabled]="ocupado">
 
                 <mat-icon>search</mat-icon>
 
@@ -216,10 +242,8 @@
 
             <mat-label>Periodo de compra</mat-label>
 
-<mat-select
-    [(ngModel)]="filtros.periodoCompra"
-    (selectionChange)="cambiarPeriodoCompra()"
-    [disabled]="ocupado || filtros.fecha === 'HOY'">
+            <mat-select [(ngModel)]="filtros.periodoCompra" (selectionChange)="cambiarPeriodoCompra()"
+                [disabled]="ocupado">
 
                 @for(p of periodosCompra; track p.valor) {
 
@@ -352,7 +376,7 @@
 
 
         <button mat-stroked-button type="button" (click)="actualizar()"
-            [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
+            [disabled]="ocupado">
 
             <mat-icon>refresh</mat-icon>
 
@@ -365,23 +389,32 @@
 
     <div class="facturacion-barra">
         <span>{{ seleccionados.size }} pedidos seleccionados en esta página</span>
-        <button mat-flat-button class="primary" type="button" [disabled]="ocupado || !seleccionados.size"
-            (click)="confirmarFacturacion()">
-            @if(facturando) {
-            <mat-spinner diameter="18" />
-            Procesando...
-            } @else {
-            <mat-icon>receipt_long</mat-icon>
-            Marcar como facturado ({{ seleccionados.size }})
-            }
-        </button>
+        <div class="acciones-seleccion">
+            <button mat-flat-button class="primary" type="button"
+                [disabled]="ocupado || !seleccionadosFacturables.length"
+                (click)="confirmarFacturacion()">
+                @if(facturando) {
+                    <mat-spinner diameter="18" />
+                    Procesando...
+                } @else {
+                    <mat-icon>receipt_long</mat-icon>
+                    Marcar como facturado ({{ seleccionadosFacturables.length }})
+                }
+            </button>
+            <button mat-flat-button class="boton-eliminar-pedidos" type="button"
+                [disabled]="ocupado || !seleccionadosEliminables.length"
+                (click)="abrirEliminar()">
+                <mat-icon>delete_outline</mat-icon>
+                Eliminar ({{ seleccionadosEliminables.length }})
+            </button>
+        </div>
     </div>
 
     @if(mensajeExito) {
     <div class="mensaje-exito" role="status">
         <mat-icon>check_circle_outline</mat-icon>
         <span>{{ mensajeExito }}</span>
-        <button mat-icon-button type="button" aria-label="Cerrar mensaje" (click)="mensajeExito = ''">
+        <button mat-icon-button type="button" aria-label="Cerrar mensaje" [disabled]="ocupado" (click)="mensajeExito = ''">
             <mat-icon>close</mat-icon>
         </button>
     </div>
@@ -413,10 +446,10 @@
                 <tr>
 
                     <th class="celda-check">
-                        <input type="checkbox" aria-label="Seleccionar todos los pedidos entregados de esta página"
+                        <input type="checkbox" aria-label="Seleccionar todos los registros disponibles de esta página"
                             [checked]="todosSeleccionados"
                             [indeterminate]="seleccionados.size > 0 && !todosSeleccionados"
-                            [disabled]="ocupado || !facturables.length"
+                            [disabled]="ocupado || !seleccionables.length"
                             (change)="seleccionarTodos($any($event.target).checked)" />
                     </th>
                     <th>Empresa</th>
@@ -428,7 +461,7 @@
                     <th>N.º de pedido</th>
 
                     <th>Artículo</th>
-
+                    <th class="columna-precio">Precio</th>
                     <th>Serie</th>
 
                     <th>Envío prometido</th>
@@ -453,7 +486,7 @@
 
                 <tr>
 
-                    <td colspan="11">
+                    <td colspan="12">
 
                         <div class="estado-vacio">
 
@@ -485,7 +518,7 @@
 
                 <tr>
 
-                    <td colspan="11">
+                    <td colspan="12">
 
                         <div class="estado-vacio">
 
@@ -536,7 +569,7 @@
 
                     <td class="celda-check">
                         <input type="checkbox" [attr.aria-label]="'Seleccionar pedido ' + item.numero_pedido"
-                            [checked]="seleccionados.has(item.id)" [disabled]="ocupado || !puedeFacturar(item)"
+                            [checked]="seleccionados.has(item.id)" [disabled]="ocupado || !puedeSeleccionar(item)"
                             (change)="seleccionarPedido(item, $any($event.target).checked)" />
                     </td>
 
@@ -603,7 +636,13 @@
                         {{ item.articulo }}
 
                     </td>
+                    <!-- PRECIO UNITARIO -->
 
+                    <td class="celda-precio">
+
+                        {{ formatoPrecio(item.precio_unitario) }}
+
+                    </td>
 
                     <!-- SERIE -->
 
@@ -612,7 +651,7 @@
                         <input type="text" class="input-serie" placeholder="Ingresar serie" maxlength="100"
                             autocomplete="off" [attr.aria-label]="'Serie del pedido ' + item.numero_pedido"
                             [(ngModel)]="seriesIngresadas[item.id]" (keyup.enter)="confirmarEntrega(item)"
-                            [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible" />
+                            [disabled]="ocupado" />
                         } @else if(item.serie) {
                         <strong class="serie-registrada">{{ item.serie }}</strong>
                         } @else {
@@ -670,7 +709,7 @@
                         @if(puedeEntregar(item)) {
                         <button mat-flat-button class="primary boton-entregar" type="button"
                             (click)="confirmarEntrega(item)"
-                            [disabled]="!serieIngresadaValida(item.id) || facturando || entregandoId !== null || cargando || importando || popupVisible">
+                            [disabled]="!serieIngresadaValida(item.id) || ocupado">
                             @if(entregandoId === item.id) {
                             <mat-spinner diameter="18" />
                             } @else {
@@ -731,7 +770,7 @@
             <mat-form-field appearance="outline" class="pagination-select">
 
                 <mat-select [value]="limite" (selectionChange)="cambiarLimite($event.value)"
-                    [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
+                    [disabled]="ocupado">
 
                     @for(l of limites; track l) {
 
@@ -751,13 +790,7 @@
             <!-- PAGINA ANTERIOR -->
 
             <button mat-stroked-button class="pagination-button" type="button" aria-label="Página anterior"
-                (click)="anterior()" [disabled]="
-                    pagina === 0 ||
-                    cargando ||
-                    importando ||
-                    facturando || entregandoId !== null ||
-                    popupVisible
-                ">
+                (click)="anterior()" [disabled]="ocupado || pagina === 0">
 
                 <mat-icon>chevron_left</mat-icon>
 
@@ -776,13 +809,7 @@
             <!-- PAGINA SIGUIENTE -->
 
             <button mat-stroked-button class="pagination-button" type="button" aria-label="Página siguiente"
-                (click)="siguiente()" [disabled]="
-                    pagina + 1 >= totalPaginas ||
-                    cargando ||
-                    importando ||
-                    facturando || entregandoId !== null ||
-                    popupVisible
-                ">
+                (click)="siguiente()" [disabled]="ocupado || pagina + 1 >= totalPaginas">
 
                 <mat-icon>chevron_right</mat-icon>
 
@@ -955,4 +982,69 @@
 
 </div>
 
+}
+
+<!-- ==========================================
+     POPUP DE ELIMINACION LOGICA
+========================================== -->
+
+@if(popupEliminarVisible) {
+    <div class="popup-backdrop">
+        <div class="popup-card popup-eliminar" role="dialog" aria-modal="true"
+            aria-labelledby="titulo-eliminar" aria-describedby="aviso-eliminar">
+
+            <div class="popup-icono popup-error">
+                <mat-icon>delete_outline</mat-icon>
+            </div>
+
+            <h2 id="titulo-eliminar">Eliminar registros</h2>
+            <p class="popup-mensaje">¿Estás seguro de eliminar los registros seleccionados?</p>
+
+            <div class="popup-informacion">
+                <div class="popup-dato">
+                    <small>EMPRESA</small>
+                    <strong>{{ empresaEliminacion }}</strong>
+                </div>
+                <div class="popup-dato">
+                    <small>REGISTROS SELECCIONADOS</small>
+                    <strong class="cantidad-eliminar">{{ idsEliminar.length }}</strong>
+                </div>
+            </div>
+
+            <mat-form-field appearance="outline" class="campo-motivo">
+                <mat-label>Motivo de eliminación</mat-label>
+                <textarea matInput [(ngModel)]="motivoEliminacion" maxlength="1000" rows="3"
+                    placeholder="Escribe el motivo..." [disabled]="eliminando" required></textarea>
+                <mat-hint align="end">{{ motivoEliminacion.length }}/1000</mat-hint>
+            </mat-form-field>
+
+            <div class="aviso-eliminacion" id="aviso-eliminar">
+                <mat-icon>info_outline</mat-icon>
+                <span>Los registros dejarán de aparecer en el listado principal, pero se conservarán en la base de datos.</span>
+            </div>
+
+            @if(errorEliminacion) {
+                <div class="mensaje-error" role="alert">
+                    <mat-icon>error_outline</mat-icon>
+                    {{ errorEliminacion }}
+                </div>
+            }
+
+            <div class="popup-acciones-eliminar">
+                <button mat-stroked-button type="button" (click)="cerrarEliminar()"
+                    [disabled]="eliminando">Cancelar</button>
+                <button mat-flat-button class="boton-eliminar-pedidos" type="button"
+                    (click)="confirmarEliminacion()"
+                    [disabled]="eliminando || !motivoEliminacionValido || !idsEliminar.length">
+                    @if(eliminando) {
+                        <mat-spinner diameter="18" />
+                        Eliminando...
+                    } @else {
+                        <mat-icon>delete_outline</mat-icon>
+                        Confirmar eliminación
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
 }

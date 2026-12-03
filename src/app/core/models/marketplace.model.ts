@@ -26,7 +26,7 @@ export const CANALES_MARKETPLACE = [
 export type CanalMarketplace =
     typeof CANALES_MARKETPLACE[number];
 
-
+export type OrigenMarketplace = 'MANUAL' | 'EXCEL';
 // ==========================================
 // ESTADOS INTERNOS
 // ==========================================
@@ -63,7 +63,15 @@ export type EstadoMarketplace = Exclude<
 
 export type PeriodoMarketplace =
 
+    'CERCANOS' |
+
     'HOY' |
+
+    'VENCIDOS' |
+
+    'PROXIMOS_7' |
+
+    'MES' |
 
     'TODOS';
 export type PeriodoCompraMarketplace =
@@ -105,7 +113,11 @@ export interface PedidoMarketplace {
 
     cantidad: number;
 
+    precio_unitario: number | null;
+
     serie: string | null;
+
+    origen_registro: OrigenMarketplace;
 
 
     // FECHAS DE SELLER CENTER
@@ -147,6 +159,15 @@ export interface PedidoMarketplace {
     creado_at: string;
 
     fecha_actualizacion: string;
+    // CONTROL DE ELIMINACION LOGICA
+
+eliminado: boolean;
+
+eliminado_at: string | null;
+
+eliminado_por: string | null;
+
+motivo_eliminacion: string | null;
 
 }
 
@@ -190,7 +211,6 @@ export interface ResultadoMarketplace {
 // ==========================================
 // FILA ORIGINAL DEL EXCEL
 // ==========================================
-
 export interface FilaExcelMarketplace {
 
     'Item id': string;
@@ -209,8 +229,11 @@ export interface FilaExcelMarketplace {
 
     'Estado': string;
 
-}
+    'Precio unitario'?: string | number;
 
+    'Moneda'?: string;
+
+}
 
 // ==========================================
 // RESULTADO DE IMPORTACION
@@ -227,8 +250,40 @@ export interface ResultadoImportacionMarketplace {
     duplicados: number;
 
 }
+// ==========================================
+// REGISTRO MANUAL DE PEDIDOS
+// ==========================================
+
+export interface ProductoManualMarketplaceInput {
+
+    sku: string;
+
+    articulo: string;
+
+    cantidad: number;
+
+    precio_unitario: number;
+
+}
 
 
+export interface RegistroManualMarketplaceInput {
+
+    empresa: EmpresaMarketplace;
+
+    numero_pedido: string;
+
+    fecha_compra: string;
+
+    tiempo_envio_prometido: string;
+
+    estado_marketplace: string;
+
+    observaciones?: string;
+
+    productos: ProductoManualMarketplaceInput[];
+
+}
 // ==========================================
 // REGISTRO DE ENTREGA
 // ==========================================
@@ -289,28 +344,27 @@ export const filtrosInicialesMarketplace = (
     const [anio, mes] =
         fechaActualPeru().split('-').map(Number);
 
-    return {
+return {
 
-        empresa,
+    empresa,
 
-        estado: 'ENVIADO',
+    estado: 'TODOS',
 
-        fecha: 'HOY',
+    fecha: 'CERCANOS',
 
-        buscar: '',
+    buscar: '',
 
-        periodoCompra: 'TODOS',
+    periodoCompra: 'TODOS',
 
-        desde: '',
+    desde: '',
 
-        hasta: '',
+    hasta: '',
 
-        mes,
+    mes,
 
-        anio
+    anio
 
-    };
-
+};
 };
 
 // ==========================================
@@ -340,6 +394,6 @@ export const serieValida = (
 
     return valor.length >= 1 &&
 
-           valor.length <= 100;
+        valor.length <= 100;
 
 };

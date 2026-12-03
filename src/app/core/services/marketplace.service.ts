@@ -1,23 +1,35 @@
 import {
+
     filtrosIniciales,
-    obtenerRango,
-    sumarDias
+
+    obtenerRango
+
 } from '../models/reporte.model';
 import { inject, Injectable } from '@angular/core';
 
 import { SupabaseService } from './supabase.service';
 
 import {
-    PedidoMarketplace,
-    FiltrosMarketplace,
-    ResultadoMarketplace,
-    EntregaMarketplaceInput,
-    IndicadoresMarketplace,
-    EMPRESAS_MARKETPLACE,
-    normalizarSerie,
-    serieValida
-} from '../models/marketplace.model';
 
+    PedidoMarketplace,
+
+    FiltrosMarketplace,
+
+    ResultadoMarketplace,
+
+    EntregaMarketplaceInput,
+
+    IndicadoresMarketplace,
+
+    RegistroManualMarketplaceInput,
+
+    EMPRESAS_MARKETPLACE,
+
+    normalizarSerie,
+
+    serieValida
+
+} from '../models/marketplace.model';
 
 @Injectable({
 
@@ -45,7 +57,7 @@ export class MarketplaceService {
 
 
     // ==========================================
-    // LISTAR PEDIDOS
+    // LISTAR PEDIDOS ACTIVOS MARKETPLACE
     // ==========================================
 
     async listar(
@@ -58,199 +70,123 @@ export class MarketplaceService {
 
     ): Promise<ResultadoMarketplace> {
 
-
         this.validarEmpresa(filtros.empresa);
 
 
-        const desde = pagina * limite;
-
-        const hasta = desde + limite - 1;
-
-
-        let query = this.c
-
-            .from(this.tabla)
-
-            .select('*', {
-                count: 'exact'
-            })
-
-            .eq('empresa', filtros.empresa)
-
-            .eq('canal', this.canal)
-
-            .order('fecha_actualizacion', {
-                ascending: false
-            })
-            
-
-            .order('id', {
-                ascending: false
-            });
-
-
         // ======================================
-        // FILTRO POR ESTADO
+        // VALIDAR PAGINACION
         // ======================================
 
         if (
-            filtros.estado &&
-            filtros.estado !== 'TODOS'
+            !Number.isInteger(pagina) ||
+            pagina < 0 ||
+            !Number.isInteger(limite) ||
+            limite < 1 ||
+            limite > 100
         ) {
 
-            query = query.eq(
+            throw new Error('Paginación inválida.');
 
-                'estado',
+        }
 
-                filtros.estado
 
+        // ======================================
+        // OBTENER RANGO DE FECHA DE COMPRA
+        // ======================================
+
+        const rangoCompra = obtenerRango({
+
+            ...filtrosIniciales(),
+
+            periodo: filtros.periodoCompra,
+
+            desde: filtros.desde,
+
+            hasta: filtros.hasta,
+
+            mes: filtros.mes,
+
+            anio: filtros.anio
+
+        });
+
+
+        if (
+
+            rangoCompra.desde &&
+
+            rangoCompra.hasta &&
+
+            rangoCompra.desde > rangoCompra.hasta
+
+        ) {
+
+            throw new Error(
+                'La fecha desde no puede superar la fecha hasta.'
             );
 
         }
 
 
         // ======================================
-        // FILTRO POR FECHA - HORARIO PERU
+        // CONSULTAR SUPABASE
         // ======================================
 
-        if (filtros.fecha === 'HOY') {
+        const { data, error } = await this.c.rpc(
 
+            'listar_pedidos_marketplace',
 
-            const rango = this.rangoHoyPeru();
+            {
 
+                p_empresa: filtros.empresa,
 
-            query = query
+                p_estado: filtros.estado || 'TODOS',
 
-                .gte(
-                    'fecha_actualizacion',
-                    rango.desde
-                )
+                p_periodo_envio: filtros.fecha,
 
-                .lt(
-                    'fecha_actualizacion',
-                    rango.hasta
-                );
+                p_buscar: (filtros.buscar || '')
+                    .trim()
+                    .slice(0, 100),
 
-        }
+                p_compra_desde:
+                    rangoCompra.desde || null,
 
+                p_compra_hasta:
+                    rangoCompra.hasta || null,
 
-// ======================================
-// FILTRO POR FECHA DE COMPRA
-// ======================================
+                p_pagina: pagina,
 
-const rangoCompra = obtenerRango({
+                p_limite: limite
 
-    ...filtrosIniciales(),
+            }
 
-    periodo: filtros.periodoCompra,
-
-    desde: filtros.desde,
-
-    hasta: filtros.hasta,
-
-    mes: filtros.mes,
-
-    anio: filtros.anio
-
-});
-
-
-if (
-
-    rangoCompra.desde &&
-
-    rangoCompra.hasta &&
-
-    rangoCompra.desde > rangoCompra.hasta
-
-) {
-
-    throw new Error(
-        'La fecha desde no puede superar la fecha hasta.'
-    );
-
-}
-
-
-if (rangoCompra.desde) {
-
-    query = query.gte(
-
-        'fecha_compra',
-
-        `${rangoCompra.desde}T00:00:00-05:00`
-
-    );
-
-}
-
-
-if (rangoCompra.hasta) {
-
-    query = query.lt(
-
-        'fecha_compra',
-
-        `${sumarDias(rangoCompra.hasta, 1)}T00:00:00-05:00`
-
-    );
-
-}
-
-        // ======================================
-        // BUSQUEDA
-        // ======================================
-
-        const buscar = this.normalizarBusqueda(
-            filtros.buscar
         );
-
-
-        if (buscar) {
-
-            const patron = `" %${buscar}% "`
-                .replace(/^" /, '"')
-                .replace(/ "$/, '"');
-
-            query = query.or(
-
-                `sku.ilike.${patron},` +
-
-                `numero_pedido.ilike.${patron},` +
-
-                `articulo.ilike.${patron},` +
-
-                `serie.ilike.${patron}`
-
-            );
-
-        }
-
-
-        // ======================================
-        // PAGINACION
-        // ======================================
-
-        const { data, error, count } =
-            await query.range(desde, hasta);
 
 
         if (error) throw error;
 
 
+        // ======================================
+        // DEVOLVER RESULTADOS
+        // ======================================
+
+        const resultado =
+            data as ResultadoMarketplace | null;
+
+
         return {
 
             registros:
-                (data ?? []) as PedidoMarketplace[],
+
+                resultado?.registros ?? [],
 
             total:
-                count ?? 0
+
+                Number(resultado?.total ?? 0)
 
         };
 
     }
-
-
     // ==========================================
     // CONSULTAR DETALLE DEL PEDIDO
     // ==========================================
@@ -279,6 +215,8 @@ if (rangoCompra.hasta) {
 
             .eq('canal', this.canal)
 
+            .eq('eliminado', false)
+
             .single();
 
 
@@ -294,6 +232,10 @@ if (rangoCompra.hasta) {
     // IMPORTAR EXCEL DE SELLER CENTER
     // ==========================================
 
+    // ==========================================
+    // IMPORTAR EXCEL DE SELLER CENTER
+    // ==========================================
+
     async importarExcel(
 
         empresa: string,
@@ -302,9 +244,7 @@ if (rangoCompra.hasta) {
 
     ): Promise<number> {
 
-
         this.validarEmpresa(empresa);
-
 
         if (!rows.length) {
 
@@ -314,7 +254,6 @@ if (rangoCompra.hasta) {
 
         }
 
-
         if (rows.length > 5000) {
 
             throw new Error(
@@ -323,70 +262,45 @@ if (rangoCompra.hasta) {
 
         }
 
-
         // ENVIAR SOLO LAS COLUMNAS AUTORIZADAS
 
         const items = rows.map(row => ({
 
-
             'Item id':
-
-                String(
-                    row['Item id'] ?? ''
-                ).trim(),
-
+                String(row['Item id'] ?? '').trim(),
 
             'SKU del vendedor':
-
-                String(
-                    row['SKU del vendedor'] ?? ''
-                ).trim(),
-
+                String(row['SKU del vendedor'] ?? '').trim(),
 
             'Fecha de creacion':
-
-                String(
-                    row['Fecha de creacion'] ?? ''
-                ).trim(),
-
+                String(row['Fecha de creacion'] ?? '').trim(),
 
             'N° orden':
-
-                String(
-                    row['N° orden'] ?? ''
-                ).trim(),
-
+                String(row['N° orden'] ?? '').trim(),
 
             'Orden id':
-
-                String(
-                    row['Orden id'] ?? ''
-                ).trim(),
-
+                String(row['Orden id'] ?? '').trim(),
 
             'Producto':
-
-                String(
-                    row['Producto'] ?? ''
-                ).trim(),
-
+                String(row['Producto'] ?? '').trim(),
 
             'Fecha limite de despacho':
-
                 String(
                     row['Fecha limite de despacho'] ?? ''
                 ).trim(),
 
-
             'Estado':
+                String(row['Estado'] ?? '').trim(),
 
-                String(
-                    row['Estado'] ?? ''
-                ).trim()
+            // NUEVOS CAMPOS
 
+            'Precio unitario':
+                String(row['Precio unitario'] ?? '').trim(),
+
+            'Moneda':
+                String(row['Moneda'] ?? '').trim()
 
         }));
-
 
         const { data, error } = await this.c.rpc(
 
@@ -402,6 +316,233 @@ if (rangoCompra.hasta) {
 
         );
 
+        if (error) throw error;
+
+        return Number(data ?? 0);
+
+    }
+
+    // ==========================================
+    // REGISTRAR PEDIDO MANUAL
+    // ==========================================
+
+    async registrarManual(
+
+        pedido: RegistroManualMarketplaceInput
+
+    ): Promise<number> {
+
+        this.validarEmpresa(pedido.empresa);
+
+        const numeroPedido =
+            pedido.numero_pedido.trim();
+
+        const estadoMarketplace =
+            pedido.estado_marketplace.trim();
+
+        const observaciones =
+            pedido.observaciones?.trim() || '';
+
+
+        // VALIDAR NUMERO DE PEDIDO
+
+        if (
+            !numeroPedido ||
+            numeroPedido.length > 100
+        ) {
+
+            throw new Error(
+                'Ingresa un número de pedido válido.'
+            );
+
+        }
+
+
+        // VALIDAR ESTADO MARKETPLACE
+
+        if (
+            !estadoMarketplace ||
+            estadoMarketplace.length > 100
+        ) {
+
+            throw new Error(
+                'Selecciona un estado de Marketplace válido.'
+            );
+
+        }
+
+
+        // VALIDAR FECHAS
+
+        const formatoFecha =
+            /^\d{4}-\d{2}-\d{2}$/;
+
+        if (
+            !formatoFecha.test(pedido.fecha_compra) ||
+            !formatoFecha.test(pedido.tiempo_envio_prometido)
+        ) {
+
+            throw new Error(
+                'Ingresa las fechas de compra y despacho.'
+            );
+
+        }
+
+        if (
+            pedido.tiempo_envio_prometido <
+            pedido.fecha_compra
+        ) {
+
+            throw new Error(
+                'La fecha de despacho no puede ser anterior a la fecha de compra.'
+            );
+
+        }
+
+
+        // VALIDAR OBSERVACIONES
+
+        if (observaciones.length > 1000) {
+
+            throw new Error(
+                'Las observaciones superan los 1000 caracteres.'
+            );
+
+        }
+
+
+        // VALIDAR PRODUCTOS
+
+        if (
+            !pedido.productos?.length ||
+            pedido.productos.length > 100
+        ) {
+
+            throw new Error(
+                'Debes agregar entre 1 y 100 productos.'
+            );
+
+        }
+
+        let totalUnidades = 0;
+
+
+        const productos = pedido.productos.map(producto => {
+
+            const sku = producto.sku.trim();
+
+            const articulo = producto.articulo.trim();
+
+            const cantidad = Number(producto.cantidad);
+
+            const precio = Number(producto.precio_unitario);
+
+
+            if (!sku || sku.length > 150) {
+
+                throw new Error(
+                    'Ingresa un SKU válido.'
+                );
+
+            }
+
+
+            if (!articulo || articulo.length > 1000) {
+
+                throw new Error(
+                    `Ingresa el nombre del producto ${sku}.`
+                );
+
+            }
+
+
+            if (
+                !Number.isInteger(cantidad) ||
+                cantidad < 1 ||
+                cantidad > 100
+            ) {
+
+                throw new Error(
+                    `Cantidad inválida para el SKU ${sku}.`
+                );
+
+            }
+
+
+            if (
+                !Number.isFinite(precio) ||
+                precio <= 0 ||
+                precio >= 1000000000000 ||
+                !/^\d{1,12}(\.\d{1,2})?$/.test(String(precio))
+            ) {
+
+                throw new Error(
+                    `Precio unitario inválido para el SKU ${sku}.`
+                );
+
+            }
+
+
+            totalUnidades += cantidad;
+
+
+            return {
+
+                sku,
+
+                articulo,
+
+                cantidad,
+
+                precio_unitario: precio
+
+            };
+
+        });
+
+
+        // VALIDAR TOTAL DE UNIDADES
+
+        if (totalUnidades > 500) {
+
+            throw new Error(
+                'El pedido no puede superar 500 unidades.'
+            );
+
+        }
+
+
+        // ENVIAR INFORMACION A SUPABASE
+
+        const { data, error } = await this.c.rpc(
+
+            'registrar_pedido_marketplace',
+
+            {
+
+                p: {
+
+                    empresa: pedido.empresa,
+
+                    numero_pedido: numeroPedido,
+
+                    fecha_compra: pedido.fecha_compra,
+
+                    tiempo_envio_prometido:
+                        pedido.tiempo_envio_prometido,
+
+                    estado_marketplace: estadoMarketplace,
+
+                    observaciones,
+
+                    productos
+
+                }
+
+            }
+
+        );
+
 
         if (error) throw error;
 
@@ -409,8 +550,6 @@ if (rangoCompra.hasta) {
         return Number(data ?? 0);
 
     }
-
-
     // ==========================================
     // REGISTRAR SERIE Y CONFIRMAR ENTREGA
     // ==========================================
@@ -532,7 +671,86 @@ if (rangoCompra.hasta) {
         return Number(data ?? 0);
 
     }
+// ==========================================
+// ELIMINACION LOGICA DE PEDIDOS
+// ==========================================
 
+async eliminarPedidos(
+
+    empresa: string,
+
+    ids: string[],
+
+    motivo: string
+
+): Promise<number> {
+
+    this.validarEmpresa(empresa);
+
+
+    const seleccion = [
+
+        ...new Set(
+            ids.filter(id => !!id)
+        )
+
+    ];
+
+
+    if (
+        seleccion.length < 1 ||
+        seleccion.length > 500
+    ) {
+
+        throw new Error(
+            'Selecciona entre 1 y 500 registros.'
+        );
+
+    }
+
+
+    const motivoEliminacion =
+        (motivo || '').trim();
+
+
+    if (
+
+        !motivoEliminacion ||
+
+        motivoEliminacion.length > 1000
+
+    ) {
+
+        throw new Error(
+            'Ingresa un motivo de eliminación válido.'
+        );
+
+    }
+
+
+    const { data, error } = await this.c.rpc(
+
+        'eliminar_pedidos_marketplace',
+
+        {
+
+            p_empresa: empresa,
+
+            p_ids: seleccion,
+
+            p_motivo: motivoEliminacion
+
+        }
+
+    );
+
+
+    if (error) throw error;
+
+
+    return Number(data ?? 0);
+
+}
 
     // ==========================================
     // OBTENER INDICADORES

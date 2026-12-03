@@ -1,3 +1,4 @@
+import { Router, ActivatedRoute } from '@angular/router';
 import {
   Component,
   ElementRef,
@@ -66,7 +67,9 @@ export class ListadoMarketplaceComponent implements OnInit {
 
   private readonly servicio = inject(MarketplaceService);
 
+private readonly router = inject(Router);
 
+private readonly route = inject(ActivatedRoute);
   // ==========================================
   // INPUT DE ARCHIVO
   // ==========================================
@@ -85,19 +88,34 @@ export class ListadoMarketplaceComponent implements OnInit {
 
   readonly limites = [10, 15, 25, 50, 100];
 
-  readonly periodos = [
+readonly periodos = [
 
     {
-      valor: 'HOY',
-      nombre: 'HOY'
+        valor: 'CERCANOS',
+        nombre: 'MÁS CERCANOS A HOY'
     },
-
     {
-      valor: 'TODOS',
-      nombre: 'LISTADO COMPLETO'
+        valor: 'HOY',
+        nombre: 'HOY'
+    },
+    {
+        valor: 'VENCIDOS',
+        nombre: 'VENCIDOS'
+    },
+    {
+        valor: 'PROXIMOS_7',
+        nombre: 'PRÓXIMOS 7 DÍAS'
+    },
+    {
+        valor: 'MES',
+        nombre: 'ESTE MES'
+    },
+    {
+        valor: 'TODOS',
+        nombre: 'LISTADO COMPLETO'
     }
 
-  ];
+] as const;
   readonly periodosCompra = [
 
     { valor: 'TODOS', nombre: 'TODAS LAS FECHAS' },
@@ -129,16 +147,8 @@ readonly anios = Array.from(
   // ==========================================
   // FILTROS
   // ==========================================
-
-filtros: FiltrosMarketplace = {
-
-    ...filtrosInicialesMarketplace('CHARATEC'),
-
-    estado: 'TODOS',
-
-    fecha: 'HOY'
-
-};
+filtros: FiltrosMarketplace =
+    filtrosInicialesMarketplace('CHARATEC');
 
 
   // ==========================================
@@ -152,6 +162,21 @@ entregandoId: string | null = null;
 
 mensajeExito = '';
   facturando = false;
+  // ==========================================
+// ELIMINACION LOGICA
+// ==========================================
+
+eliminando = false;
+
+popupEliminarVisible = false;
+
+motivoEliminacion = '';
+
+errorEliminacion = '';
+
+empresaEliminacion = '';
+
+idsEliminar: string[] = [];
   seleccionados = new Set<string>();
   cargando = false;
 
@@ -197,11 +222,23 @@ mensajeExito = '';
   // INICIALIZACION
   // ==========================================
 
-  ngOnInit(): void {
+ngOnInit(): void {
+
+    const empresa =
+        this.route.snapshot.queryParamMap.get('empresa');
+
+    if (
+        empresa === 'CHARATEC' ||
+        empresa === 'CORPORACION CHARATEC'
+    ) {
+
+        this.filtros.empresa = empresa;
+
+    }
 
     void this.cargar();
 
-  }
+}
 
 // ==========================================
 // VALIDAR SI EL PEDIDO PERMITE ENTREGA
@@ -215,7 +252,8 @@ puedeEntregar(item: PedidoMarketplace): boolean {
             .toLowerCase();
 
     return (
-
+        !item.eliminado &&
+        item.empresa === this.filtros.empresa &&
         (
             item.estado === 'PENDIENTE' ||
             item.estado === 'ENVIADO'
@@ -258,12 +296,7 @@ async confirmarEntrega(
     item: PedidoMarketplace
 ): Promise<void> {
 
-    if (
-        this.facturando || this.entregandoId ||
-        this.importando ||
-        this.popupVisible ||
-        this.cargando
-    ) return;
+    if (this.ocupado) return;
 
 
     if (!this.puedeEntregar(item)) {
@@ -417,24 +450,10 @@ async confirmarEntrega(
 
   seleccionarEmpresa(empresa: string): void {
 
-    if (
-      this.facturando || this.entregandoId ||
-      this.importando ||
-      this.popupVisible ||
-      this.cargando ||
-      this.filtros.empresa === empresa
-    ) return;
+    if (this.ocupado || this.filtros.empresa === empresa) return;
 
-
-this.filtros = {
-
-    ...filtrosInicialesMarketplace(empresa),
-
-    estado: 'TODOS',
-
-    fecha: 'HOY'
-
-};
+this.filtros =
+    filtrosInicialesMarketplace(empresa);
 
     this.pagina = 0;
 
@@ -528,7 +547,7 @@ this.filtros = {
 
   aplicarFiltros(): void {
 
-    if (this.facturando || this.entregandoId || this.importando) return;
+    if (this.ocupado) return;
 
     this.pagina = 0;
 
@@ -546,39 +565,22 @@ cambiarPeriodoCompra(): void {
     this.filtros.desde = '';
     this.filtros.hasta = '';
 
-    // MOSTRAR TODO EL HISTORIAL DE ACTUALIZACIONES
-
-    if (this.filtros.periodoCompra !== 'TODOS') {
-
-        this.filtros.fecha = 'TODOS';
-
-    }
-
     this.aplicarFiltros();
 
 }
-
 // ==========================================
-// CAMBIAR FECHA DE ACTUALIZACION
+// CAMBIAR PERIODO DE ENVIO PROMETIDO
 // ==========================================
 
-cambiarFechaActualizacion(): void {
+cambiarPeriodoEnvio(): void {
 
     if (this.ocupado) return;
 
-    if (this.filtros.fecha === 'HOY') {
-
-        this.filtros.periodoCompra = 'TODOS';
-
-        this.filtros.desde = '';
-
-        this.filtros.hasta = '';
-
-    }
-
     this.aplicarFiltros();
 
 }
+
+
 // ==========================================
 // APLICAR RANGO DE FECHAS DE COMPRA
 // ==========================================
@@ -609,42 +611,27 @@ cambiarRangoCompra(): void {
 }
 
 
-  // ==========================================
-  // LIMPIAR FILTROS
-  // ==========================================
 limpiarFiltros(): void {
 
     if (this.ocupado) return;
 
-    this.filtros = {
-
-        ...filtrosInicialesMarketplace(
+    this.filtros =
+        filtrosInicialesMarketplace(
             this.filtros.empresa
-        ),
-
-        estado: 'TODOS',
-
-        fecha: 'TODOS'
-
-    };
+        );
 
     this.pagina = 0;
 
     void this.cargar();
 
 }
-
   // ==========================================
   // ACTUALIZAR LISTADO
   // ==========================================
 
   actualizar(): void {
 
-    if (
-      this.facturando || this.entregandoId ||
-      this.cargando ||
-      this.importando
-    ) return;
+    if (this.ocupado) return;
 
 
     void this.cargar();
@@ -658,12 +645,7 @@ limpiarFiltros(): void {
 
   abrirImportacion(): void {
 
-    if (
-      this.facturando || this.entregandoId ||
-      this.cargando ||
-      this.importando ||
-      this.popupVisible
-    ) return;
+    if (this.ocupado) return;
 
 
     this.empresaImportacion =
@@ -675,7 +657,31 @@ limpiarFiltros(): void {
     this.fileInput.nativeElement.click();
 
   }
+// ==========================================
+// ABRIR NUEVO REGISTRO MARKETPLACE
+// ==========================================
 
+nuevoRegistro(): void {
+
+    if (this.ocupado) return;
+
+    void this.router.navigate(
+
+        ['/marketplace/seller/nuevo'],
+
+        {
+
+            queryParams: {
+
+                empresa: this.filtros.empresa
+
+            }
+
+        }
+
+    );
+
+}
 
   // ==========================================
   // IMPORTAR ARCHIVO EXCEL
@@ -685,11 +691,12 @@ limpiarFiltros(): void {
     event: Event
   ): Promise<void> {
 
-    if (this.facturando || this.entregandoId || this.importando) return;
+    const input = event.target as HTMLInputElement;
 
-
-    const input =
-      event.target as HTMLInputElement;
+    if (this.ocupado) {
+      input.value = '';
+      return;
+    }
 
     const file = input.files?.[0];
 
@@ -723,9 +730,13 @@ limpiarFiltros(): void {
 
     // CONFIGURAR IMPORTACION
 
-    const empresa =
-      this.empresaImportacion ||
-      this.filtros.empresa;
+    const empresa = this.empresaImportacion || this.filtros.empresa;
+
+    if (empresa !== this.filtros.empresa) {
+      this.error = 'La empresa seleccionada cambió. Vuelve a elegir el archivo.';
+      input.value = '';
+      return;
+    }
 
 
     this.empresaImportacion = empresa;
@@ -835,15 +846,7 @@ limpiarFiltros(): void {
 
 
       // ACTUALIZAR FILTROS
-this.filtros = {
-
-    ...filtrosInicialesMarketplace(empresa),
-
-    estado: 'TODOS',
-
-    fecha: 'HOY'
-
-};
+this.filtros = filtrosInicialesMarketplace(empresa);
 
 
       this.pagina = 0;
@@ -919,6 +922,12 @@ this.filtros = {
       'Estado'
 
     ];
+    const columnasOpcionales = [
+
+    'Precio unitario',
+    'Moneda'
+
+];
 
 
     const normalizar = (valor: string): string =>
@@ -975,21 +984,20 @@ this.filtros = {
         Record<string, unknown> = {};
 
 
-      for (const columna of columnas) {
+for (const columna of [
+    ...columnas,
+    ...columnasOpcionales
+]) {
 
+    const original = mapa.get(
+        normalizar(columna)
+    );
 
-        const original = mapa.get(
+    resultado[columna] = original
+        ? String(fila[original] ?? '').trim()
+        : '';
 
-          normalizar(columna)
-
-        )!;
-
-
-        resultado[columna] =
-          String(fila[original] ?? '').trim();
-
-
-      }
+}
 
 
       return resultado;
@@ -1003,6 +1011,7 @@ this.filtros = {
       !fila['Item id'] ||
 
       !fila['N° orden'] ||
+      !fila['Orden id'] ||
 
       !fila['SKU del vendedor'] ||
 
@@ -1040,7 +1049,37 @@ this.filtros = {
     this.nombreArchivo = '';
 
   }
+// ==========================================
+// FORMATO DE PRECIO EN SOLES
+// ==========================================
 
+formatoPrecio(
+    valor: number | string | null | undefined
+): string {
+
+    if (
+        valor === null ||
+        valor === undefined ||
+        valor === ''
+    ) {
+        return '—';
+    }
+
+    const precio = Number(valor);
+
+    if (!Number.isFinite(precio)) {
+        return '—';
+    }
+
+    return 'S/ ' + new Intl.NumberFormat(
+        'en-US',
+        {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }
+    ).format(precio);
+
+}
 
   // ==========================================
   // FORMATO DE FECHA
@@ -1178,12 +1217,7 @@ this.filtros = {
 
   cambiarLimite(limite: number): void {
 
-    if (
-      this.facturando || this.entregandoId ||
-      this.cargando ||
-      this.importando ||
-      !this.limites.includes(limite)
-    ) return;
+    if (this.ocupado || !this.limites.includes(limite)) return;
 
 
     this.limite = limite;
@@ -1202,12 +1236,7 @@ this.filtros = {
 
   anterior(): void {
 
-    if (
-      this.facturando || this.entregandoId ||
-      this.pagina <= 0 ||
-      this.cargando ||
-      this.importando
-    ) return;
+    if (this.ocupado || this.pagina <= 0) return;
 
 
     this.pagina--;
@@ -1224,16 +1253,7 @@ this.filtros = {
 
   siguiente(): void {
 
-    if (
-      this.facturando || this.entregandoId ||
-
-      this.pagina + 1 >= this.totalPaginas ||
-
-      this.cargando ||
-
-      this.importando
-
-    ) return;
+    if (this.ocupado || this.pagina + 1 >= this.totalPaginas) return;
 
 
     this.pagina++;
@@ -1249,13 +1269,128 @@ this.filtros = {
   // ==========================================
 
   // FACTURACION MASIVA (selección de la página actual)
-  get ocupado(): boolean {
-    return this.facturando || this.entregandoId !== null ||
-      this.cargando || this.importando || this.popupVisible;
-  }
+get ocupado(): boolean {
 
+    return (
+
+        this.facturando ||
+
+        this.eliminando ||
+
+        this.entregandoId !== null ||
+
+        this.cargando ||
+
+        this.importando ||
+
+        this.popupVisible ||
+
+        this.popupEliminarVisible
+
+    );
+
+}
+// ==========================================
+// VALIDAR ELIMINACION
+// ==========================================
+
+puedeEliminar(item: PedidoMarketplace): boolean {
+
+    return (
+
+        item.empresa === this.filtros.empresa &&
+
+        !item.eliminado &&
+
+        item.estado !== 'ENTREGADO' &&
+
+        item.estado !== 'FACTURADO' &&
+
+        !item.serie?.trim() &&
+
+        !item.fecha_entrega &&
+
+        !item.fecha_facturacion &&
+
+        !item.numero_comprobante?.trim()
+
+    );
+
+}
+
+
+// ==========================================
+// VALIDAR SELECCION
+// ==========================================
+
+puedeSeleccionar(item: PedidoMarketplace): boolean {
+
+    return !item.eliminado && (
+
+        this.puedeFacturar(item) ||
+
+        this.puedeEliminar(item)
+
+    );
+
+}
+
+
+// ==========================================
+// REGISTROS SELECCIONABLES
+// ==========================================
+
+get seleccionables(): PedidoMarketplace[] {
+
+    return this.registros.filter(
+        item => this.puedeSeleccionar(item)
+    );
+
+}
+
+
+// ==========================================
+// SELECCIONADOS PARA FACTURACION
+// ==========================================
+
+get seleccionadosFacturables(): string[] {
+
+    return this.facturables
+
+        .filter(item =>
+
+            !item.eliminado &&
+
+            this.seleccionados.has(item.id)
+
+        )
+
+        .map(item => item.id);
+
+}
+
+
+// ==========================================
+// SELECCIONADOS PARA ELIMINACION
+// ==========================================
+
+get seleccionadosEliminables(): string[] {
+
+    return this.registros
+
+        .filter(item =>
+
+            this.seleccionados.has(item.id) &&
+
+            this.puedeEliminar(item)
+
+        )
+
+        .map(item => item.id);
+
+}
   puedeFacturar(item: PedidoMarketplace): boolean {
-    return item.empresa === this.filtros.empresa &&
+    return !item.eliminado && item.empresa === this.filtros.empresa &&
       item.estado === 'ENTREGADO' && !!item.serie?.trim() &&
       !['cancelado', 'cancelados', 'cancelled', 'canceled'].includes(
         (item.estado_marketplace || '').trim().toLowerCase()
@@ -1266,26 +1401,70 @@ this.filtros = {
     return this.registros.filter(item => this.puedeFacturar(item));
   }
 
-  get todosSeleccionados(): boolean {
-    const items = this.facturables;
-    return items.length > 0 && items.every(item => this.seleccionados.has(item.id));
-  }
+get todosSeleccionados(): boolean {
 
-  seleccionarPedido(item: PedidoMarketplace, marcado: boolean): void {
-    if (this.ocupado || !this.puedeFacturar(item)) return;
-    if (marcado) this.seleccionados.add(item.id);
-    else this.seleccionados.delete(item.id);
-  }
+    const items = this.seleccionables;
 
-  seleccionarTodos(marcado: boolean): void {
+    return items.length > 0 &&
+
+        items.every(item =>
+            this.seleccionados.has(item.id)
+        );
+
+}
+
+
+seleccionarPedido(
+
+    item: PedidoMarketplace,
+
+    marcado: boolean
+
+): void {
+
+    if (
+        this.ocupado ||
+        !this.puedeSeleccionar(item)
+    ) return;
+
+    if (marcado) {
+
+        this.seleccionados.add(item.id);
+
+    } else {
+
+        this.seleccionados.delete(item.id);
+
+    }
+
+}
+
+
+seleccionarTodos(marcado: boolean): void {
+
     if (this.ocupado) return;
-    this.seleccionados = new Set(marcado ? this.facturables.map(item => item.id) : []);
-  }
+
+    this.seleccionados = new Set(
+
+        marcado
+
+            ? this.seleccionables.map(item => item.id)
+
+            : []
+
+    );
+
+}
 
   async confirmarFacturacion(): Promise<void> {
-    if (this.ocupado || !this.seleccionados.size) return;
-    const empresa = this.filtros.empresa;
-    const ids = [...this.seleccionados];
+if (
+    this.ocupado ||
+    !this.seleccionadosFacturables.length
+) return;
+
+const empresa = this.filtros.empresa;
+
+const ids = this.seleccionadosFacturables;
     if (!ids.every(id => this.facturables.some(item => item.id === id))) {
       this.error = 'La selección contiene pedidos no disponibles para facturar.';
       return;
@@ -1307,7 +1486,160 @@ this.filtros = {
       this.facturando = false;
     }
   }
+// ==========================================
+// ABRIR POPUP DE ELIMINACION
+// ==========================================
 
+abrirEliminar(): void {
+
+    if (this.ocupado) return;
+
+    const ids = this.seleccionadosEliminables;
+
+    if (!ids.length) return;
+
+    this.idsEliminar = [...ids];
+
+    this.empresaEliminacion =
+        this.filtros.empresa;
+
+    this.motivoEliminacion = '';
+
+    this.errorEliminacion = '';
+
+    this.popupEliminarVisible = true;
+
+}
+
+
+// ==========================================
+// CERRAR POPUP
+// ==========================================
+
+cerrarEliminar(): void {
+
+    if (this.eliminando) return;
+
+    this.popupEliminarVisible = false;
+
+    this.motivoEliminacion = '';
+
+    this.errorEliminacion = '';
+
+    this.empresaEliminacion = '';
+
+    this.idsEliminar = [];
+
+}
+
+
+// ==========================================
+// VALIDAR MOTIVO
+// ==========================================
+
+get motivoEliminacionValido(): boolean {
+
+    const motivo =
+        this.motivoEliminacion.trim();
+
+    return motivo.length >= 1 &&
+
+           motivo.length <= 1000;
+
+}
+
+
+// ==========================================
+// CONFIRMAR ELIMINACION LOGICA
+// ==========================================
+
+async confirmarEliminacion(): Promise<void> {
+
+    if (
+
+        this.eliminando ||
+        this.facturando ||
+        this.entregandoId !== null ||
+        this.cargando ||
+        this.importando ||
+        this.popupVisible ||
+
+        !this.popupEliminarVisible ||
+
+        !this.motivoEliminacionValido ||
+
+        !this.idsEliminar.length ||
+
+        this.empresaEliminacion !== this.filtros.empresa
+
+    ) return;
+
+
+    const empresa = this.empresaEliminacion;
+
+    const ids = [...this.idsEliminar];
+
+    const motivo = this.motivoEliminacion.trim();
+
+
+    this.eliminando = true;
+
+    this.errorEliminacion = '';
+
+    this.error = '';
+
+    this.mensajeExito = '';
+
+
+    try {
+
+        const cantidad =
+
+            await this.servicio.eliminarPedidos(
+
+                empresa,
+
+                ids,
+
+                motivo
+
+            );
+
+
+        this.seleccionados.clear();
+        for (const id of ids) delete this.seriesIngresadas[id];
+
+        this.popupEliminarVisible = false;
+
+        this.motivoEliminacion = '';
+
+        this.idsEliminar = [];
+
+        this.empresaEliminacion = '';
+
+        this.pagina = 0;
+
+
+        this.mensajeExito =
+
+            `Se eliminaron correctamente ${cantidad} registros.`;
+
+
+        await this.cargar();
+
+
+    } catch (e) {
+
+        this.errorEliminacion =
+            this.obtenerError(e);
+
+    } finally {
+
+        this.eliminando = false;
+
+    }
+
+}
   private obtenerError(e: unknown): string {
 
     if (e instanceof Error) {

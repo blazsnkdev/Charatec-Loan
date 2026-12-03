@@ -17,7 +17,6 @@
 
 }
 
-
 /* ==========================================
    ENCABEZADO
 ========================================== */
@@ -72,7 +71,6 @@
 
 }
 
-
 /* ==========================================
    ISLAS
 ========================================== */
@@ -126,7 +124,6 @@
     margin: 0;
 
 }
-
 
 /* ==========================================
    SELECCION DE EMPRESA
@@ -268,7 +265,6 @@
 
 }
 
-
 /* EMPRESA ACTIVA */
 
 .empresa-card.empresa-activa {
@@ -309,7 +305,6 @@
 
 }
 
-
 /* ==========================================
    FILTROS DE BUSQUEDA
 ========================================== */
@@ -322,7 +317,7 @@
 
         minmax(0, 1fr)
 
-        minmax(0, 1fr)
+        minmax(0, 1.3fr)
 
         minmax(0, 2fr);
 
@@ -345,7 +340,6 @@
     width: 100%;
 
 }
-
 
 /* ==========================================
    EMPRESA DEL LISTADO
@@ -389,7 +383,6 @@
 
 }
 
-
 /* ==========================================
    TABLA DE PEDIDOS
 ========================================== */
@@ -408,7 +401,7 @@
 
     width: 100%;
 
-    min-width: 1200px;
+    min-width: 1550px;
 
     border-collapse: collapse;
 
@@ -477,7 +470,6 @@
     box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .025);
 
 }
-
 
 /* ==========================================
    COLUMNAS DE LA TABLA
@@ -591,7 +583,6 @@
 
 }
 
-
 /* ==========================================
    COLORES DE LAS FILAS
 ========================================== */
@@ -604,7 +595,6 @@
 
 }
 
-
 /* ENVIADO */
 
 .tabla-pedidos .fila-enviada {
@@ -612,7 +602,6 @@
     background: #e7f3e9;
 
 }
-
 
 /* ENTREGADO */
 
@@ -622,7 +611,6 @@
 
 }
 
-
 /* FACTURADO */
 
 .tabla-pedidos .fila-facturada {
@@ -631,7 +619,6 @@
 
 }
 
-
 /* CANCELADO */
 
 .tabla-pedidos .fila-cancelada {
@@ -639,7 +626,6 @@
     background: #fbe6e6;
 
 }
-
 
 /* ==========================================
    ETIQUETAS DE ESTADO
@@ -725,7 +711,6 @@
 
 }
 
-
 /* ==========================================
    ESTADO VACIO / CARGANDO
 ========================================== */
@@ -781,7 +766,6 @@
     color: #888;
 
 }
-
 
 /* ==========================================
    PAGINACION
@@ -888,7 +872,6 @@
 
 }
 
-
 /* ==========================================
    MENSAJE DE ERROR
 ========================================== */
@@ -922,7 +905,6 @@
     flex-shrink: 0;
 
 }
-
 
 /* ==========================================
    POPUP DE IMPORTACION
@@ -1000,7 +982,6 @@
 
 }
 
-
 /* ICONOS DEL POPUP */
 
 .popup-icono {
@@ -1064,7 +1045,6 @@
     overflow-wrap: anywhere;
 
 }
-
 
 /* INFORMACION DE IMPORTACION */
 
@@ -1144,7 +1124,6 @@
 
 }
 
-
 /* ==========================================
    TABLET
 ========================================== */
@@ -1170,7 +1149,6 @@
     }
 
 }
-
 
 /* ==========================================
    MOVILES
@@ -1292,7 +1270,6 @@
 
 }
 
-
 /* ==========================================
    ACCESIBILIDAD
 ========================================== */
@@ -1384,7 +1361,6 @@
 
 }
 
-
 /* ==========================================
    ACCIONES DE ENTREGA
 ========================================== */
@@ -1457,7 +1433,6 @@
 
 }
 
-
 /* ==========================================
    MENSAJE DE ENTREGA EXITOSA
 ========================================== */
@@ -1498,16 +1473,9 @@
 
 }
 
-
 /* ==========================================
    ANCHO DE TABLA ACTUALIZADO
 ========================================== */
-
-.tabla-pedidos {
-
-    min-width: 1400px;
-
-}
 
 .tabla-pedidos .celda-serie {
 
@@ -1530,7 +1498,6 @@
     color: #666;
 }
 
-
 /* COLUMNA DE SELECCION */
 
 .tabla-pedidos .celda-check {
@@ -1552,23 +1519,9 @@
     cursor: not-allowed;
 }
 
-
 /* ANCHO ACTUALIZADO */
 
-.tabla-pedidos {
-    min-width: 1444px;
-}
-
-
 /* RESPONSIVE */
-
-@media (max-width: 720px) {
-
-    .facturacion-barra button {
-        width: 100%;
-    }
-
-}
 
 /* ==========================================
    FILTROS POR FECHA DE COMPRA
@@ -1596,7 +1549,6 @@
 
 }
 
-
 /* ==========================================
    RESPONSIVE - FILTROS DE COMPRA
 ========================================== */
@@ -1621,4 +1573,217 @@
 
     }
 
+}
+
+/* ==========================================
+   PRECIO UNITARIO MARKETPLACE
+========================================== */
+
+.tabla-pedidos th.columna-precio {
+
+    text-align: right;
+
+}
+
+.tabla-pedidos td.celda-precio {
+
+    min-width: 105px;
+
+    white-space: nowrap;
+
+    text-align: right;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+    color: #222222;
+
+}
+
+/* ==========================================
+   ACCIONES DEL ENCABEZADO MARKETPLACE
+========================================== */
+
+.acciones-encabezado {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: flex-end;
+
+    gap: 12px;
+
+    flex-shrink: 0;
+
+}
+
+.acciones-encabezado button {
+
+    white-space: nowrap;
+
+    border-radius: 0 !important;
+
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 720px) {
+
+    .acciones-encabezado {
+
+        width: 100%;
+
+        display: grid;
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 10px;
+
+    }
+
+    .acciones-encabezado button {
+
+        width: 100%;
+
+        font-size: 12px;
+
+    }
+
+}
+
+@media (max-width: 400px) {
+
+    .acciones-encabezado {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}
+
+/* ==========================================
+   SELECCION MULTIPLE Y ELIMINACION LOGICA
+========================================== */
+
+.acciones-seleccion {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.acciones-seleccion button {
+    border-radius: 0 !important;
+    white-space: nowrap;
+}
+
+.boton-eliminar-pedidos {
+    min-height: 40px;
+    border-radius: 0 !important;
+    white-space: nowrap;
+}
+
+.boton-eliminar-pedidos:not(:disabled) {
+    background: var(--marketplace-rojo) !important;
+    color: #ffffff !important;
+}
+
+.boton-eliminar-pedidos:hover:not(:disabled) {
+    background: #a50d26 !important;
+}
+
+.boton-eliminar-pedidos:disabled {
+    background: #e5e5e5 !important;
+    color: #666666 !important;
+    cursor: not-allowed;
+}
+
+/* POPUP DE ELIMINACION */
+
+.popup-eliminar {
+    width: 480px;
+}
+
+.popup-eliminar .popup-informacion {
+    margin-bottom: 20px;
+}
+
+.cantidad-eliminar {
+    font-size: 26px !important;
+    color: var(--marketplace-rojo) !important;
+}
+
+.campo-motivo {
+    width: 100%;
+    text-align: left;
+}
+
+.aviso-eliminacion {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    margin: 10px 0 20px;
+    background: #f6f6f6;
+    border: 1px solid #dedede;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #666666;
+    text-align: left;
+}
+
+.aviso-eliminacion mat-icon {
+    flex-shrink: 0;
+    color: #777777;
+}
+
+.popup-eliminar .mensaje-error {
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.popup-acciones-eliminar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+}
+
+.popup-acciones-eliminar button {
+    border-radius: 0 !important;
+}
+
+.acciones-seleccion button:focus-visible,
+.popup-acciones-eliminar button:focus-visible,
+.celda-check input:focus-visible {
+    outline: 2px solid var(--marketplace-rojo);
+    outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+    .acciones-seleccion {
+        width: 100%;
+    }
+
+    .acciones-seleccion button {
+        flex: 1 1 auto;
+        font-size: 12px;
+    }
+
+    .popup-eliminar {
+        padding: 22px;
+    }
+
+    .popup-acciones-eliminar {
+        flex-direction: column-reverse;
+    }
+
+    .popup-acciones-eliminar button {
+        width: 100%;
+    }
 }

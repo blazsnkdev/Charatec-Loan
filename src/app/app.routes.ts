@@ -84,20 +84,34 @@ export const routes: Routes = [
                 component: VentasDetalleComponent
             },
 
+            // ==========================================
+            // MODULO DE MARKETPLACE
+            // ==========================================
+
             {
                 path: 'marketplace',
                 children: [
+
                     {
                         path: '',
                         redirectTo: 'seller',
                         pathMatch: 'full'
                     },
+
                     {
                         path: 'seller',
                         loadComponent: () =>
                             import('./features/marketplace/listado/listado.component')
                                 .then(m => m.ListadoMarketplaceComponent)
+                    },
+
+                    {
+                        path: 'seller/nuevo',
+                        loadComponent: () =>
+                            import('./features/marketplace/registro/registro.component')
+                                .then(m => m.RegistroMarketplaceComponent)
                     }
+
                 ]
             },
             // ==================================
