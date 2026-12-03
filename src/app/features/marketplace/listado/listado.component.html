@@ -1,4 +1,3 @@
-
 <!-- ==========================================
      ENCABEZADO
 ========================================== -->
@@ -24,11 +23,7 @@
 
     </div>
 
-    <button
-        mat-flat-button
-        class="primary"
-        type="button"
-        (click)="abrirImportacion()"
+    <button mat-flat-button class="primary" type="button" (click)="abrirImportacion()"
         [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
 
         <mat-icon>upload_file</mat-icon>
@@ -37,13 +32,7 @@
 
     </button>
 
-    <input
-        #fileInput
-        type="file"
-        accept=".xlsx"
-        hidden
-        (change)="importarArchivo($event)"
-    />
+    <input #fileInput type="file" accept=".xlsx" hidden (change)="importarArchivo($event)" />
 
 </div>
 
@@ -60,12 +49,6 @@
 
             <h2>Seleccionar empresa</h2>
 
-            <p class="section-description">
-
-                Selecciona la cuenta de Seller Center
-                que deseas administrar.
-
-            </p>
 
         </div>
 
@@ -76,47 +59,44 @@
 
         @for(empresa of empresas; track empresa) {
 
-            <button
-                type="button"
-                class="empresa-card"
-                [class.empresa-activa]="filtros.empresa === empresa"
-                [attr.aria-pressed]="filtros.empresa === empresa"
-                [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible"
-                (click)="seleccionarEmpresa(empresa)">
+        <button type="button" class="empresa-card" [class.empresa-activa]="filtros.empresa === empresa"
+            [attr.aria-pressed]="filtros.empresa === empresa"
+            [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible"
+            (click)="seleccionarEmpresa(empresa)">
 
-                <div class="empresa-icono">
+            <div class="empresa-icono">
 
-                    <mat-icon>business</mat-icon>
+                <mat-icon>business</mat-icon>
 
-                </div>
+            </div>
 
-                <div class="empresa-info">
+            <div class="empresa-info">
 
-                    <span class="empresa-nombre">
+                <span class="empresa-nombre">
 
-                        {{ empresa }}
+                    {{ empresa }}
 
-                    </span>
+                </span>
 
-                    <span class="empresa-descripcion">
+                <span class="empresa-descripcion">
 
-                        SAGA FALABELLA / SELLER CENTER
+                    SAGA FALABELLA / SELLER CENTER
 
-                    </span>
+                </span>
 
-                </div>
+            </div>
 
-                @if(filtros.empresa === empresa) {
+            @if(filtros.empresa === empresa) {
 
-                    <mat-icon class="empresa-check">
+            <mat-icon class="empresa-check">
 
-                        check_circle
+                check_circle
 
-                    </mat-icon>
+            </mat-icon>
 
-                }
+            }
 
-            </button>
+        </button>
 
         }
 
@@ -137,19 +117,10 @@
 
             <h2>Filtros de búsqueda</h2>
 
-            <p class="section-description">
-
-                Consulta los pedidos de la empresa
-                seleccionada.
-
-            </p>
 
         </div>
 
-        <button
-            mat-stroked-button
-            type="button"
-            (click)="limpiarFiltros()"
+        <button mat-stroked-button type="button" (click)="limpiarFiltros()"
             [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
 
             Limpiar filtros
@@ -168,20 +139,18 @@
 
             <mat-label>Estado del pedido</mat-label>
 
-            <mat-select
-                [(ngModel)]="filtros.estado"
-                (selectionChange)="aplicarFiltros()"
+            <mat-select [(ngModel)]="filtros.estado" (selectionChange)="aplicarFiltros()"
                 [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
 
                 @for(estado of estados; track estado) {
 
-                    <mat-option [value]="estado">
+                <mat-option [value]="estado">
 
-                        {{ estado === 'TODOS'
-                            ? 'TODOS LOS ESTADOS'
-                            : estado }}
+                    {{ estado === 'TODOS'
+                    ? 'TODOS LOS ESTADOS'
+                    : estado }}
 
-                    </mat-option>
+                </mat-option>
 
                 }
 
@@ -196,18 +165,16 @@
 
             <mat-label>Fecha de actualización</mat-label>
 
-            <mat-select
-                [(ngModel)]="filtros.fecha"
-                (selectionChange)="aplicarFiltros()"
-                [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
+            <mat-select [(ngModel)]="filtros.fecha" (selectionChange)="cambiarFechaActualizacion()"
+                [disabled]="ocupado">
 
                 @for(periodo of periodos; track periodo.valor) {
 
-                    <mat-option [value]="periodo.valor">
+                <mat-option [value]="periodo.valor">
 
-                        {{ periodo.nombre }}
+                    {{ periodo.nombre }}
 
-                    </mat-option>
+                </mat-option>
 
                 }
 
@@ -218,26 +185,15 @@
 
         <!-- BUSCADOR -->
 
-        <mat-form-field
-            appearance="outline"
-            class="buscador">
+        <mat-form-field appearance="outline" class="buscador">
 
             <mat-label>Buscar pedido</mat-label>
 
-            <input
-                matInput
-                [(ngModel)]="filtros.buscar"
-                (keyup.enter)="aplicarFiltros()"
+            <input matInput [(ngModel)]="filtros.buscar" (keyup.enter)="aplicarFiltros()"
                 placeholder="SKU, número de pedido o artículo"
-                [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible"
-            />
+                [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible" />
 
-            <button
-                mat-icon-button
-                matSuffix
-                type="button"
-                aria-label="Buscar pedidos"
-                (click)="aplicarFiltros()"
+            <button mat-icon-button matSuffix type="button" aria-label="Buscar pedidos" (click)="aplicarFiltros()"
                 [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
 
                 <mat-icon>search</mat-icon>
@@ -245,6 +201,113 @@
             </button>
 
         </mat-form-field>
+
+    </div>
+
+    <!-- ==========================================
+     FILTROS POR FECHA DE COMPRA
+========================================== -->
+
+    <div class="filtros-compra-grid">
+
+        <!-- PERIODO DE COMPRA -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Periodo de compra</mat-label>
+
+<mat-select
+    [(ngModel)]="filtros.periodoCompra"
+    (selectionChange)="cambiarPeriodoCompra()"
+    [disabled]="ocupado || filtros.fecha === 'HOY'">
+
+                @for(p of periodosCompra; track p.valor) {
+
+                <mat-option [value]="p.valor">
+
+                    {{ p.nombre }}
+
+                </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+
+        <!-- MES ESPECIFICO -->
+
+        @if(filtros.periodoCompra === 'MES_ESPECIFICO') {
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Mes de compra</mat-label>
+
+            <mat-select [(ngModel)]="filtros.mes" (selectionChange)="aplicarFiltros()" [disabled]="ocupado">
+
+                @for(m of meses; track m.valor) {
+
+                <mat-option [value]="m.valor">
+
+                    {{ m.nombre }}
+
+                </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Año de compra</mat-label>
+
+            <mat-select [(ngModel)]="filtros.anio" (selectionChange)="aplicarFiltros()" [disabled]="ocupado">
+
+                @for(a of anios; track a) {
+
+                <mat-option [value]="a">
+
+                    {{ a }}
+
+                </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+        }
+
+
+        <!-- RANGO PERSONALIZADO -->
+
+        @if(filtros.periodoCompra === 'PERSONALIZADO') {
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Fecha de compra desde</mat-label>
+
+            <input matInput type="date" [(ngModel)]="filtros.desde" (change)="cambiarRangoCompra()"
+                [disabled]="ocupado">
+
+        </mat-form-field>
+
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Fecha de compra hasta</mat-label>
+
+            <input matInput type="date" [(ngModel)]="filtros.hasta" [min]="filtros.desde || ''"
+                (change)="cambiarRangoCompra()" [disabled]="ocupado">
+
+        </mat-form-field>
+
+        }
 
     </div>
 
@@ -288,10 +351,7 @@
         </div>
 
 
-        <button
-            mat-stroked-button
-            type="button"
-            (click)="actualizar()"
+        <button mat-stroked-button type="button" (click)="actualizar()"
             [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
 
             <mat-icon>refresh</mat-icon>
@@ -305,41 +365,39 @@
 
     <div class="facturacion-barra">
         <span>{{ seleccionados.size }} pedidos seleccionados en esta página</span>
-        <button mat-flat-button class="primary" type="button"
-            [disabled]="ocupado || !seleccionados.size"
+        <button mat-flat-button class="primary" type="button" [disabled]="ocupado || !seleccionados.size"
             (click)="confirmarFacturacion()">
             @if(facturando) {
-                <mat-spinner diameter="18" />
-                Procesando...
+            <mat-spinner diameter="18" />
+            Procesando...
             } @else {
-                <mat-icon>receipt_long</mat-icon>
-                Marcar como facturado ({{ seleccionados.size }})
+            <mat-icon>receipt_long</mat-icon>
+            Marcar como facturado ({{ seleccionados.size }})
             }
         </button>
     </div>
 
     @if(mensajeExito) {
-        <div class="mensaje-exito" role="status">
-            <mat-icon>check_circle_outline</mat-icon>
-            <span>{{ mensajeExito }}</span>
-            <button mat-icon-button type="button" aria-label="Cerrar mensaje"
-                (click)="mensajeExito = ''">
-                <mat-icon>close</mat-icon>
-            </button>
-        </div>
+    <div class="mensaje-exito" role="status">
+        <mat-icon>check_circle_outline</mat-icon>
+        <span>{{ mensajeExito }}</span>
+        <button mat-icon-button type="button" aria-label="Cerrar mensaje" (click)="mensajeExito = ''">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
     }
 
     <!-- MENSAJE DE ERROR -->
 
     @if(error) {
 
-        <div class="mensaje-error" role="alert">
+    <div class="mensaje-error" role="alert">
 
-            <mat-icon>error_outline</mat-icon>
+        <mat-icon>error_outline</mat-icon>
 
-            <span>{{ error }}</span>
+        <span>{{ error }}</span>
 
-        </div>
+    </div>
 
     }
 
@@ -393,275 +451,245 @@
 
                 @if(cargando) {
 
-                    <tr>
+                <tr>
 
-                        <td colspan="11">
+                    <td colspan="11">
 
-                            <div class="estado-vacio">
+                        <div class="estado-vacio">
 
-                                <mat-spinner
-                                    diameter="30"
-                                />
+                            <mat-spinner diameter="30" />
 
-                                <strong>
+                            <strong>
 
-                                    Consultando pedidos...
+                                Consultando pedidos...
 
-                                </strong>
+                            </strong>
 
-                                <span>
+                            <span>
 
-                                    Recuperando información
-                                    de la base de datos.
+                                Recuperando información
+                                de la base de datos.
 
-                                </span>
+                            </span>
 
-                            </div>
+                        </div>
 
-                        </td>
+                    </td>
 
-                    </tr>
+                </tr>
 
                 } @else if(!registros.length) {
 
 
-                    <!-- SIN REGISTROS -->
+                <!-- SIN REGISTROS -->
 
-                    <tr>
+                <tr>
 
-                        <td colspan="11">
+                    <td colspan="11">
 
-                            <div class="estado-vacio">
+                        <div class="estado-vacio">
 
-                                <mat-icon>
+                            <mat-icon>
 
-                                    inventory_2
+                                inventory_2
 
-                                </mat-icon>
+                            </mat-icon>
 
-                                <strong>
+                            <strong>
 
-                                    No se encontraron pedidos
+                                No se encontraron pedidos
 
-                                </strong>
+                            </strong>
 
-                                <span>
+                            <span>
 
-                                    Cambia los filtros o importa
-                                    un archivo Excel del Seller Center.
+                                Cambia los filtros o importa
+                                un archivo Excel del Seller Center.
 
-                                </span>
+                            </span>
 
-                            </div>
+                        </div>
 
-                        </td>
+                    </td>
 
-                    </tr>
+                </tr>
 
                 } @else {
 
 
-                    <!-- REGISTROS -->
+                <!-- REGISTROS -->
 
-                    @for(item of registros; track item.id) {
+                @for(item of registros; track item.id) {
 
-                        <tr
-
-                            [class.fila-pendiente]="
+                <tr [class.fila-pendiente]="
                                 item.estado === 'PENDIENTE'
-                            "
-
-                            [class.fila-enviada]="
+                            " [class.fila-enviada]="
                                 item.estado === 'ENVIADO'
-                            "
-
-                            [class.fila-entregada]="
+                            " [class.fila-entregada]="
                                 item.estado === 'ENTREGADO'
-                            "
-
-                            [class.fila-facturada]="
+                            " [class.fila-facturada]="
                                 item.estado === 'FACTURADO'
-                            "
-
-                            [class.fila-cancelada]="
+                            " [class.fila-cancelada]="
                                 item.estado === 'CANCELADO'
-                            "
-
-                        >
+                            ">
 
 
-                            <td class="celda-check">
-                                <input type="checkbox"
-                                    [attr.aria-label]="'Seleccionar pedido ' + item.numero_pedido"
-                                    [checked]="seleccionados.has(item.id)"
-                                    [disabled]="ocupado || !puedeFacturar(item)"
-                                    (change)="seleccionarPedido(item, $any($event.target).checked)" />
-                            </td>
+                    <td class="celda-check">
+                        <input type="checkbox" [attr.aria-label]="'Seleccionar pedido ' + item.numero_pedido"
+                            [checked]="seleccionados.has(item.id)" [disabled]="ocupado || !puedeFacturar(item)"
+                            (change)="seleccionarPedido(item, $any($event.target).checked)" />
+                    </td>
 
-                            <!-- EMPRESA -->
+                    <!-- EMPRESA -->
 
-                            <td>
+                    <td>
 
-                                <div class="celda-empresa">
+                        <div class="celda-empresa">
 
-                                    <strong>
+                            <strong>
 
-                                        {{ item.empresa }}
+                                {{ item.empresa }}
 
-                                    </strong>
+                            </strong>
 
-                                    <small>
+                            <small>
 
-                                        SAGA FALABELLA
+                                SAGA FALABELLA
 
-                                    </small>
+                            </small>
 
-                                </div>
+                        </div>
 
-                            </td>
+                    </td>
 
 
-                            <!-- SKU -->
+                    <!-- SKU -->
 
-                            <td class="celda-sku">
+                    <td class="celda-sku">
 
-                                {{ item.sku }}
+                        {{ item.sku }}
 
-                            </td>
-
-
-                            <!-- FECHA DE COMPRA -->
-
-                            <td class="celda-fecha">
-
-                                {{ formatoFecha(
-                                    item.fecha_compra
-                                ) }}
-
-                            </td>
+                    </td>
 
 
-                            <!-- NUMERO DE PEDIDO -->
+                    <!-- FECHA DE COMPRA -->
 
-                            <td class="celda-pedido">
+                    <td class="celda-fecha">
 
-                                <strong>
+                        {{ formatoFecha(
+                        item.fecha_compra
+                        ) }}
 
-                                    {{ item.numero_pedido }}
-
-                                </strong>
-
-                            </td>
+                    </td>
 
 
-                            <!-- ARTICULO -->
+                    <!-- NUMERO DE PEDIDO -->
 
-                            <td class="celda-articulo">
+                    <td class="celda-pedido">
 
-                                {{ item.articulo }}
+                        <strong>
 
-                            </td>
+                            {{ item.numero_pedido }}
 
+                        </strong>
 
-                            <!-- SERIE -->
-
-                            <td class="celda-serie">
-                                @if(puedeEntregar(item)) {
-                                    <input type="text" class="input-serie"
-                                        placeholder="Ingresar serie"
-                                        maxlength="100" autocomplete="off"
-                                        [attr.aria-label]="'Serie del pedido ' + item.numero_pedido"
-                                        [(ngModel)]="seriesIngresadas[item.id]"
-                                        (keyup.enter)="confirmarEntrega(item)"
-                                        [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible" />
-                                } @else if(item.serie) {
-                                    <strong class="serie-registrada">{{ item.serie }}</strong>
-                                } @else {
-                                    <span class="sin-serie">Sin registrar</span>
-                                }
-                            </td>
+                    </td>
 
 
-                            <!-- ENVIO PROMETIDO -->
+                    <!-- ARTICULO -->
 
-                            <td class="celda-fecha">
+                    <td class="celda-articulo">
 
-                                {{ formatoFecha(
-                                    item.tiempo_envio_prometido
-                                ) }}
+                        {{ item.articulo }}
 
-                            </td>
+                    </td>
 
 
-                            <!-- ESTADO -->
+                    <!-- SERIE -->
 
-                            <td>
+                    <td class="celda-serie">
+                        @if(puedeEntregar(item)) {
+                        <input type="text" class="input-serie" placeholder="Ingresar serie" maxlength="100"
+                            autocomplete="off" [attr.aria-label]="'Serie del pedido ' + item.numero_pedido"
+                            [(ngModel)]="seriesIngresadas[item.id]" (keyup.enter)="confirmarEntrega(item)"
+                            [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible" />
+                        } @else if(item.serie) {
+                        <strong class="serie-registrada">{{ item.serie }}</strong>
+                        } @else {
+                        <span class="sin-serie">Sin registrar</span>
+                        }
+                    </td>
 
-                                <span
-                                    class="estado"
 
-                                    [class.estado-pendiente]="
+                    <!-- ENVIO PROMETIDO -->
+
+                    <td class="celda-fecha">
+
+                        {{ formatoFecha(
+                        item.tiempo_envio_prometido
+                        ) }}
+
+                    </td>
+
+
+                    <!-- ESTADO -->
+
+                    <td>
+
+                        <span class="estado" [class.estado-pendiente]="
                                         item.estado === 'PENDIENTE'
-                                    "
-
-                                    [class.estado-enviado]="
+                                    " [class.estado-enviado]="
                                         item.estado === 'ENVIADO'
-                                    "
-
-                                    [class.estado-entregado]="
+                                    " [class.estado-entregado]="
                                         item.estado === 'ENTREGADO'
-                                    "
-
-                                    [class.estado-facturado]="
+                                    " [class.estado-facturado]="
                                         item.estado === 'FACTURADO'
-                                    "
-
-                                    [class.estado-cancelado]="
+                                    " [class.estado-cancelado]="
                                         item.estado === 'CANCELADO'
                                     ">
 
-                                    {{ item.estado }}
+                            {{ item.estado }}
 
-                                </span>
+                        </span>
 
-                            </td>
+                    </td>
 
 
-                            <!-- FECHA DE ACTUALIZACION -->
+                    <!-- FECHA DE ACTUALIZACION -->
 
-                            <td class="celda-actualizacion">
+                    <td class="celda-actualizacion">
 
-                                {{ formatoFechaHora(
-                                    item.fecha_actualizacion
-                                ) }}
+                        {{ formatoFechaHora(
+                        item.fecha_actualizacion
+                        ) }}
 
-                            </td>
+                    </td>
 
-                            <!-- ACCIONES DEL PEDIDO -->
-                            <td class="celda-accion">
-                                @if(puedeEntregar(item)) {
-                                    <button mat-flat-button class="primary boton-entregar" type="button"
-                                        (click)="confirmarEntrega(item)"
-                                        [disabled]="!serieIngresadaValida(item.id) || facturando || entregandoId !== null || cargando || importando || popupVisible">
-                                        @if(entregandoId === item.id) {
-                                            <mat-spinner diameter="18"/>
-                                        } @else {
-                                            <mat-icon>check</mat-icon>
-                                            Entregar
-                                        }
-                                    </button>
-                                } @else if(item.estado === 'ENTREGADO') {
-                                    <span class="accion-completada"><mat-icon>check_circle</mat-icon> Entregado</span>
-                                } @else if(item.estado === 'FACTURADO') {
-                                    <span class="accion-facturada"><mat-icon>receipt_long</mat-icon> Facturado</span>
-                                } @else {
-                                    <span class="sin-serie">No disponible</span>
-                                }
-                            </td>
+                    <!-- ACCIONES DEL PEDIDO -->
+                    <td class="celda-accion">
+                        @if(puedeEntregar(item)) {
+                        <button mat-flat-button class="primary boton-entregar" type="button"
+                            (click)="confirmarEntrega(item)"
+                            [disabled]="!serieIngresadaValida(item.id) || facturando || entregandoId !== null || cargando || importando || popupVisible">
+                            @if(entregandoId === item.id) {
+                            <mat-spinner diameter="18" />
+                            } @else {
+                            <mat-icon>check</mat-icon>
+                            Entregar
+                            }
+                        </button>
+                        } @else if(item.estado === 'ENTREGADO') {
+                        <span class="accion-completada"><mat-icon>check_circle</mat-icon> Entregado</span>
+                        } @else if(item.estado === 'FACTURADO') {
+                        <span class="accion-facturada"><mat-icon>receipt_long</mat-icon> Facturado</span>
+                        } @else {
+                        <span class="sin-serie">No disponible</span>
+                        }
+                    </td>
 
-                        </tr>
+                </tr>
 
-                    }
+                }
 
                 }
 
@@ -700,22 +728,18 @@
 
             </span>
 
-            <mat-form-field
-                appearance="outline"
-                class="pagination-select">
+            <mat-form-field appearance="outline" class="pagination-select">
 
-                <mat-select
-                    [value]="limite"
-                    (selectionChange)="cambiarLimite($event.value)"
+                <mat-select [value]="limite" (selectionChange)="cambiarLimite($event.value)"
                     [disabled]="facturando || entregandoId !== null || cargando || importando || popupVisible">
 
                     @for(l of limites; track l) {
 
-                        <mat-option [value]="l">
+                    <mat-option [value]="l">
 
-                            {{ l }}
+                        {{ l }}
 
-                        </mat-option>
+                    </mat-option>
 
                     }
 
@@ -726,13 +750,8 @@
 
             <!-- PAGINA ANTERIOR -->
 
-            <button
-                mat-stroked-button
-                class="pagination-button"
-                type="button"
-                aria-label="Página anterior"
-                (click)="anterior()"
-                [disabled]="
+            <button mat-stroked-button class="pagination-button" type="button" aria-label="Página anterior"
+                (click)="anterior()" [disabled]="
                     pagina === 0 ||
                     cargando ||
                     importando ||
@@ -756,13 +775,8 @@
 
             <!-- PAGINA SIGUIENTE -->
 
-            <button
-                mat-stroked-button
-                class="pagination-button"
-                type="button"
-                aria-label="Página siguiente"
-                (click)="siguiente()"
-                [disabled]="
+            <button mat-stroked-button class="pagination-button" type="button" aria-label="Página siguiente"
+                (click)="siguiente()" [disabled]="
                     pagina + 1 >= totalPaginas ||
                     cargando ||
                     importando ||
@@ -787,166 +801,158 @@
 
 @if(popupVisible) {
 
-    <div class="popup-backdrop">
+<div class="popup-backdrop">
 
-        <div
-            class="popup-card"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="titulo-importacion">
+    <div class="popup-card" role="dialog" aria-modal="true" aria-labelledby="titulo-importacion">
 
 
-            <!-- ESTADO CARGANDO -->
+        <!-- ESTADO CARGANDO -->
 
-            @if(popupEstado === 'CARGANDO') {
+        @if(popupEstado === 'CARGANDO') {
 
-                <div class="popup-icono">
+        <div class="popup-icono">
 
-                    <mat-spinner diameter="52"/>
+            <mat-spinner diameter="52" />
 
-                </div>
+        </div>
 
-                <h2 id="titulo-importacion">
+        <h2 id="titulo-importacion">
 
-                    Importando pedidos
+            Importando pedidos
 
-                </h2>
+        </h2>
 
-            } @else if(popupEstado === 'CORRECTO') {
+        } @else if(popupEstado === 'CORRECTO') {
 
 
-                <!-- ESTADO CORRECTO -->
+        <!-- ESTADO CORRECTO -->
 
-                <div class="popup-icono popup-correcto">
+        <div class="popup-icono popup-correcto">
 
-                    <mat-icon>check_circle_outline</mat-icon>
+            <mat-icon>check_circle_outline</mat-icon>
 
-                </div>
+        </div>
 
-                <h2 id="titulo-importacion">
+        <h2 id="titulo-importacion">
 
-                    Importación completada
+            Importación completada
 
-                </h2>
+        </h2>
 
-            } @else {
+        } @else {
 
 
-                <!-- ESTADO ERROR -->
+        <!-- ESTADO ERROR -->
 
-                <div class="popup-icono popup-error">
+        <div class="popup-icono popup-error">
 
-                    <mat-icon>error_outline</mat-icon>
+            <mat-icon>error_outline</mat-icon>
 
-                </div>
+        </div>
 
-                <h2 id="titulo-importacion">
+        <h2 id="titulo-importacion">
 
-                    Error de importación
+            Error de importación
 
-                </h2>
+        </h2>
 
-            }
+        }
 
 
-            <!-- MENSAJE -->
+        <!-- MENSAJE -->
 
-            <p class="popup-mensaje" aria-live="polite">
+        <p class="popup-mensaje" aria-live="polite">
 
-                {{ popupMensaje }}
+            {{ popupMensaje }}
 
-            </p>
+        </p>
 
 
-            <!-- INFORMACION DEL ARCHIVO -->
+        <!-- INFORMACION DEL ARCHIVO -->
 
-            <div class="popup-informacion">
+        <div class="popup-informacion">
 
-                <div class="popup-dato">
+            <div class="popup-dato">
 
-                    <small>EMPRESA</small>
+                <small>EMPRESA</small>
 
-                    <strong>
+                <strong>
 
-                        {{ empresaImportacion }}
+                    {{ empresaImportacion }}
 
-                    </strong>
-
-                </div>
-
-
-                <div class="popup-dato">
-
-                    <small>PLATAFORMA</small>
-
-                    <strong>
-
-                        SAGA FALABELLA
-
-                    </strong>
-
-                </div>
-
-
-                <div class="popup-dato">
-
-                    <small>ARCHIVO IMPORTADO</small>
-
-                    <strong>
-
-                        {{ nombreArchivo }}
-
-                    </strong>
-
-                </div>
-
-
-                @if(popupEstado === 'CORRECTO') {
-
-                    <div class="popup-dato">
-
-                        <small>REGISTROS PROCESADOS</small>
-
-                        <strong class="popup-cantidad">
-
-                            {{ registrosImportados }}
-
-                        </strong>
-
-                    </div>
-
-                }
+                </strong>
 
             </div>
 
 
-            <!-- BOTON CERRAR -->
+            <div class="popup-dato">
 
-            @if(!importando) {
+                <small>PLATAFORMA</small>
 
-                <button
-                    mat-flat-button
-                    class="primary popup-boton"
-                    type="button"
-                    (click)="cerrarPopup()">
+                <strong>
 
-                    Aceptar
+                    SAGA FALABELLA
 
-                </button>
+                </strong>
 
-            } @else {
+            </div>
 
-                <div class="popup-aviso">
 
-                    No cierres esta ventana mientras
-                    se procesa el archivo.
+            <div class="popup-dato">
 
-                </div>
+                <small>ARCHIVO IMPORTADO</small>
+
+                <strong>
+
+                    {{ nombreArchivo }}
+
+                </strong>
+
+            </div>
+
+
+            @if(popupEstado === 'CORRECTO') {
+
+            <div class="popup-dato">
+
+                <small>REGISTROS PROCESADOS</small>
+
+                <strong class="popup-cantidad">
+
+                    {{ registrosImportados }}
+
+                </strong>
+
+            </div>
 
             }
 
         </div>
 
+
+        <!-- BOTON CERRAR -->
+
+        @if(!importando) {
+
+        <button mat-flat-button class="primary popup-boton" type="button" (click)="cerrarPopup()">
+
+            Aceptar
+
+        </button>
+
+        } @else {
+
+        <div class="popup-aviso">
+
+            No cierres esta ventana mientras
+            se procesa el archivo.
+
+        </div>
+
+        }
+
     </div>
+
+</div>
 
 }

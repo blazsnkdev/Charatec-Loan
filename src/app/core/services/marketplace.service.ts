@@ -1,4 +1,8 @@
-
+import {
+    filtrosIniciales,
+    obtenerRango,
+    sumarDias
+} from '../models/reporte.model';
 import { inject, Injectable } from '@angular/core';
 
 import { SupabaseService } from './supabase.service';
@@ -78,6 +82,7 @@ export class MarketplaceService {
             .order('fecha_actualizacion', {
                 ascending: false
             })
+            
 
             .order('id', {
                 ascending: false
@@ -128,6 +133,69 @@ export class MarketplaceService {
 
         }
 
+
+// ======================================
+// FILTRO POR FECHA DE COMPRA
+// ======================================
+
+const rangoCompra = obtenerRango({
+
+    ...filtrosIniciales(),
+
+    periodo: filtros.periodoCompra,
+
+    desde: filtros.desde,
+
+    hasta: filtros.hasta,
+
+    mes: filtros.mes,
+
+    anio: filtros.anio
+
+});
+
+
+if (
+
+    rangoCompra.desde &&
+
+    rangoCompra.hasta &&
+
+    rangoCompra.desde > rangoCompra.hasta
+
+) {
+
+    throw new Error(
+        'La fecha desde no puede superar la fecha hasta.'
+    );
+
+}
+
+
+if (rangoCompra.desde) {
+
+    query = query.gte(
+
+        'fecha_compra',
+
+        `${rangoCompra.desde}T00:00:00-05:00`
+
+    );
+
+}
+
+
+if (rangoCompra.hasta) {
+
+    query = query.lt(
+
+        'fecha_compra',
+
+        `${sumarDias(rangoCompra.hasta, 1)}T00:00:00-05:00`
+
+    );
+
+}
 
         // ======================================
         // BUSQUEDA

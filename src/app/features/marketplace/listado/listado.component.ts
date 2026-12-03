@@ -23,9 +23,13 @@ import {
     FiltrosMarketplace,
     PedidoMarketplace,
     normalizarSerie,
-    serieValida
+    serieValida,
+    filtrosInicialesMarketplace
 } from '../../../core/models/marketplace.model';
-
+import {
+    MESES,
+    fechaActualPeru
+} from '../../../core/models/reporte.model';
 import {
   MarketplaceService
 } from '../../../core/services/marketplace.service';
@@ -94,23 +98,47 @@ export class ListadoMarketplaceComponent implements OnInit {
     }
 
   ];
+  readonly periodosCompra = [
+
+    { valor: 'TODOS', nombre: 'TODAS LAS FECHAS' },
+
+    { valor: 'MES', nombre: 'ESTE MES' },
+
+    { valor: 'MES_ESPECIFICO', nombre: 'MES ESPECÍFICO' },
+
+    { valor: 'ANIO', nombre: 'ESTE AÑO' },
+
+    { valor: 'PERSONALIZADO', nombre: 'RANGO DE FECHAS' }
+
+] as const;
+
+
+readonly meses = MESES;
+
+
+readonly anios = Array.from(
+
+    { length: 10 },
+
+    (_, i) =>
+        Number(fechaActualPeru().slice(0, 4)) - i
+
+);
 
 
   // ==========================================
   // FILTROS
   // ==========================================
 
-  filtros: FiltrosMarketplace = {
+filtros: FiltrosMarketplace = {
 
-    empresa: 'CHARATEC',
+    ...filtrosInicialesMarketplace('CHARATEC'),
 
     estado: 'TODOS',
 
-    fecha: 'HOY',
+    fecha: 'HOY'
 
-    buscar: ''
-
-  };
+};
 
 
   // ==========================================
@@ -398,18 +426,15 @@ async confirmarEntrega(
     ) return;
 
 
-    this.filtros = {
+this.filtros = {
 
-      empresa,
+    ...filtrosInicialesMarketplace(empresa),
 
-      estado: 'TODOS',
+    estado: 'TODOS',
 
-      fecha: 'HOY',
+    fecha: 'HOY'
 
-      buscar: ''
-
-    };
-
+};
 
     this.pagina = 0;
 
@@ -510,36 +535,104 @@ async confirmarEntrega(
     void this.cargar();
 
   }
+  // ==========================================
+// CAMBIAR PERIODO DE COMPRA
+// ==========================================
+
+cambiarPeriodoCompra(): void {
+
+    if (this.ocupado) return;
+
+    this.filtros.desde = '';
+    this.filtros.hasta = '';
+
+    // MOSTRAR TODO EL HISTORIAL DE ACTUALIZACIONES
+
+    if (this.filtros.periodoCompra !== 'TODOS') {
+
+        this.filtros.fecha = 'TODOS';
+
+    }
+
+    this.aplicarFiltros();
+
+}
+
+// ==========================================
+// CAMBIAR FECHA DE ACTUALIZACION
+// ==========================================
+
+cambiarFechaActualizacion(): void {
+
+    if (this.ocupado) return;
+
+    if (this.filtros.fecha === 'HOY') {
+
+        this.filtros.periodoCompra = 'TODOS';
+
+        this.filtros.desde = '';
+
+        this.filtros.hasta = '';
+
+    }
+
+    this.aplicarFiltros();
+
+}
+// ==========================================
+// APLICAR RANGO DE FECHAS DE COMPRA
+// ==========================================
+
+cambiarRangoCompra(): void {
+
+    if (this.ocupado) return;
+
+    if (
+
+        this.filtros.desde &&
+
+        this.filtros.hasta &&
+
+        this.filtros.desde > this.filtros.hasta
+
+    ) {
+
+        this.error =
+            'La fecha desde no puede superar la fecha hasta.';
+
+        return;
+
+    }
+
+    this.aplicarFiltros();
+
+}
 
 
   // ==========================================
   // LIMPIAR FILTROS
   // ==========================================
+limpiarFiltros(): void {
 
-  limpiarFiltros(): void {
-
-    if (this.facturando || this.entregandoId || this.importando) return;
-
+    if (this.ocupado) return;
 
     this.filtros = {
 
-      empresa: this.filtros.empresa,
+        ...filtrosInicialesMarketplace(
+            this.filtros.empresa
+        ),
 
-      estado: 'TODOS',
+        estado: 'TODOS',
 
-      fecha: 'TODOS',
-
-      buscar: ''
+        fecha: 'TODOS'
 
     };
-
 
     this.pagina = 0;
 
     void this.cargar();
 
-  }
-
+}
 
   // ==========================================
   // ACTUALIZAR LISTADO
@@ -742,18 +835,15 @@ async confirmarEntrega(
 
 
       // ACTUALIZAR FILTROS
+this.filtros = {
 
-      this.filtros = {
+    ...filtrosInicialesMarketplace(empresa),
 
-        empresa,
+    estado: 'TODOS',
 
-        estado: 'TODOS',
+    fecha: 'HOY'
 
-        fecha: 'HOY',
-
-        buscar: ''
-
-      };
+};
 
 
       this.pagina = 0;

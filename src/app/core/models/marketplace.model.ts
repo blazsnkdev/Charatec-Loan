@@ -1,8 +1,4 @@
-
- // ==========================================
- // EMPRESAS
- // ==========================================
-
+import { fechaActualPeru } from './reporte.model';
 export const EMPRESAS_MARKETPLACE = [
 
     'CHARATEC',
@@ -70,7 +66,12 @@ export type PeriodoMarketplace =
     'HOY' |
 
     'TODOS';
-
+export type PeriodoCompraMarketplace =
+    'TODOS' |
+    'MES' |
+    'MES_ESPECIFICO' |
+    'ANIO' |
+    'PERSONALIZADO';
 
 // ==========================================
 // PEDIDO REGISTRADO
@@ -150,10 +151,6 @@ export interface PedidoMarketplace {
 }
 
 
-// ==========================================
-// FILTROS DEL LISTADO
-// ==========================================
-
 export interface FiltrosMarketplace {
 
     empresa: string;
@@ -163,6 +160,16 @@ export interface FiltrosMarketplace {
     fecha: PeriodoMarketplace;
 
     buscar: string;
+
+    periodoCompra: PeriodoCompraMarketplace;
+
+    desde: string;
+
+    hasta: string;
+
+    mes: number;
+
+    anio: number;
 
 }
 
@@ -277,18 +284,34 @@ export const filtrosInicialesMarketplace = (
 
     empresa: string = 'CHARATEC'
 
-): FiltrosMarketplace => ({
+): FiltrosMarketplace => {
 
-    empresa,
+    const [anio, mes] =
+        fechaActualPeru().split('-').map(Number);
 
-    estado: 'ENVIADO',
+    return {
 
-    fecha: 'HOY',
+        empresa,
 
-    buscar: ''
+        estado: 'ENVIADO',
 
-});
+        fecha: 'HOY',
 
+        buscar: '',
+
+        periodoCompra: 'TODOS',
+
+        desde: '',
+
+        hasta: '',
+
+        mes,
+
+        anio
+
+    };
+
+};
 
 // ==========================================
 // NORMALIZAR NUMERO DE SERIE
