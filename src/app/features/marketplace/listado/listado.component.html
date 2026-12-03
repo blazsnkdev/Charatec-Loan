@@ -1048,3 +1048,48 @@
         </div>
     </div>
 }
+
+
+<!-- ==========================================
+     POPUP DE CONFIRMACION DE ENTREGA
+========================================== -->
+@if(entregaPendiente; as entrega) {
+<div class="popup-backdrop">
+    <div class="popup-card popup-entrega" role="dialog" aria-modal="true"
+        aria-labelledby="titulo-entrega" aria-describedby="aviso-entrega"
+        cdkTrapFocus [cdkTrapFocusAutoCapture]="true"
+        (keydown.escape)="cerrarConfirmacionEntrega()">
+        <div class="popup-entrega-cabecera">
+            <h2 id="titulo-entrega">Confirmar entrega del pedido</h2>
+            <button mat-icon-button type="button" aria-label="Cerrar confirmación"
+                [disabled]="entregandoId !== null" (click)="cerrarConfirmacionEntrega()">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+        <p class="popup-mensaje">Verifica la información del equipo antes de confirmar la entrega.</p>
+        <div class="popup-informacion popup-entrega-datos">
+            <div class="popup-dato"><small>EMPRESA</small><strong>{{ entrega.pedido.empresa }}</strong></div>
+            <div class="popup-dato"><small>NÚMERO DE PEDIDO</small><strong>{{ entrega.pedido.numero_pedido }}</strong></div>
+            <div class="popup-dato popup-entrega-articulo"><small>ARTÍCULO</small><strong>{{ entrega.pedido.articulo }}</strong></div>
+            <div class="popup-dato"><small>NÚMERO DE SERIE</small><strong class="popup-entrega-serie">{{ entrega.serie }}</strong></div>
+            <div class="popup-dato"><small>IMPORTE</small><strong>{{ formatoPrecio(entrega.pedido.precio_unitario) }}</strong></div>
+        </div>
+        <p id="aviso-entrega" class="popup-entrega-aviso">El estado cambiará a <strong>ENTREGADO</strong> y se registrará la fecha y hora de entrega.</p>
+        @if(errorEntrega) {
+            <div class="mensaje-error" role="alert"><mat-icon>error_outline</mat-icon><span>{{ errorEntrega }}</span></div>
+        }
+        <div class="popup-acciones-eliminar popup-entrega-acciones">
+            <button mat-stroked-button type="button" cdkFocusInitial
+                [disabled]="entregandoId !== null" (click)="cerrarConfirmacionEntrega()">Cancelar</button>
+            <button mat-flat-button class="primary" type="button"
+                [disabled]="entregandoId !== null" (click)="ejecutarEntregaConfirmada()">
+                @if(entregandoId !== null) {
+                    <mat-spinner diameter="18" /> Confirmando...
+                } @else {
+                    <mat-icon>check</mat-icon> Confirmar entrega
+                }
+            </button>
+        </div>
+    </div>
+</div>
+}

@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
+import { A11yModule } from '@angular/cdk/a11y';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -44,6 +45,7 @@ import {
 
   imports: [
     FormsModule,
+    A11yModule,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
@@ -159,6 +161,16 @@ filtros: FiltrosMarketplace =
 seriesIngresadas: Record<string, string> = {};
 
 entregandoId: string | null = null;
+
+entregaPendiente: { pedido: PedidoMarketplace; serie: string } | null = null;
+errorEntrega = '';
+
+cerrarConfirmacionEntrega(): void {
+    if (this.entregandoId !== null) return;
+    this.entregaPendiente = null;
+    this.errorEntrega = '';
+}
+
 
 mensajeExito = '';
   facturando = false;
@@ -292,9 +304,9 @@ serieIngresadaValida(id: string): boolean {
 // REGISTRAR SERIE Y CONFIRMAR ENTREGA
 // ==========================================
 
-async confirmarEntrega(
+confirmarEntrega(
     item: PedidoMarketplace
-): Promise<void> {
+): void {
 
     if (this.ocupado) return;
 
@@ -336,31 +348,32 @@ async confirmarEntrega(
     }
 
 
-    // CONFIRMAR OPERACION
+    this.error = '';
+    this.mensajeExito = '';
+    this.errorEntrega = '';
+    this.entregaPendiente = { pedido: { ...item }, serie };
+}
 
-    const confirmado = window.confirm(
+async ejecutarEntregaConfirmada(): Promise<void> {
+    const pendiente = this.entregaPendiente;
+    if (!pendiente || this.entregandoId !== null || this.cargando ||
+        this.facturando || this.eliminando || this.importando ||
+        this.popupVisible || this.popupEliminarVisible) return;
 
-        `¿Confirmar la entrega del pedido?\n\n` +
-
-        `Empresa: ${item.empresa}\n` +
-
-        `Pedido: ${item.numero_pedido}\n` +
-
-        `Artículo: ${item.articulo}\n` +
-
-        `Serie: ${serie}`
-
-    );
-
-
-    if (!confirmado) return;
-
+    const item = this.registros.find(r => r.id === pendiente.pedido.id);
+    const serie = pendiente.serie;
+    if (!item || !this.puedeEntregar(item) ||
+        item.empresa !== pendiente.pedido.empresa || !serieValida(serie)) {
+        this.errorEntrega = 'El pedido ya no permite esta entrega. Cancela y actualiza el listado.';
+        return;
+    }
 
     // CONFIGURAR OPERACION
 
     this.entregandoId = item.id;
 
     this.error = '';
+    this.errorEntrega = '';
 
     this.mensajeExito = '';
 
@@ -422,6 +435,8 @@ async confirmarEntrega(
         this.pagina = 0;
 
 
+        this.entregaPendiente = null;
+
         // ACTUALIZAR LISTADO
 
         await this.cargar();
@@ -430,7 +445,7 @@ async confirmarEntrega(
     } catch (e) {
 
 
-        this.error = this.obtenerError(e);
+        this.errorEntrega = this.obtenerError(e);
 
 
     } finally {
@@ -1285,7 +1300,9 @@ get ocupado(): boolean {
 
         this.popupVisible ||
 
-        this.popupEliminarVisible
+        this.popupEliminarVisible ||
+
+        this.entregaPendiente !== null
 
     );
 

@@ -86,7 +86,7 @@ export class ReportePdfService {
             img.onerror = () =>
                 reject(new Error('Logo no disponible'));
 
-            img.src = '/logo-separacion.png';
+            img.src = '/logo_charatec.png';
 
         });
 
@@ -641,6 +641,22 @@ export class ReportePdfService {
     // OBTENER TABLA SEGUN MODULO
     // ==========================================
 
+    // Fechas de compra y despacho: fecha local, sin hora si es medianoche.
+    private fechaPedido(valor: string | null | undefined): string {
+        if (!valor) return '—';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(valor)) return formatoFechaReporte(valor);
+        const fecha = new Date(valor);
+        if (!Number.isFinite(fecha.getTime())) return formatoFechaReporte(valor);
+        const hora = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'America/Lima', hour: '2-digit', minute: '2-digit',
+            second: '2-digit', hourCycle: 'h23'
+        }).format(fecha);
+        const dia = new Intl.DateTimeFormat('es-PE', {
+            timeZone: 'America/Lima', day: '2-digit', month: '2-digit', year: 'numeric'
+        }).format(fecha);
+        return hora === '00:00:00' ? dia : `${dia} ${hora}`;
+    }
+
     private tablaPedidos(reporte: ResultadoReporte): TablaReporte {
         const pedidos = (reporte.pedidos || []).filter(p => !p.eliminado);
         const activos = pedidos.filter(p => p.estado !== 'CANCELADO');
@@ -658,7 +674,7 @@ export class ReportePdfService {
             filas: pedidos.map(p => [
                 `${p.empresa}\n${p.canal}`,
                 String(p.numero_pedido),
-                `C: ${formatoFechaReporte(p.fecha_compra)}\nD: ${formatoFechaReporte(p.tiempo_envio_prometido)}`,
+                `C: ${this.fechaPedido(p.fecha_compra)}\nD: ${this.fechaPedido(p.tiempo_envio_prometido)}`,
                 String(p.sku || '—'),
                 p.articulo || '—',
                 Number(p.cantidad),
@@ -669,16 +685,16 @@ export class ReportePdfService {
                 `E: ${formatoFechaReporte(p.fecha_entrega)}\nF: ${formatoFechaReporte(p.fecha_facturacion)}`
             ]),
             columnas: {
-                0: { cellWidth: 30 },
-                1: { cellWidth: 25 },
-                2: { cellWidth: 29 },
-                3: { cellWidth: 20 },
-                4: { cellWidth: 42 },
-                5: { cellWidth: 12, halign: 'center' },
-                6: { cellWidth: 32, halign: 'right' },
-                7: { cellWidth: 24 },
-                8: { cellWidth: 25 },
-                9: { cellWidth: 34 }
+                0: { cellWidth: 27 },
+                1: { cellWidth: 24 },
+                2: { cellWidth: 28 },
+                3: { cellWidth: 18 },
+                4: { cellWidth: 56 },
+                5: { cellWidth: 14, halign: 'center' },
+                6: { cellWidth: 31, halign: 'right' },
+                7: { cellWidth: 22 },
+                8: { cellWidth: 24 },
+                9: { cellWidth: 29 }
             },
             totales: [
                 { etiqueta: 'PEDIDOS ÚNICOS', importe: String(ordenes.size) },
@@ -771,85 +787,50 @@ export class ReportePdfService {
         const ancho = derecha - margen;
 
         const tabla = this.obtenerTabla(reporte);
-
-
-        // ======================================
-        // LOGO SUPERIOR IZQUIERDO
-        // ======================================
-
-        try {
-
-            const logo = await this.cargarLogo();
-
-            const proporcion =
-
-                logo.naturalWidth /
-
-                logo.naturalHeight;
-
-            const logoAncho = Math.min(
-
-                75,
-
-                30 * proporcion
-
-            );
-
-            const logoAlto =
-
-                logoAncho / proporcion;
-
-
-            d.addImage(
-
-                logo,
-
-                'PNG',
-
-                margen,
-
-                9,
-
-                logoAncho,
-
-                logoAlto
-
-            );
-
-        } catch {
-
-            d.setFont('helvetica', 'bold');
-
-            d.setFontSize(24);
-
-            d.setTextColor(...this.negro);
-
-            d.text(
-
-                'CHARATEC',
-
-                margen,
-
-                22
-
-            );
-
-            d.setFontSize(8);
-
-            d.setFont('helvetica', 'normal');
-
-            d.text(
-
-                'TECNOLOGÍA EN TUS MANOS',
-
-                margen,
-
-                28
-
-            );
-
+        const sumaAnchos = Object.values(tabla.columnas)
+            .reduce((acc, c) => acc + (c.cellWidth || 0), 0);
+        if (sumaAnchos > 0) {
+            for (const c of Object.values(tabla.columnas)) {
+                if (c.cellWidth != null) c.cellWidth *= ancho / sumaAnchos;
+            }
         }
 
+
+        // Logo original, con proporción y tamaño de la constancia de venta.
+        let logo: HTMLImageElement | null = null;
+        try {
+            logo = await this.cargarLogo();
+            if (!logo.naturalWidth || !logo.naturalHeight) logo = null;
+        } catch {
+            console.warn('No se pudo cargar /logo_charatec.png');
+        }
+
+        const dibujarLogo = (compacto = false): void => {
+            if (logo) {
+                const proporcion = logo.naturalWidth / logo.naturalHeight;
+                const w = Math.min(compacto ? 36 : 70, (compacto ? 12 : 38) * proporcion);
+                d.addImage(logo, 'PNG', margen, compacto ? 5 : 5, w, w / proporcion);
+            } else {
+                d.setFont('helvetica', 'bold');
+                d.setFontSize(compacto ? 12 : 24);
+                d.setTextColor(...this.negro);
+                d.text('CHARATEC', margen, compacto ? 12 : 22);
+                if (!compacto) {
+                    d.setFont('helvetica', 'normal');
+                    d.setFontSize(8);
+                    d.text('TECNOLOGÍA EN TUS MANOS', margen, 28);
+                }
+            }
+        };
+        dibujarLogo();
+
+        const cabeceraContinuacion = (): void => {
+            dibujarLogo(true);
+            d.setFont('helvetica', 'bold');
+            d.setFontSize(9);
+            d.setTextColor(...this.rojo);
+            d.text(this.titulo(reporte), derecha, 12, { align: 'right' });
+        };
 
         // ======================================
         // TITULO SUPERIOR DERECHO
@@ -1087,7 +1068,7 @@ export class ReportePdfService {
 
                 fontSize: 8.5,
 
-                cellPadding: 3
+                cellPadding: 1.8
 
             },
 
@@ -1098,7 +1079,7 @@ export class ReportePdfService {
 
                 fontSize: 8,
 
-                cellPadding: 2.5,
+                cellPadding: 2,
 
                 overflow: 'linebreak',
 
@@ -1144,43 +1125,7 @@ export class ReportePdfService {
 
 
             didDrawPage: () => {
-
-                if (d.getCurrentPageInfo().pageNumber > 1) {
-
-                    d.setFont('helvetica', 'bold');
-
-                    d.setFontSize(10);
-
-                    d.setTextColor(...this.negro);
-
-                    d.text(
-
-                        'CHARATEC',
-
-                        margen,
-
-                        12
-
-                    );
-
-                    d.setFontSize(9);
-
-                    d.setTextColor(...this.rojo);
-
-                    d.text(
-
-                        this.titulo(reporte),
-
-                        derecha,
-
-                        12,
-
-                        { align: 'right' }
-
-                    );
-
-                }
-
+                if (d.getCurrentPageInfo().pageNumber > 1) cabeceraContinuacion();
             }
 
         });
@@ -1201,179 +1146,66 @@ export class ReportePdfService {
         ).lastAutoTable.finalY + 6;
 
 
-        // ======================================
-        // CONTROL DE PAGINACION
-        // ======================================
+        // Resumen compacto: dos columnas de indicadores y total destacado.
+        const nota = reporte.modulo === 'VENTAS'
+            ? 'Los totales excluyen operaciones canceladas. Los abonos corresponden al acumulado de las ventas seleccionadas.'
+            : reporte.modulo === 'MOVIMIENTOS'
+                ? 'Los importes se presentan por moneda. No se realiza conversión entre soles y dólares.'
+                : reporte.modulo === 'PEDIDOS'
+                    ? 'Periodo por fecha de compra. C: compra; D: despacho prometido; P: precio unitario; I: importe; E: entrega; F: facturación. Importes en PEN. *Sin precio: líneas no canceladas. Total conocido excluye cancelados y precios ausentes; unidades incluyen todos los estados consultados.'
+                    : 'El importe corresponde a los abonos registrados durante el periodo seleccionado.';
 
-        const espacio = (altura: number) => {
-
-            if (y + altura > altoPagina - 20) {
-
-                d.addPage();
-
-                y = 15;
-
-            }
-
-        };
-
-
-        // ======================================
-        // RESUMEN DE TOTALES
-        // ======================================
-
-        const altoFila = 10;
-
-        const anchoResumen = 105;
-
-        const inicioResumen =
-
-            derecha - anchoResumen;
-
-
-        espacio(
-
-            tabla.totales.length * altoFila + 12
-
-        );
-
-
+        const esPedidos = reporte.modulo === 'PEDIDOS';
+        const indicadores = esPedidos ? tabla.totales.slice(0, -1) : [];
+        const importes = esPedidos ? tabla.totales.slice(-1) : tabla.totales;
+        const altoFila = 7;
+        const separacion = 3;
+        const mitad = (ancho - separacion) / 2;
         d.setFont('helvetica', 'normal');
-
-        d.setFontSize(9);
-
-        d.setTextColor(...this.plomo);
-
-        d.text(
-
-            `${reporte.modulo === 'PEDIDOS' ? 'Total de líneas' : 'Total de registros'}: ${reporte.cantidad}`,
-
-            margen,
-
-            y + 6
-
-        );
-
-
-        tabla.totales.forEach((t, indice) => {
-
-            const destacado =
-
-                indice === tabla.totales.length - 1;
-
-
-            d.setFillColor(
-
-                ...(destacado
-
-                    ? this.rojo
-
-                    : this.gris)
-
-            );
-
-
-            d.rect(
-
-                inicioResumen,
-
-                y,
-
-                anchoResumen,
-
-                altoFila,
-
-                'F'
-
-            );
-
-
-            d.setFont('helvetica', 'bold');
-
-            d.setFontSize(destacado ? 10 : 9);
-
-
-            d.setTextColor(
-
-                ...(destacado
-
-                    ? [255, 255, 255] as Color
-
-                    : this.negro)
-
-            );
-
-
-            d.text(
-
-                t.etiqueta,
-
-                inicioResumen + 3,
-
-                y + 6.5
-
-            );
-
-
-            d.text(
-
-                t.importe,
-
-                derecha - 3,
-
-                y + 6.5,
-
-                { align: 'right' }
-
-            );
-
-
-            y += altoFila;
-
-        });
-
-
-        // ======================================
-        // NOTAS DEL REPORTE
-        // ======================================
-
+        d.setFontSize(8);
+        const notas = d.splitTextToSize(nota, ancho) as string[];
+        const altura = 8 + Math.ceil(indicadores.length / 2) * altoFila
+            + importes.length * altoFila + 6 + notas.length * 4;
+        if (y + altura > altoPagina - 20) {
+            d.addPage();
+            cabeceraContinuacion();
+            y = 23;
+        }
+        d.setFont('helvetica', 'bold');
+        d.setFontSize(10);
+        d.setTextColor(...this.negro);
+        d.text('RESUMEN DEL REPORTE', margen, y + 3);
         y += 8;
 
-        espacio(16);
+        indicadores.forEach((t, i) => {
+            const x = margen + (i % 2) * (mitad + separacion);
+            const yy = y + Math.floor(i / 2) * altoFila;
+            d.setFillColor(...this.gris);
+            d.rect(x, yy, mitad, altoFila - 0.5, 'F');
+            d.setFontSize(8.5);
+            d.setTextColor(...this.negro);
+            d.text(t.etiqueta, x + 3, yy + 4.5);
+            d.text(t.importe, x + mitad - 3, yy + 4.5, { align: 'right' });
+        });
+        y += Math.ceil(indicadores.length / 2) * altoFila;
 
-
-        const nota =
-
-            reporte.modulo === 'VENTAS'
-
-                ? 'Los totales excluyen operaciones canceladas. Los abonos corresponden al acumulado de las ventas seleccionadas.'
-
-                : reporte.modulo === 'MOVIMIENTOS'
-
-                    ? 'Los importes se presentan por moneda. No se realiza conversión entre soles y dólares.'
-
-                     : reporte.modulo === 'PEDIDOS'
-                        ? 'Periodo por fecha de compra. C: compra; D: despacho prometido; P: precio unitario; I: importe; E: entrega; F: facturación. Importes en PEN. *Sin precio: líneas no canceladas. Total conocido excluye cancelados y precios ausentes; unidades incluyen todos los estados consultados.'
-                        : 'El importe corresponde a los abonos registrados durante el periodo seleccionado.';
-
-
+        importes.forEach((t, i) => {
+            // En movimientos no destacar una moneda por encima de la otra.
+            const destacado = reporte.modulo !== 'MOVIMIENTOS' && i === importes.length - 1;
+            d.setFillColor(...(destacado ? this.rojo : this.gris));
+            d.rect(margen, y, ancho, altoFila, 'F');
+            d.setFont('helvetica', 'bold');
+            d.setFontSize(destacado ? 10 : 9);
+            d.setTextColor(...(destacado ? [255, 255, 255] as Color : this.negro));
+            d.text(t.etiqueta, margen + 3, y + 4.7);
+            d.text(t.importe, derecha - 3, y + 4.7, { align: 'right' });
+            y += altoFila;
+        });
+        y += 6;
         d.setFont('helvetica', 'normal');
-
         d.setFontSize(8);
-
         d.setTextColor(...this.plomo);
-
-
-        d.text(
-
-            d.splitTextToSize(nota, ancho),
-
-            margen,
-
-            y
-
-        );
-
+        d.text(notas, margen, y);
 
         // ======================================
         // PIE DE PAGINA

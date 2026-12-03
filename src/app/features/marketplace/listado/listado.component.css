@@ -1787,3 +1787,24 @@
         width: 100%;
     }
 }
+
+
+/* ==========================================
+   POPUP DE CONFIRMACION DE ENTREGA
+========================================== */
+.popup-entrega { width: 600px; text-align: left; font-family: 'Questrial', sans-serif; }
+.popup-entrega-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #dedede; margin-bottom: 16px; padding-bottom: 12px; }
+.popup-entrega-cabecera h2 { margin: 0; font-size: 20px; color: #222; }
+.popup-entrega-cabecera button { flex-shrink: 0; }
+.popup-entrega-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 16px; }
+.popup-entrega-articulo { grid-column: 1 / -1; }
+.popup-entrega .popup-dato strong { color: #222; }
+.popup-entrega .popup-entrega-serie { font-size: 17px; }
+.popup-entrega-aviso { font-size: 13px; color: #222; line-height: 1.6; margin: 0 0 18px; }
+.popup-entrega .mensaje-error { overflow-wrap: anywhere; }
+.popup-entrega-acciones { border-top: 1px solid #dedede; padding-top: 16px; }
+@media (max-width: 720px) {
+    .popup-entrega { padding: 20px; }
+    .popup-entrega-datos { grid-template-columns: minmax(0, 1fr); }
+    .popup-entrega-cabecera h2 { font-size: 18px; }
+}
