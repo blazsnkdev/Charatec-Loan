@@ -434,6 +434,7 @@
                         <th>Descripción del producto</th>
 
                         <th class="text-center">Cantidad</th>
+                        <th>Números de serie</th>
 
                         <th class="text-right">
 
@@ -468,6 +469,13 @@
 
                             </td>
 
+                            <td class="series-registradas">
+                                @for(s of item.series || []; track s.id) {
+                                    <span>{{ s.serie }}</span>
+                                } @empty {
+                                    <span class="sin-serie">—</span>
+                                }
+                            </td>
                             <td class="text-right">
 
                                 {{ soles(item.precio) }}
@@ -781,15 +789,42 @@
                                 </mat-form-field>
                             }
 
-                            <mat-form-field appearance="outline" class="campo-completo">
-                                <mat-label>Observaciones adicionales (opcional)</mat-label>
-                                <textarea matInput
-                                    [(ngModel)]="cierre.observaciones_cierre"
-                                    maxlength="1000"
-                                    rows="3"
-                                    placeholder="Licencias, programas, accesorios o indicaciones de envío"
-                                    [disabled]="busy"></textarea>
-                            </mat-form-field>
+                        </div>
+                        <div class="series-bloque">
+                            <div class="series-cabecera">
+                                <h3>Números de serie</h3>
+                                <span>{{ seriesIngresadas }} de {{ filasSeries.length }} series ingresadas</span>
+                            </div>
+                            <div class="tabla-contenedor">
+                                <table class="detalle-table series-table">
+                                    <thead><tr>
+                                        <th>N.º</th>
+                                        <th>Descripción del producto</th>
+                                        <th class="text-center">Unidad</th>
+                                        <th>Número de serie *</th>
+                                    </tr></thead>
+                                    <tbody>
+                                        @for(fila of filasSeries; track $index) {
+                                            <tr>
+                                                <td>{{ $index + 1 }}</td>
+                                                <td>{{ nombreProductoSerie(fila) }}</td>
+                                                <td class="text-center">{{ fila.unidad }}/{{ cantidadProductoSerie(fila) }}</td>
+                                                <td>
+                                                    <input class="serie-input" type="text"
+                                                        [ngModel]="fila.serie"
+                                                        (ngModelChange)="cambiarSerie(fila, $event)"
+                                                        [attr.aria-label]="'Serie de ' + nombreProductoSerie(fila) + ', unidad ' + fila.unidad"
+                                                        [readonly]="serieRegistrada(fila)"
+                                                        [disabled]="busy"
+                                                        maxlength="100" autocomplete="off" spellcheck="false"
+                                                        placeholder="Ingresar serie" required>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="series-aviso">{{ errorSeries || 'Todos los números de serie están completos.' }}</p>
                         </div>
                     </div>
                 }
@@ -939,10 +974,12 @@
                         <span>Fecha de cierre</span>
                         <strong>{{ fecha(v.fecha_cierre || null) }}</strong>
                     </div>
-                    <div class="dato campo-completo">
-                        <span>Observaciones adicionales</span>
-                        <strong class="observaciones-cierre-texto">{{ v.observaciones_cierre || 'Sin observaciones.' }}</strong>
-                    </div>
+                    @if(v.observaciones_cierre) {
+                        <div class="dato campo-completo">
+                            <span>Observaciones adicionales</span>
+                            <strong class="observaciones-cierre-texto">{{ v.observaciones_cierre }}</strong>
+                        </div>
+                    }
                 </div>
             </div>
         }
@@ -968,7 +1005,11 @@
         }
 
 
-        @if(puedeEntregar && !mostrarConfirmacion) {
+        @if(v.estado_entrega === 'PENDIENTE' && esTikTok && saldo > 0) {
+            <p class="series-aviso">Completa el pago antes de confirmar la entrega.</p>
+        }
+
+        @if(puedeEntregar && !mostrarConfirmacion && !mostrarAbono) {
 
             <div class="actions">
 
@@ -1012,6 +1053,45 @@
 
                 }
 
+                @if(!seriesCompletas) {
+                    <div class="series-bloque">
+                        <div class="series-cabecera">
+                            <h3>Números de serie</h3>
+                            <span>{{ seriesIngresadas }} de {{ filasSeries.length }} series ingresadas</span>
+                        </div>
+                        <div class="tabla-contenedor">
+                            <table class="detalle-table series-table">
+                                <thead><tr>
+                                    <th>N.º</th>
+                                    <th>Descripción del producto</th>
+                                    <th class="text-center">Unidad</th>
+                                    <th>Número de serie *</th>
+                                </tr></thead>
+                                <tbody>
+                                    @for(fila of filasSeries; track $index) {
+                                        <tr>
+                                            <td>{{ $index + 1 }}</td>
+                                            <td>{{ nombreProductoSerie(fila) }}</td>
+                                            <td class="text-center">{{ fila.unidad }}/{{ cantidadProductoSerie(fila) }}</td>
+                                            <td>
+                                                <input class="serie-input" type="text"
+                                                    [ngModel]="fila.serie"
+                                                    (ngModelChange)="cambiarSerie(fila, $event)"
+                                                    [attr.aria-label]="'Serie de ' + nombreProductoSerie(fila) + ', unidad ' + fila.unidad"
+                                                    [readonly]="serieRegistrada(fila)"
+                                                    [disabled]="busy"
+                                                    maxlength="100" autocomplete="off" spellcheck="false"
+                                                    placeholder="Ingresar serie" required>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="series-aviso">{{ errorSeries || 'Todos los números de serie están completos.' }}</p>
+                    </div>
+                }
+
                 <div class="actions">
 
                     <button
@@ -1029,7 +1109,7 @@
                         mat-flat-button
                         type="button"
                         class="primary"
-                        [disabled]="busy"
+                        [disabled]="busy || (!seriesCompletas && !!errorSeries)"
                         (click)="confirmarEntrega()">
 
                         {{ busy

@@ -677,3 +677,19 @@ a[mat-flat-button] {
 
 }
 
+
+
+/* NUMEROS DE SERIE */
+.series-bloque { margin-top: 18px; color: #171717; min-width: 0; }
+.series-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.series-cabecera h3 { margin: 0; font-size: 16px; color: #171717; }
+.series-cabecera span, .series-aviso { font-size: 12px; color: #171717; }
+.series-table { min-width: 620px; }
+.series-table td { padding: 10px 12px; }
+.series-table th:last-child { width: 33%; }
+.serie-input { width: 100%; min-width: 170px; box-sizing: border-box; padding: 11px 10px; border: 1px solid #aaa; border-radius: 0; background: #fff; color: #171717; font: inherit; }
+.serie-input:focus { outline: 2px solid #252525; outline-offset: 1px; }
+.serie-input:read-only { background: #f0f0f0; }
+.series-registradas { min-width: 130px; overflow-wrap: anywhere; }
+.series-registradas span { display: block; color: #171717; line-height: 1.6; }
+.series-aviso { margin: 12px 0 0; }

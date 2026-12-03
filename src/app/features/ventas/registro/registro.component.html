@@ -346,7 +346,7 @@
                         Nombre del producto
                     </mat-label>
 
-                    <input matInput [name]="'producto' + n" [(ngModel)]="item.nombre" maxlength="200" required>
+                    <input matInput [name]="'producto' + n" [ngModel]="item.nombre" (ngModelChange)="cambiarNombreProducto(item, $event)" maxlength="200" required>
 
                 </mat-form-field>
 
@@ -635,16 +635,42 @@
                         </mat-form-field>
                     }
 
-                    <mat-form-field appearance="outline" class="campo-completo">
-                        <mat-label>Observaciones adicionales (opcional)</mat-label>
-                        <textarea matInput
-                            name="observaciones_cierre"
-                            [(ngModel)]="cierre.observaciones_cierre"
-                            maxlength="1000"
-                            rows="3"
-                            placeholder="Licencias, programas, accesorios o indicaciones de envío"
-                            [disabled]="busy"></textarea>
-                    </mat-form-field>
+                </div>
+                <div class="series-bloque">
+                    <div class="series-cabecera">
+                        <h3>Números de serie</h3>
+                        <span>{{ seriesIngresadas }} de {{ filasSeries.length }} series ingresadas</span>
+                    </div>
+                    <div class="tabla-contenedor">
+                        <table class="detalle-table series-table">
+                            <thead><tr>
+                                <th>N.º</th>
+                                <th>Descripción del producto</th>
+                                <th class="text-center">Unidad</th>
+                                <th>Número de serie *</th>
+                            </tr></thead>
+                            <tbody>
+                                @for(fila of filasSeries; track fila.posicion + '-' + fila.unidad) {
+                                    <tr>
+                                        <td>{{ $index + 1 }}</td>
+                                        <td>{{ (fila.item.nombre || 'Producto ' + fila.posicion) }}</td>
+                                        <td class="text-center">{{ fila.unidad }}/{{ fila.item.cantidad }}</td>
+                                        <td>
+                                            <input class="serie-input" type="text"
+                                                [ngModel]="fila.serie"
+                                                (ngModelChange)="cambiarSerie(fila.item, fila.unidad, $event)"
+                                                [attr.aria-label]="'Serie de ' + (fila.item.nombre || 'Producto ' + fila.posicion) + ', unidad ' + fila.unidad"
+                                                [name]="'serie_' + fila.posicion + '_' + fila.unidad"
+                                                [disabled]="busy"
+                                                maxlength="100" autocomplete="off" spellcheck="false"
+                                                placeholder="Ingresar serie" required>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="series-aviso">{{ errorSeries || 'Todos los números de serie están completos.' }}</p>
                 </div>
             </div>
         }

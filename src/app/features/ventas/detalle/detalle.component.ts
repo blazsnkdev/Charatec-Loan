@@ -29,6 +29,10 @@ import {
     MetodoEntrega,
     AgenciaEnvio,
     CierreVentaInput,
+    VentaSerieInput,
+    generarSeriesVenta,
+    normalizarSerie,
+    seriesVentaCompletas,
     soles,
     fechaVenta,
     totalAbonado,
@@ -98,6 +102,60 @@ export class DetalleComponent implements OnInit {
     mostrarAbono = false;
 
     mostrarConfirmacion = false;
+
+    filasSeries: VentaSerieInput[] = [];
+
+    get seriesCompletas(): boolean {
+        return !!this.venta && seriesVentaCompletas(this.venta);
+    }
+
+    get seriesIngresadas(): number {
+        return this.filasSeries.filter(f => normalizarSerie(f.serie)).length;
+    }
+
+    get errorSeries(): string | null {
+        if (!this.filasSeries.length || this.filasSeries.length !== this.unidades) {
+            return 'No se generaron todas las unidades de la venta.';
+        }
+        const valores = this.filasSeries.map(f => normalizarSerie(f.serie));
+        if (valores.some(s => !s || s.length > 100)) {
+            return 'Completa el número de serie de cada equipo.';
+        }
+        if (new Set(valores).size !== valores.length) {
+            return 'Existen números de serie repetidos.';
+        }
+        return null;
+    }
+
+    nombreProductoSerie(fila: VentaSerieInput): string {
+        return this.venta?.items.find(i => i.id === fila.venta_item_id)?.nombre || '—';
+    }
+
+    cantidadProductoSerie(fila: VentaSerieInput): number {
+        return this.venta?.items.find(i => i.id === fila.venta_item_id)?.cantidad || 0;
+    }
+
+    serieRegistrada(fila: VentaSerieInput): boolean {
+        return !!this.venta?.items.find(i => i.id === fila.venta_item_id)
+            ?.series?.some(s => s.unidad === fila.unidad);
+    }
+
+    cambiarSerie(fila: VentaSerieInput, valor: string): void {
+        if (this.busy || this.serieRegistrada(fila)) return;
+        fila.serie = (valor || '').toUpperCase();
+    }
+
+    private prepararFilasSeries(): boolean {
+        this.filasSeries = [];
+        if (!this.venta) return false;
+        try {
+            this.filasSeries = generarSeriesVenta(this.venta);
+            return true;
+        } catch (e) {
+            this.error = (e as { message?: string }).message || 'No fue posible preparar las series.';
+            return false;
+        }
+    }
 
 
     // ==========================================
@@ -365,7 +423,8 @@ export class DetalleComponent implements OnInit {
 
     get puedeEntregar(): boolean {
 
-        return this.venta?.estado_entrega === 'PENDIENTE';
+        return this.venta?.estado_entrega === 'PENDIENTE' &&
+            (!this.esTikTok || this.saldo === 0);
 
     }
 
@@ -528,8 +587,6 @@ export class DetalleComponent implements OnInit {
         const otra =
             this.cierre.agencia_otra.trim();
 
-        const observaciones =
-            this.cierre.observaciones_cierre.trim();
 
 
         // METODO DE ENTREGA
@@ -576,15 +633,7 @@ export class DetalleComponent implements OnInit {
         }
 
 
-        // OBSERVACIONES
-
-        if (observaciones.length > 1000) {
-
-            return 'Las observaciones no deben superar los 1000 caracteres.';
-
-        }
-
-        return null;
+        return this.errorSeries;
 
     }
 
@@ -608,6 +657,8 @@ export class DetalleComponent implements OnInit {
 
         this.mensaje = '';
 
+        if (!this.prepararFilasSeries()) return;
+        this.mostrarConfirmacion = false;
         this.mostrarAbono = true;
 
         this.abono = {
@@ -630,6 +681,7 @@ export class DetalleComponent implements OnInit {
         if (this.busy) return;
 
         this.mostrarAbono = false;
+        this.filasSeries = [];
 
         this.error = '';
 
@@ -759,8 +811,10 @@ export class DetalleComponent implements OnInit {
 
                             : '',
 
-                    observaciones_cierre:
-                        this.cierre.observaciones_cierre.trim()
+                    observaciones_cierre: '',
+                    series: this.filasSeries.map(f => ({
+                        ...f, serie: normalizarSerie(f.serie)
+                    }))
 
                 }
 
@@ -771,7 +825,7 @@ export class DetalleComponent implements OnInit {
 
         try {
 
-            await this.servicio.registrarAbono(
+            await this.servicio.registrarAbonoConSeries(
 
                 this.venta.id,
 
@@ -839,6 +893,9 @@ export class DetalleComponent implements OnInit {
 
         this.error = '';
 
+        if (!this.prepararFilasSeries()) return;
+        this.mostrarAbono = false;
+        this.reiniciarCierre();
         this.mostrarConfirmacion = true;
 
     }
@@ -849,6 +906,7 @@ export class DetalleComponent implements OnInit {
         if (!this.busy) {
 
             this.mostrarConfirmacion = false;
+            this.filasSeries = [];
 
         }
 
@@ -867,6 +925,11 @@ export class DetalleComponent implements OnInit {
 
         ) return;
 
+        if (!this.seriesCompletas && this.errorSeries) {
+            this.error = this.errorSeries;
+            return;
+        }
+
         this.busy = true;
 
         this.error = '';
@@ -875,8 +938,9 @@ export class DetalleComponent implements OnInit {
 
         try {
 
-            await this.servicio.confirmarEntrega(
-                this.venta.id
+            await this.servicio.confirmarEntregaConSeries(
+                this.venta.id,
+                this.seriesCompletas ? [] : this.filasSeries
             );
 
         } catch (e) {

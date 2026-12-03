@@ -26,6 +26,8 @@ import {
     MetodoEntrega,
     AgenciaEnvio,
     CierreVentaInput,
+    NuevaVentaSerieInput,
+    normalizarSerie,
 } from '../../../core/models/venta.model';
 
 import { VentasService } from '../../../core/services/ventas.service';
@@ -87,6 +89,51 @@ export class RegistroComponent {
 
     };
 
+    private seriesPorProducto = new Map<VentaItem, string[]>();
+
+    get filasSeries(): { item: VentaItem; posicion: number; unidad: number; serie: string }[] {
+        return this.form.items.flatMap((item, indice) =>
+            Array.from({ length: item.cantidad }, (_, i) => ({
+                item, posicion: indice + 1, unidad: i + 1,
+                serie: this.seriesPorProducto.get(item)?.[i] || ''
+            }))
+        );
+    }
+
+    cambiarNombreProducto(item: VentaItem, valor: string): void {
+        if (this.busy) return;
+        if (item.nombre.trim().toUpperCase() !== valor.trim().toUpperCase()) {
+            this.seriesPorProducto.delete(item);
+        }
+        item.nombre = valor;
+    }
+
+    cambiarSerie(item: VentaItem, unidad: number, valor: string): void {
+        if (this.busy) return;
+        const series = this.seriesPorProducto.get(item) || [];
+        series[unidad - 1] = valor.toUpperCase().slice(0, 100);
+        this.seriesPorProducto.set(item, series);
+    }
+
+    get seriesIngresadas(): number {
+        return this.filasSeries.filter(f => normalizarSerie(f.serie)).length;
+    }
+
+    get errorSeries(): string {
+        const series = this.filasSeries.map(f => normalizarSerie(f.serie));
+        if (series.some(s => s.length > 100)) return 'Una serie supera los 100 caracteres.';
+        const completas = series.filter(Boolean);
+        if (new Set(completas).size !== completas.length) return 'Existen números de serie repetidos.';
+        if (!series.length || completas.length !== series.length) return 'Completa el número de serie de cada equipo.';
+        return '';
+    }
+
+    private obtenerSeries(): NuevaVentaSerieInput[] {
+        return this.filasSeries.map(f => ({
+            posicion: f.posicion, unidad: f.unidad, serie: normalizarSerie(f.serie)
+        }));
+    }
+
     get requiereCierre(): boolean {
 
         return this.esTikTok &&
@@ -121,6 +168,8 @@ export class RegistroComponent {
     }
     private reiniciarCierre(): void {
 
+        this.seriesPorProducto.clear();
+
         this.cierre = {
 
             metodo_entrega: '',
@@ -154,7 +203,7 @@ export class RegistroComponent {
         }
 
         return this.cierre.agencia_otra.trim().length <= 150 &&
-            this.cierre.observaciones_cierre.trim().length <= 1000;
+            !this.errorSeries;
 
     }
     // ==========================================
@@ -396,6 +445,7 @@ export class RegistroComponent {
 
         if (this.form.items.length > 1) {
 
+            this.seriesPorProducto.delete(this.form.items[index]);
             this.form.items.splice(index, 1);
 
         }
@@ -418,6 +468,9 @@ export class RegistroComponent {
             )
 
         );
+
+        const series = this.seriesPorProducto.get(item);
+        if (series && series.length > item.cantidad) series.length = item.cantidad;
 
     }
 
@@ -739,9 +792,9 @@ export class RegistroComponent {
                     ? this.cierre.agencia_otra.trim()
                     : '',
 
-                observaciones_cierre: this.requiereCierre
-                    ? this.cierre.observaciones_cierre.trim()
-                    : '',
+                observaciones_cierre: '',
+
+                series: this.requiereCierre ? this.obtenerSeries() : [],
 
                 items: f.items.map(i => ({
 

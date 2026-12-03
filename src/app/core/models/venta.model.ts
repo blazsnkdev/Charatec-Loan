@@ -104,6 +104,61 @@ export type AgenciaEnvio =
 // PRODUCTOS
 // ==========================================
 
+// ==========================================
+// NUMEROS DE SERIE
+// ==========================================
+
+export interface VentaItemSerie {
+
+    id: string;
+
+    venta_item_id: string;
+
+    unidad: number;
+
+    serie: string;
+
+    registrado_por: string;
+
+    creado_at: string;
+
+}
+
+
+// ==========================================
+// REGISTRO DE SERIES
+// ==========================================
+
+export interface VentaSerieInput {
+
+    venta_item_id: string;
+
+    unidad: number;
+
+    serie: string;
+
+}
+
+
+// ==========================================
+// SERIES PARA NUEVAS VENTAS
+// ==========================================
+
+export interface NuevaVentaSerieInput {
+
+    posicion: number;
+
+    unidad: number;
+
+    serie: string;
+
+}
+
+
+// ==========================================
+// PRODUCTOS
+// ==========================================
+
 export interface VentaItem {
 
     id?: string;
@@ -115,6 +170,8 @@ export interface VentaItem {
     precio: number;
 
     importe?: number;
+
+    series?: VentaItemSerie[];
 
 }
 
@@ -191,8 +248,11 @@ export interface VentaInput {
     agencia_envio?: AgenciaEnvio | '';
 
     agencia_otra?: string;
+observaciones_cierre?: string;
 
-    observaciones_cierre?: string;
+// NUMEROS DE SERIE DE VENTA DIRECTA
+
+series?: NuevaVentaSerieInput[];
 
 }
 
@@ -276,6 +336,8 @@ export interface CierreVentaInput {
     agencia_otra: string;
 
     observaciones_cierre: string;
+
+    series?: VentaSerieInput[];
 
 }
 // ==========================================
@@ -451,5 +513,179 @@ export const fechaVenta = (
         }
 
     );
+
+};
+
+
+// ==========================================
+// NORMALIZAR NUMERO DE SERIE
+// ==========================================
+
+export const normalizarSerie = (
+    valor: string
+): string => {
+
+    return (valor || '')
+        .trim()
+        .toUpperCase();
+
+};
+
+
+// ==========================================
+// TOTAL DE UNIDADES DE UNA VENTA
+// ==========================================
+
+export const totalUnidadesVenta = (
+    venta: Venta
+): number => {
+
+    return (venta.items || []).reduce(
+
+        (total, item) =>
+            total + Number(item.cantidad || 0),
+
+        0
+
+    );
+
+};
+
+
+// ==========================================
+// TOTAL DE SERIES REGISTRADAS
+// ==========================================
+
+export const totalSeriesVenta = (
+    venta: Venta
+): number => {
+
+    return (venta.items || []).reduce(
+
+        (total, item) =>
+            total + (item.series || []).length,
+
+        0
+
+    );
+
+};
+
+
+// ==========================================
+// VALIDAR SERIES COMPLETAS
+// ==========================================
+
+export const seriesVentaCompletas = (
+    venta: Venta
+): boolean => {
+
+    if (!venta.items?.length) return false;
+
+    const registradas = new Set<string>();
+
+    return venta.items.every(item => {
+
+        const series = item.series || [];
+
+        if (
+            !Number.isInteger(item.cantidad) ||
+            item.cantidad < 1 ||
+            series.length !== item.cantidad
+        ) {
+            return false;
+        }
+
+        const unidades = new Set<number>();
+
+        for (const registro of series) {
+
+            const serie =
+                normalizarSerie(registro.serie);
+
+            if (
+                !serie ||
+                serie.length > 100 ||
+                registro.venta_item_id !== item.id ||
+                !Number.isInteger(registro.unidad) ||
+                registro.unidad < 1 ||
+                registro.unidad > item.cantidad ||
+                unidades.has(registro.unidad) ||
+                registradas.has(serie)
+            ) {
+
+                return false;
+
+            }
+
+            unidades.add(registro.unidad);
+
+            registradas.add(serie);
+
+        }
+
+        return true;
+
+    });
+
+};
+
+
+// ==========================================
+// GENERAR FILAS DE SERIES POR UNIDAD
+// ==========================================
+
+export const generarSeriesVenta = (
+    venta: Venta
+): VentaSerieInput[] => {
+
+    const filas: VentaSerieInput[] = [];
+
+    for (const item of venta.items || []) {
+
+        if (!item.id) {
+
+            throw new Error(
+                'El producto no tiene identificador'
+            );
+
+        }
+
+        if (
+            !Number.isInteger(item.cantidad) ||
+            item.cantidad < 1 ||
+            item.cantidad > 100
+        ) {
+
+            throw new Error(
+                'Cantidad de producto inválida'
+            );
+
+        }
+
+        for (
+            let unidad = 1;
+            unidad <= item.cantidad;
+            unidad++
+        ) {
+
+            const existente = (item.series || [])
+                .find(s => s.unidad === unidad);
+
+            filas.push({
+
+                venta_item_id: item.id,
+
+                unidad,
+
+                serie: existente?.serie || ''
+
+            });
+
+        }
+
+    }
+
+    return filas;
 
 };

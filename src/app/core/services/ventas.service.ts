@@ -10,7 +10,9 @@ import {
     CanalVenta,
     TipoVenta,
     EstadoEntrega,
-    CierreVentaInput
+    CierreVentaInput,
+    VentaSerieInput,
+    normalizarSerie
 } from '../models/venta.model';
 
 
@@ -45,12 +47,26 @@ export class VentasService {
 
 
     // ==========================================
-    // CAMPOS DE CONSULTA
+    // CAMPOS DE CONSULTA GENERAL
     // ==========================================
 
     private readonly campos = `
         *,
         items:venta_items(*),
+        abonos:venta_abonos(*)
+    `;
+
+
+    // ==========================================
+    // CAMPOS DEL DETALLE CON SERIES
+    // ==========================================
+
+    private readonly camposDetalle = `
+        *,
+        items:venta_items(
+            *,
+            series:venta_item_series(*)
+        ),
         abonos:venta_abonos(*)
     `;
 
@@ -80,7 +96,6 @@ export class VentasService {
                 this.campos,
                 { count: 'exact' }
             );
-
 
 
         if (excluirFalabella) {
@@ -241,7 +256,7 @@ export class VentasService {
 
             .from('ventas')
 
-            .select(this.campos)
+            .select(this.camposDetalle)
 
             .eq('id', id)
 
@@ -263,6 +278,20 @@ export class VentasService {
                 (b.posicion || 0)
 
         );
+
+
+        // ORDENAR SERIES POR UNIDAD
+
+        for (const item of venta.items) {
+
+            item.series = (item.series || []).sort(
+
+                (a, b) =>
+                    a.unidad - b.unidad
+
+            );
+
+        }
 
 
         // ORDENAR ABONOS
@@ -306,93 +335,226 @@ export class VentasService {
     }
 
 
-    
-// ==========================================
-// REGISTRAR ABONO ADICIONAL Y CIERRE DE VENTA
-// ==========================================
+    // ==========================================
+    // PREPARAR NUMEROS DE SERIE
+    // ==========================================
 
-async registrarAbono(
+    private prepararSeries(
 
-    ventaId: string,
+        series: VentaSerieInput[]
 
-    monto: number,
+    ): VentaSerieInput[] {
 
-    medio: MedioPago,
+        return series.map(s => ({
 
-    operacion: string = '',
+            venta_item_id: s.venta_item_id,
 
-    cierre: CierreVentaInput | null = null
+            unidad: s.unidad,
 
-): Promise<string> {
+            serie: normalizarSerie(s.serie)
 
+        }));
 
-    const { data, error } = await this.c
-
-        .rpc(
-
-            'registrar_abono_venta',
-
-            {
-
-                p_venta_id: ventaId,
-
-                p_monto: monto,
-
-                p_medio: medio,
-
-                p_operacion:
-                    operacion.trim() || null,
-
-
-                // ==================================
-                // DATOS DE CIERRE DE VENTA
-                // ==================================
-
-                p_metodo_entrega:
-                    cierre?.metodo_entrega || null,
-
-                p_agencia_envio:
-                    cierre?.metodo_entrega === 'AGENCIA'
-                        ? cierre.agencia_envio || null
-                        : null,
-
-                p_agencia_otra:
-                    cierre?.metodo_entrega === 'AGENCIA' &&
-                    cierre?.agencia_envio === 'OTROS'
-                        ? cierre.agencia_otra.trim() || null
-                        : null,
-
-                p_observaciones_cierre:
-                    cierre?.observaciones_cierre.trim() || null
-
-            }
-
-        );
-
-
-    if (error) throw error;
-
-
-    return data as string;
-
-}
+    }
 
 
     // ==========================================
-    // CONFIRMAR ENTREGA DEL PRODUCTO
+    // REGISTRAR ABONO ADICIONAL Y CIERRE
+    // ==========================================
+
+    async registrarAbono(
+
+        ventaId: string,
+
+        monto: number,
+
+        medio: MedioPago,
+
+        operacion: string = '',
+
+        cierre: CierreVentaInput | null = null
+
+    ): Promise<string> {
+
+
+        const { data, error } = await this.c
+
+            .rpc(
+
+                'registrar_abono_venta',
+
+                {
+
+                    p_venta_id: ventaId,
+
+                    p_monto: monto,
+
+                    p_medio: medio,
+
+                    p_operacion:
+                        operacion.trim() || null,
+
+                    p_metodo_entrega:
+                        cierre?.metodo_entrega || null,
+
+                    p_agencia_envio:
+                        cierre?.metodo_entrega === 'AGENCIA'
+                            ? cierre.agencia_envio || null
+                            : null,
+
+                    p_agencia_otra:
+                        cierre?.metodo_entrega === 'AGENCIA' &&
+                        cierre?.agencia_envio === 'OTROS'
+                            ? cierre.agencia_otra.trim() || null
+                            : null,
+
+                    p_observaciones_cierre:
+                        cierre?.observaciones_cierre.trim() || null
+
+                }
+
+            );
+
+
+        if (error) throw error;
+
+
+        return data as string;
+
+    }
+
+
+    // ==========================================
+    // REGISTRAR ABONO CON NUMEROS DE SERIE
+    // ==========================================
+
+    async registrarAbonoConSeries(
+
+        ventaId: string,
+
+        monto: number,
+
+        medio: MedioPago,
+
+        operacion: string = '',
+
+        cierre: CierreVentaInput | null = null
+
+    ): Promise<string> {
+
+
+        const { data, error } = await this.c
+
+            .rpc(
+
+                'registrar_abono_venta_con_series',
+
+                {
+
+                    p_venta_id: ventaId,
+
+                    p_monto: monto,
+
+                    p_medio: medio,
+
+                    p_operacion:
+                        operacion.trim() || null,
+
+
+                    // DATOS DE CIERRE
+
+                    p_metodo_entrega:
+                        cierre?.metodo_entrega || null,
+
+                    p_agencia_envio:
+                        cierre?.metodo_entrega === 'AGENCIA'
+                            ? cierre.agencia_envio || null
+                            : null,
+
+                    p_agencia_otra:
+                        cierre?.metodo_entrega === 'AGENCIA' &&
+                        cierre?.agencia_envio === 'OTROS'
+                            ? cierre.agencia_otra.trim() || null
+                            : null,
+
+
+                    // NUMEROS DE SERIE
+
+                    p_series: this.prepararSeries(
+                        cierre?.series || []
+                    )
+
+                }
+
+            );
+
+
+        if (error) throw error;
+
+
+        return data as string;
+
+    }
+
+
+    // ==========================================
+    // CONFIRMAR ENTREGA ORIGINAL
     // ==========================================
 
     async confirmarEntrega(
+
         ventaId: string
+
     ): Promise<void> {
 
         const { error } = await this.c
 
             .rpc(
+
                 'confirmar_entrega_venta',
+
                 {
+
                     p_venta_id: ventaId
+
                 }
+
+            );
+
+
+        if (error) throw error;
+
+    }
+
+
+    // ==========================================
+    // CONFIRMAR ENTREGA CON SERIES
+    // ==========================================
+
+    async confirmarEntregaConSeries(
+
+        ventaId: string,
+
+        series: VentaSerieInput[] = []
+
+    ): Promise<void> {
+
+        const { error } = await this.c
+
+            .rpc(
+
+                'confirmar_entrega_venta_con_series',
+
+                {
+
+                    p_venta_id: ventaId,
+
+                    p_series: this.prepararSeries(
+                        series
+                    )
+
+                }
+
             );
 
 
