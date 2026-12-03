@@ -659,6 +659,7 @@ export class ExportacionService {
 
     private hojaPedidos(pedidos: NonNullable<ResultadoReporte['pedidos']>): HojaExportacion {
 
+        pedidos = pedidos.filter(p => !p.eliminado);
         return {
             nombre: 'Pedidos Marketplace',
             columnas: [
@@ -670,10 +671,12 @@ export class ExportacionService {
                 { titulo: 'SKU', ancho: 24 },
                 { titulo: 'Artículo', ancho: 65 },
                 { titulo: 'Cantidad', ancho: 14 },
+                { titulo: 'Precio unitario S/', ancho: 22, monetaria: true },
+                { titulo: 'Importe S/', ancho: 22, monetaria: true },
                 { titulo: 'Número de serie', ancho: 28 },
                 { titulo: 'Fecha de compra', ancho: 26 },
                 { titulo: 'Fecha límite de despacho', ancho: 29 },
-                { titulo: 'Estado Seller Center', ancho: 28 },
+                { titulo: 'Estado plataforma', ancho: 28 },
                 { titulo: 'Estado interno', ancho: 22 },
                 { titulo: 'Fecha de entrega', ancho: 26 },
                 { titulo: 'Fecha de facturación', ancho: 26 },
@@ -689,6 +692,8 @@ export class ExportacionService {
                 String(p.sku ?? ''),
                 p.articulo || '',
                 Number(p.cantidad),
+                p.precio_unitario == null ? null : Number(p.precio_unitario),
+                p.precio_unitario == null ? null : this.redondear(Number(p.precio_unitario) * Number(p.cantidad)),
                 String(p.serie ?? ''),
                 p.fecha_compra ? formatoFechaReporte(p.fecha_compra) : '',
                 p.tiempo_envio_prometido ? formatoFechaReporte(p.tiempo_envio_prometido) : '',
@@ -743,13 +748,19 @@ export class ExportacionService {
 
 
         if (reporte.modulo === 'PEDIDOS') {
-            const pedidos = reporte.pedidos || [];
+            const pedidos = (reporte.pedidos || []).filter(p => !p.eliminado);
             // Sustituir los criterios que no aplican a Marketplace.
             filas.splice(4, 4,
                 ['Empresa', reporte.filtros.empresa || 'TODAS'],
-                ['Plataforma', 'SAGA FALABELLA'],
+                ['Plataforma', reporte.filtros.canal || 'SAGA FALABELLA'],
                 ['Estado', reporte.filtros.estado || 'TODOS'],
                 ['Líneas de pedido', pedidos.length]
+            );
+            const activos = pedidos.filter(p => p.estado !== 'CANCELADO');
+            const conocidos = activos.filter(p => p.precio_unitario != null);
+            filas.push(
+                ['Importe total conocido PEN (no cancelados)', this.sumar(conocidos.map(p => Number(p.precio_unitario) * Number(p.cantidad)))],
+                ['Líneas no canceladas sin precio', activos.length - conocidos.length]
             );
             const ordenes = new Set(pedidos.map(p =>
                 JSON.stringify([p.empresa, p.canal, p.numero_pedido])
@@ -805,6 +816,8 @@ export class ExportacionService {
 
 
         if (reporte.modulo === 'MOVIMIENTOS') {
+
+            filas.splice(5, 1, ['Receptor', reporte.filtros.receptor || 'TODOS']);
 
             for (const moneda of ['PEN', 'USD']) {
 
@@ -1262,6 +1275,10 @@ export class ExportacionService {
         reporte: ResultadoReporte
 
     ): Promise<void> {
+        if (reporte.modulo === 'PEDIDOS') {
+            const pedidos = (reporte.pedidos || []).filter(p => !p.eliminado);
+            reporte = { ...reporte, pedidos, cantidad: pedidos.length };
+        }
 
         const hojas: HojaExportacion[] = [
 

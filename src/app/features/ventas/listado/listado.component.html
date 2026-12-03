@@ -123,11 +123,19 @@
 
                 @for(c of canales; track c) {
 
-                <mat-option [value]="c" [disabled]="c === 'SAGA FALABELLA'">
+                @if(
+                c !== 'SAGA FALABELLA' &&
+                c !== 'MERCADO LIBRE' &&
+                c !== 'RIPLEY'
+                ) {
+
+                <mat-option [value]="c">
 
                     {{ c }}
 
                 </mat-option>
+
+                }
 
                 }
 
@@ -407,7 +415,7 @@
 
                         <small>
 
-                            WSP: {{ v.canal_whatsapp }}
+                            {{ v.canal_whatsapp }}
 
                         </small>
 

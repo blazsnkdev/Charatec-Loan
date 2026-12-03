@@ -642,53 +642,53 @@ export class ReportePdfService {
     // ==========================================
 
     private tablaPedidos(reporte: ResultadoReporte): TablaReporte {
-
-        const pedidos = reporte.pedidos || [];
-
+        const pedidos = (reporte.pedidos || []).filter(p => !p.eliminado);
+        const activos = pedidos.filter(p => p.estado !== 'CANCELADO');
+        const conocidos = activos.filter(p => p.precio_unitario != null);
         const ordenes = new Set(pedidos.map(p =>
             JSON.stringify([p.empresa, p.canal, p.numero_pedido])
         ));
-
-        const unidades = pedidos.reduce(
-            (suma, p) => suma + Number(p.cantidad), 0
-        );
-
+        const unidades = pedidos.reduce((suma, p) => suma + Number(p.cantidad), 0);
         return {
             encabezados: [
-                'Empresa / Plataforma', 'N.º pedido', 'Fecha compra',
-                'SKU', 'Artículo', 'Cant.', 'Serie',
-                'Estado interno', 'Entrega / Facturación'
+                'Empresa / Plataforma', 'N.º pedido', 'Compra / Despacho',
+                'SKU', 'Artículo', 'Cant.', 'Precio / Importe', 'Serie',
+                'Estado', 'Entrega / Facturación'
             ],
             filas: pedidos.map(p => [
                 `${p.empresa}\n${p.canal}`,
                 String(p.numero_pedido),
-                formatoFechaReporte(p.fecha_compra),
+                `C: ${formatoFechaReporte(p.fecha_compra)}\nD: ${formatoFechaReporte(p.tiempo_envio_prometido)}`,
                 String(p.sku || '—'),
                 p.articulo || '—',
                 Number(p.cantidad),
+                p.precio_unitario == null ? '—' :
+                    `P: ${formatoImporte(Number(p.precio_unitario))}\nI: ${formatoImporte(Number(p.precio_unitario) * Number(p.cantidad))}`,
                 String(p.serie || '—'),
-                p.estado,
+                `${p.estado}\n${p.estado_marketplace || '—'}`,
                 `E: ${formatoFechaReporte(p.fecha_entrega)}\nF: ${formatoFechaReporte(p.fecha_facturacion)}`
             ]),
-            // 273 mm útiles en A4 horizontal con márgenes de 12 mm.
             columnas: {
-                0: { cellWidth: 34 },
-                1: { cellWidth: 26 },
-                2: { cellWidth: 26 },
-                3: { cellWidth: 28 },
-                4: { cellWidth: 47 },
-                5: { cellWidth: 13, halign: 'center' },
-                6: { cellWidth: 30 },
-                7: { cellWidth: 29, halign: 'center' },
-                8: { cellWidth: 40 }
+                0: { cellWidth: 30 },
+                1: { cellWidth: 25 },
+                2: { cellWidth: 29 },
+                3: { cellWidth: 20 },
+                4: { cellWidth: 42 },
+                5: { cellWidth: 12, halign: 'center' },
+                6: { cellWidth: 32, halign: 'right' },
+                7: { cellWidth: 24 },
+                8: { cellWidth: 25 },
+                9: { cellWidth: 34 }
             },
             totales: [
                 { etiqueta: 'PEDIDOS ÚNICOS', importe: String(ordenes.size) },
+                { etiqueta: 'UNIDADES CONSULTADAS', importe: String(unidades) },
                 ...(['PENDIENTE', 'ENVIADO', 'ENTREGADO', 'FACTURADO', 'CANCELADO'] as const).map(estado => ({
                     etiqueta: `LÍNEAS ${estado}`,
                     importe: String(pedidos.filter(p => p.estado === estado).length)
                 })),
-                { etiqueta: 'UNIDADES CONSULTADAS', importe: String(unidades) }
+                { etiqueta: 'LÍNEAS ACTIVAS SIN PRECIO*', importe: String(activos.length - conocidos.length) },
+                { etiqueta: 'IMPORTE TOTAL CONOCIDO', importe: formatoImporte(this.sumar(conocidos.map(p => Number(p.precio_unitario) * Number(p.cantidad)))) }
             ]
         };
     }
@@ -731,6 +731,10 @@ export class ReportePdfService {
         reporte: ResultadoReporte
 
     ): Promise<void> {
+        if (reporte.modulo === 'PEDIDOS') {
+            const pedidos = (reporte.pedidos || []).filter(p => !p.eliminado);
+            reporte = { ...reporte, pedidos, cantidad: pedidos.length };
+        }
 
         if (!reporte.cantidad) {
 
@@ -934,7 +938,7 @@ export class ReportePdfService {
         const datosIzquierda = reporte.modulo === 'PEDIDOS'
             ? [
                 `Empresa: ${filtros.empresa || 'TODAS'}`,
-                'Plataforma: SAGA FALABELLA',
+                `Plataforma: ${filtros.canal || 'SAGA FALABELLA'}`,
                 `Estado: ${filtros.estado || 'TODOS'}`,
                 'Criterio: fecha de compra (Perú)'
             ] : [
@@ -987,7 +991,7 @@ export class ReportePdfService {
 
             datosIzquierda.push(
 
-                `Moneda: ${filtros.moneda || 'TODAS'}`
+                `Receptor: ${filtros.receptor || 'TODOS'}`
 
             );
 
@@ -1349,7 +1353,7 @@ export class ReportePdfService {
                     ? 'Los importes se presentan por moneda. No se realiza conversión entre soles y dólares.'
 
                      : reporte.modulo === 'PEDIDOS'
-                        ? 'El periodo corresponde a la fecha de compra. Los estados son los actuales. Las unidades incluyen todos los estados consultados. E: entrega; F: facturación. Sin importes monetarios.'
+                        ? 'Periodo por fecha de compra. C: compra; D: despacho prometido; P: precio unitario; I: importe; E: entrega; F: facturación. Importes en PEN. *Sin precio: líneas no canceladas. Total conocido excluye cancelados y precios ausentes; unidades incluyen todos los estados consultados.'
                         : 'El importe corresponde a los abonos registrados durante el periodo seleccionado.';
 
 

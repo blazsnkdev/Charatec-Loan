@@ -19,7 +19,9 @@ import {
     DataGeneral,
     filtrosIniciales,
     obtenerRango,
-    sumarDias
+    sumarDias,
+    CANALES_REPORTE_VENTAS,
+    PLATAFORMAS_REPORTE
 } from '../models/reporte.model';
 
 import { PedidoMarketplace } from '../models/marketplace.model';
@@ -227,7 +229,7 @@ export class ReportesService {
                 // EXCLUIR FALABELLA DE REPORTES DE VENTAS
 
                 if (!incluirFalabella) {
-                    query = query.neq('canal', 'SAGA FALABELLA');
+                    query = query.in('canal', [...CANALES_REPORTE_VENTAS]);
                 }
 
                 // CANAL COMERCIAL
@@ -354,7 +356,13 @@ export class ReportesService {
                 }
 
 
-                // MONEDA USD / PEN
+                // RECEPTOR
+
+                if (filtros.receptor) {
+                    query = query.eq('receptor', filtros.receptor);
+                }
+
+                // MONEDA: compatibilidad con otros consumidores del servicio
 
                 if (filtros.moneda) {
 
@@ -649,17 +657,27 @@ export class ReportesService {
 
         this.validarRango(rango);
 
+        const plataforma = filtros.canal || 'SAGA FALABELLA';
+        if (!PLATAFORMAS_REPORTE.some(p => p === plataforma)) {
+            throw new Error('Plataforma inválida.');
+        }
+        const empresa = plataforma === 'SAGA FALABELLA' ? filtros.empresa : 'CHARATEC';
+        if (empresa && !['TODOS', 'CHARATEC', 'CORPORACION CHARATEC'].includes(empresa)) {
+            throw new Error('Empresa inválida.');
+        }
+
         return this.paginar<PedidoMarketplace>((desde, hasta) => {
 
             let query = this.c
                 .from('marketplace_pedidos')
-                .select('*');
+                .select('*')
+                .eq('eliminado', false)
+                .eq('canal', plataforma);
 
-            // Plataforma disponible actualmente.
-            query = query.eq('canal', 'SAGA FALABELLA');
-
-            if (filtros.empresa && filtros.empresa !== 'TODOS') {
-                query = query.eq('empresa', filtros.empresa);
+            if (empresa && empresa !== 'TODOS') {
+                query = query.eq('empresa', empresa);
+            } else {
+                query = query.in('empresa', ['CHARATEC', 'CORPORACION CHARATEC']);
             }
 
             if (filtros.estado && filtros.estado !== 'TODOS') {
@@ -696,6 +714,11 @@ export class ReportesService {
     ): Promise<ResultadoReporte> {
 
         const configuracion = { ...filtros };
+        if (configuracion.modulo === 'PEDIDOS') {
+            configuracion.canal ||= 'SAGA FALABELLA';
+            if (configuracion.canal !== 'SAGA FALABELLA') configuracion.empresa = 'CHARATEC';
+        }
+        if (configuracion.modulo === 'MOVIMIENTOS') configuracion.moneda = '';
 
         if (
             configuracion.periodo === 'PERSONALIZADO' &&

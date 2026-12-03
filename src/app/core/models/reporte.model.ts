@@ -19,8 +19,7 @@ import { PedidoMarketplace } from './marketplace.model';
 export const MODULOS_REPORTE = [
     { valor: 'VENTAS', nombre: 'Ventas y separaciones' },
     { valor: 'MOVIMIENTOS', nombre: 'Movimientos' },
-    { valor: 'ABONOS', nombre: 'Abonos' },
-    { valor: 'PEDIDOS', nombre: 'Pedidos Marketplace' }
+    { valor: 'PEDIDOS', nombre: 'Marketplace' }
 ] as const;
 
 
@@ -56,7 +55,7 @@ export const MESES = [
 // ==========================================
 
 export type ModuloReporte =
-    typeof MODULOS_REPORTE[number]['valor'];
+    typeof MODULOS_REPORTE[number]['valor'] | 'ABONOS';
 
 export type PeriodoReporte =
     typeof PERIODOS_REPORTE[number]['valor'];
@@ -119,6 +118,8 @@ export interface FiltrosReporte {
     moneda: MonedaReporte | '';
 
     empresa?: string;
+
+    receptor?: string;
 
 }
 
@@ -487,7 +488,9 @@ export function filtrosIniciales(): FiltrosReporte {
 
         moneda: '',
 
-        empresa: ''
+        empresa: '',
+
+        receptor: ''
 
     };
 
@@ -544,3 +547,12 @@ export function formatoFechaReporte(
     );
 
 }
+
+export const CANALES_REPORTE_VENTAS = ['TIKTOK', 'PAGINA WEB'] as const;
+export const PLATAFORMAS_REPORTE = ['SAGA FALABELLA', 'MERCADO LIBRE', 'RIPLEY'] as const;
+export const RECEPTORES_REPORTE = [
+    'GORANTEX',
+    'YUYATEC',
+    'CORPORACIÓN YAGUNO',
+    'MAQUINON'
+] as const;

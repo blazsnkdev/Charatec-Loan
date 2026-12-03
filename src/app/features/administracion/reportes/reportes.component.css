@@ -490,3 +490,41 @@ mat-paginator {
     }
 
 }
+/* ==========================================
+   AJUSTES DE VISTA PREVIA DEL REPORTE
+========================================== */
+
+.tabla-reporte {
+    min-width: 850px;
+}
+
+.tabla-reporte th {
+    white-space: nowrap;
+}
+
+.tabla-reporte td {
+    overflow-wrap: normal;
+}
+
+.tabla-reporte .estado-pendiente,
+.tabla-reporte .estado-completo,
+.tabla-reporte .estado-cancelado {
+    white-space: nowrap;
+}
+
+.reporte-info strong {
+    color: var(--rojo);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.tabla-reporte th.align-right,
+.tabla-reporte td.align-right {
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loader {
+        animation: none;
+    }
+}

@@ -15,7 +15,6 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 
 import {
-    CANALES_VENTA,
     totalAbonado,
     saldoVenta,
     estadoPago
@@ -27,6 +26,9 @@ import {
 
 import {
     MODULOS_REPORTE,
+    CANALES_REPORTE_VENTAS,
+    PLATAFORMAS_REPORTE,
+    RECEPTORES_REPORTE,
     PERIODOS_REPORTE,
     MESES,
     FiltrosReporte,
@@ -129,13 +131,24 @@ export class ReportesComponent implements OnDestroy {
 
     readonly meses = MESES;
 
-    readonly canales = CANALES_VENTA.filter(
-        canal => canal !== 'SAGA FALABELLA'
-    );
+    readonly canales = CANALES_REPORTE_VENTAS;
+    readonly receptores = RECEPTORES_REPORTE;
+    readonly plataformasMarketplace = PLATAFORMAS_REPORTE;
 
-    readonly plataformasMarketplace = ['SAGA FALABELLA'] as const;
+    get empresasMarketplace(): readonly string[] {
+        return this.filtros.canal === 'SAGA FALABELLA'
+            ? ['CHARATEC', 'CORPORACION CHARATEC'] : ['CHARATEC'];
+    }
 
-    readonly empresasMarketplace = ['CHARATEC', 'CORPORACION CHARATEC'] as const;
+    get empresaFija(): boolean {
+        return this.esPedidos && this.filtros.canal !== 'SAGA FALABELLA';
+    }
+
+    cambiarPlataforma(): void {
+        this.filtros.empresa = this.empresaFija ? 'CHARATEC' : '';
+        this.filtros.estado = '';
+        this.invalidarResultado();
+    }
 
     readonly estadosMarketplace = [
         'PENDIENTE', 'ENVIADO', 'ENTREGADO', 'FACTURADO', 'CANCELADO'
@@ -401,6 +414,7 @@ export class ReportesComponent implements OnDestroy {
         this.filtros.estado = '';
 
         this.filtros.moneda = '';
+        this.filtros.receptor = '';
 
         this.invalidarResultado();
 
@@ -745,6 +759,19 @@ export class ReportesComponent implements OnDestroy {
     // TABLA DE PEDIDOS MARKETPLACE
     // ==========================================
 
+    get importePedidos(): number {
+        return (this.resultado?.pedidos || []).reduce((suma, p) =>
+            suma + (p.estado === 'CANCELADO' || p.precio_unitario == null ? 0 : Number(p.precio_unitario) * Number(p.cantidad)), 0);
+    }
+
+    get importePedidosTexto(): string {
+        return formatoImporte(this.importePedidos);
+    }
+
+    get pedidosSinPrecio(): number {
+        return (this.resultado?.pedidos || []).filter(p => p.estado !== 'CANCELADO' && p.precio_unitario == null).length;
+    }
+
     private prepararPedidos(resultado: ResultadoReporte): void {
 
         this.columnas = [
@@ -755,8 +782,11 @@ export class ReportesComponent implements OnDestroy {
             { titulo: 'SKU' },
             { titulo: 'Artículo' },
             { titulo: 'Cantidad', numerica: true },
+            { titulo: 'Precio unitario', numerica: true },
+            { titulo: 'Importe', numerica: true },
             { titulo: 'Serie' },
-            { titulo: 'Estado Seller Center' },
+            { titulo: 'Envío prometido' },
+            { titulo: 'Estado plataforma' },
             { titulo: 'Estado' },
             { titulo: 'Fecha de entrega' },
             { titulo: 'Fecha de facturación' }
@@ -772,7 +802,10 @@ export class ReportesComponent implements OnDestroy {
                 p.sku || '—',
                 p.articulo || '—',
                 String(p.cantidad),
+                p.precio_unitario == null ? '—' : formatoImporte(Number(p.precio_unitario)),
+                p.precio_unitario == null ? '—' : formatoImporte(Number(p.precio_unitario) * Number(p.cantidad)),
                 p.serie || '—',
+                formatoFechaReporte(p.tiempo_envio_prometido),
                 p.estado_marketplace || '—',
                 p.estado,
                 formatoFechaReporte(p.fecha_entrega),
