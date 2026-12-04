@@ -1,4 +1,3 @@
-
 import {
     Component,
     ElementRef,
@@ -22,15 +21,13 @@ import { jsPDF } from 'jspdf';
 
 import { saveAs } from 'file-saver';
 
-import {
-    CANALES_VENTA
-} from '../../../core/models/venta.model';
 
 import {
     total
 } from '../../../core/models/movimiento.model';
 
 import {
+    CANALES_REPORTE_VENTAS,
     MODULOS_REPORTE,
     PERIODOS_REPORTE,
     METRICAS_GRAFICO,
@@ -131,7 +128,7 @@ export class GraficosComponent
 
     readonly meses = MESES;
 
-    readonly canales = CANALES_VENTA.filter(c => c !== 'SAGA FALABELLA');
+    readonly canales = CANALES_REPORTE_VENTAS;
 
     readonly plataformasMarketplace = ['SAGA FALABELLA'] as const;
 

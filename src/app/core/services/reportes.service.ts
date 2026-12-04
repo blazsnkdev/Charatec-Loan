@@ -488,9 +488,14 @@ export class ReportesService {
 
                     // EXCLUIR FALABELLA DE REPORTES DE ABONOS
 
-                    if (!incluirFalabella) {
-                        query = query.neq('venta.canal', 'SAGA FALABELLA');
-                    }
+// INCLUIR SOLO CANALES DE VENTA DIRECTA
+
+if (!incluirFalabella) {
+    query = query.in(
+        'venta.canal',
+        [...CANALES_REPORTE_VENTAS]
+    );
+}
 
                     // CANAL COMERCIAL
 

@@ -1093,3 +1093,50 @@
     </div>
 </div>
 }
+
+
+<!-- POPUP DE CONFIRMACION DE FACTURACION -->
+@if(facturacionPendiente; as facturacion) {
+<div class="popup-backdrop">
+    <div class="popup-card popup-entrega popup-facturacion" role="dialog" aria-modal="true"
+        aria-labelledby="titulo-facturacion" aria-describedby="aviso-facturacion"
+        cdkTrapFocus [cdkTrapFocusAutoCapture]="true"
+        (keydown.escape)="cerrarConfirmacionFacturacion()">
+        <div class="popup-entrega-cabecera">
+            <h2 id="titulo-facturacion">Confirmar facturación</h2>
+            <button mat-icon-button type="button" aria-label="Cerrar confirmación"
+                [disabled]="facturando" (click)="cerrarConfirmacionFacturacion()">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+        <p class="popup-mensaje">Verifica los registros seleccionados antes de confirmar.</p>
+        <div class="popup-informacion popup-entrega-datos">
+            <div class="popup-dato"><small>EMPRESA</small><strong>{{ facturacion.empresa }}</strong></div>
+            <div class="popup-dato"><small>REGISTROS A FACTURAR</small><strong>{{ facturacion.pedidos.length }}</strong></div>
+        </div>
+        <div class="facturacion-tabla-wrap">
+            <table class="facturacion-tabla">
+                <thead><tr><th>N.º pedido</th><th>Artículo</th><th>Serie</th><th>Precio unitario</th></tr></thead>
+                <tbody>
+                    @for(item of facturacion.pedidos; track item.id) {
+                    <tr><td>{{ item.numero_pedido }}</td><td>{{ item.articulo }}</td><td>{{ item.serie }}</td><td>{{ formatoPrecio(item.precio_unitario) }}</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p id="aviso-facturacion" class="popup-entrega-aviso">El estado cambiará a <strong>FACTURADO</strong> y se registrará la fecha y hora de facturación en el sistema interno. Esta acción no emite un comprobante electrónico.</p>
+        @if(errorFacturacion) {
+            <div class="mensaje-error" role="alert"><mat-icon>error_outline</mat-icon><span>{{ errorFacturacion }}</span></div>
+        }
+        <div class="popup-acciones-eliminar popup-entrega-acciones">
+            <button mat-stroked-button type="button" cdkFocusInitial
+                [disabled]="facturando" (click)="cerrarConfirmacionFacturacion()">Cancelar</button>
+            <button mat-flat-button class="primary" type="button"
+                [disabled]="facturando" (click)="ejecutarFacturacionConfirmada()">
+                @if(facturando) { <mat-spinner diameter="18" /> Procesando... }
+                @else { <mat-icon>receipt_long</mat-icon> Confirmar facturación ({{ facturacion.pedidos.length }}) }
+            </button>
+        </div>
+    </div>
+</div>
+}

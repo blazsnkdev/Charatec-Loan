@@ -174,6 +174,8 @@ cerrarConfirmacionEntrega(): void {
 
 mensajeExito = '';
   facturando = false;
+  facturacionPendiente: { empresa: string; pedidos: PedidoMarketplace[] } | null = null;
+  errorFacturacion = '';
   // ==========================================
 // ELIMINACION LOGICA
 // ==========================================
@@ -1302,7 +1304,8 @@ get ocupado(): boolean {
 
         this.popupEliminarVisible ||
 
-        this.entregaPendiente !== null
+        this.entregaPendiente !== null ||
+        this.facturacionPendiente !== null
 
     );
 
@@ -1473,32 +1476,56 @@ seleccionarTodos(marcado: boolean): void {
 
 }
 
-  async confirmarFacturacion(): Promise<void> {
-if (
-    this.ocupado ||
-    !this.seleccionadosFacturables.length
-) return;
-
-const empresa = this.filtros.empresa;
-
-const ids = this.seleccionadosFacturables;
-    if (!ids.every(id => this.facturables.some(item => item.id === id))) {
+  confirmarFacturacion(): void {
+    if (this.ocupado || !this.seleccionadosFacturables.length) return;
+    const ids = new Set(this.seleccionadosFacturables);
+    const pedidos = this.facturables.filter(item => ids.has(item.id));
+    if (pedidos.length !== ids.size) {
       this.error = 'La selección contiene pedidos no disponibles para facturar.';
       return;
     }
-    if (!window.confirm(`¿Marcar ${ids.length} pedidos de ${empresa} como FACTURADO?`)) return;
+    this.error = '';
+    this.mensajeExito = '';
+    this.errorFacturacion = '';
+    this.facturacionPendiente = {
+      empresa: this.filtros.empresa,
+      pedidos: pedidos.map(item => ({ ...item }))
+    };
+  }
+
+  cerrarConfirmacionFacturacion(): void {
+    if (this.facturando) return;
+    this.facturacionPendiente = null;
+    this.errorFacturacion = '';
+  }
+
+  async ejecutarFacturacionConfirmada(): Promise<void> {
+    const pendiente = this.facturacionPendiente;
+    if (!pendiente || this.facturando || this.cargando || this.importando ||
+        this.eliminando || this.entregandoId !== null || this.entregaPendiente ||
+        this.popupVisible || this.popupEliminarVisible) return;
+    const empresa = this.filtros.empresa;
+    const ids = pendiente.pedidos.map(item => item.id);
+    if (empresa !== pendiente.empresa || !ids.length ||
+        !pendiente.pedidos.every(p => this.facturables.some(item =>
+          item.id === p.id && item.serie === p.serie))) {
+      this.errorFacturacion = 'La selección cambió. Cancela y actualiza el listado.';
+      return;
+    }
     this.facturando = true;
     this.error = '';
+    this.errorFacturacion = '';
     this.mensajeExito = '';
     try {
       const cantidad = await this.servicio.facturarPedidos(empresa, ids);
       this.seleccionados.clear();
       this.mensajeExito = `Se marcaron ${cantidad} pedidos como FACTURADO.`;
+      this.facturacionPendiente = null;
       this.filtros.estado = 'TODOS';
       this.pagina = 0;
       await this.cargar();
     } catch (e) {
-      this.error = this.obtenerError(e);
+      this.errorFacturacion = this.obtenerError(e);
     } finally {
       this.facturando = false;
     }

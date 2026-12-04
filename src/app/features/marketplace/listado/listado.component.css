@@ -1808,3 +1808,13 @@
     .popup-entrega-datos { grid-template-columns: minmax(0, 1fr); }
     .popup-entrega-cabecera h2 { font-size: 18px; }
 }
+
+
+/* POPUP DE FACTURACION */
+.popup-facturacion { width: 820px; }
+.facturacion-tabla-wrap { overflow: auto; max-height: 38vh; margin-bottom: 18px; border: 1px solid #dedede; }
+.facturacion-tabla { width: 100%; min-width: 540px; border-collapse: collapse; text-align: left; font-size: 12px; }
+.facturacion-tabla th { background: #252525; color: #fff; padding: 10px; position: sticky; top: 0; }
+.facturacion-tabla td { padding: 10px; border-bottom: 1px solid #dedede; color: #222; overflow-wrap: anywhere; }
+.facturacion-tabla tr:nth-child(even) { background: #f6f6f6; }
+.facturacion-tabla th:last-child, .facturacion-tabla td:last-child { text-align: right; white-space: nowrap; }
