@@ -130,9 +130,39 @@ export class GraficosComponent
 
     readonly canales = CANALES_REPORTE_VENTAS;
 
-    readonly plataformasMarketplace = ['SAGA FALABELLA'] as const;
+    readonly plataformasMarketplace = [
+        'SAGA FALABELLA',
+        'MERCADO LIBRE',
+        'RIPLEY'
+    ] as const;
 
-    readonly empresasMarketplace = ['CHARATEC', 'CORPORACION CHARATEC'] as const;
+    get empresasMarketplace(): readonly string[] {
+
+        return this.filtros.canal === 'SAGA FALABELLA'
+
+            ? ['CHARATEC', 'CORPORACION CHARATEC']
+
+            : ['CHARATEC'];
+
+    }
+
+    get empresaMarketplaceFija(): boolean {
+
+        return this.esMarketplace &&
+            this.filtros.canal !== 'SAGA FALABELLA';
+
+    }
+
+    cambiarPlataforma(): void {
+
+        this.filtros.empresa =
+            this.empresaMarketplaceFija
+                ? 'CHARATEC'
+                : '';
+
+        this.limpiarResultado();
+
+    }
 
     readonly estadosMarketplace = ['PENDIENTE', 'ENVIADO', 'ENTREGADO', 'FACTURADO', 'CANCELADO'] as const;
 
@@ -964,12 +994,28 @@ export class GraficosComponent
 
 
             if (filtros.modulo === 'PEDIDOS') {
-                filtros.canal = 'SAGA FALABELLA';
+
+                filtros.canal = filtros.canal || 'SAGA FALABELLA';
+
                 filtros.tipo = '';
+
                 filtros.moneda = '';
-                if (this.metrica !== 'OPERACIONES' && this.metrica !== 'UNIDADES') {
-                    this.metrica = 'OPERACIONES';
+
+                if (filtros.canal !== 'SAGA FALABELLA') {
+
+                    filtros.empresa = 'CHARATEC';
+
                 }
+
+                if (
+                    this.metrica !== 'OPERACIONES' &&
+                    this.metrica !== 'UNIDADES'
+                ) {
+
+                    this.metrica = 'OPERACIONES';
+
+                }
+
             }
 
             // PAGOS SEGUN SU FECHA REAL
@@ -1521,7 +1567,10 @@ export class GraficosComponent
         pdf.text(
 
             this.resultado.modulo === 'PEDIDOS'
-                ? 'Plataforma: SAGA FALABELLA'
+                ? `Plataforma: ${this.resultado.filtros.canal === 'RIPLEY'
+                    ? 'RIPLEY PE'
+                    : this.resultado.filtros.canal
+                }`
                 : `Canal: ${this.resultado.filtros.canal || 'TODOS'}`,
 
             12,

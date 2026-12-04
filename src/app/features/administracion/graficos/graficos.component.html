@@ -91,24 +91,62 @@
 
         @if(esMarketplace) {
 
-        <mat-form-field appearance="outline">
-            <mat-label>Plataforma</mat-label>
-            <mat-select [(ngModel)]="filtros.canal" (selectionChange)="limpiarResultado()" [disabled]="busy">
-                @for(p of plataformasMarketplace; track p) {
-                <mat-option [value]="p">{{ p }}</mat-option>
-                }
-            </mat-select>
-        </mat-form-field>
+<!-- PLATAFORMA MARKETPLACE -->
 
-        <mat-form-field appearance="outline">
-            <mat-label>Empresa</mat-label>
-            <mat-select [(ngModel)]="filtros.empresa" (selectionChange)="limpiarResultado()" [disabled]="busy">
-                <mat-option value="">TODAS LAS EMPRESAS</mat-option>
-                @for(e of empresasMarketplace; track e) {
-                <mat-option [value]="e">{{ e }}</mat-option>
-                }
-            </mat-select>
-        </mat-form-field>
+<mat-form-field appearance="outline">
+
+    <mat-label>Plataforma</mat-label>
+
+    <mat-select
+        [(ngModel)]="filtros.canal"
+        (selectionChange)="cambiarPlataforma()"
+        [disabled]="busy">
+
+        @for(p of plataformasMarketplace; track p) {
+
+            <mat-option [value]="p">
+
+                {{ p === 'RIPLEY' ? 'RIPLEY PE' : p }}
+
+            </mat-option>
+
+        }
+
+    </mat-select>
+
+</mat-form-field>
+
+
+<!-- EMPRESA MARKETPLACE -->
+
+<mat-form-field appearance="outline">
+
+    <mat-label>Empresa</mat-label>
+
+    <mat-select
+        [(ngModel)]="filtros.empresa"
+        (selectionChange)="limpiarResultado()"
+        [disabled]="busy || empresaMarketplaceFija">
+
+        @if(!empresaMarketplaceFija) {
+
+            <mat-option value="">
+                TODAS LAS EMPRESAS
+            </mat-option>
+
+        }
+
+        @for(e of empresasMarketplace; track e) {
+
+            <mat-option [value]="e">
+                {{ e }}
+            </mat-option>
+
+        }
+
+    </mat-select>
+
+</mat-form-field>
 
         <mat-form-field appearance="outline">
             <mat-label>Estado del pedido</mat-label>
