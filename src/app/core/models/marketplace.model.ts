@@ -18,7 +18,11 @@ export type EmpresaMarketplace =
 
 export const CANALES_MARKETPLACE = [
 
-    'SAGA FALABELLA'
+    'SAGA FALABELLA',
+
+    'MERCADO LIBRE',
+
+    'RIPLEY'
 
 ] as const;
 
@@ -103,7 +107,13 @@ export interface PedidoMarketplace {
     empresa: EmpresaMarketplace;
 
     canal: CanalMarketplace;
+// DATOS DEL CLIENTE RIPLEY
 
+cliente_nombre?: string | null;
+
+cliente_tipo_documento?: 'DNI' | 'CE' | null;
+
+cliente_documento?: string | null;
 
     // INFORMACION DEL PRODUCTO
 
@@ -121,10 +131,11 @@ export interface PedidoMarketplace {
 
 
     // FECHAS DE SELLER CENTER
+fecha_compra: string | null;
 
-    fecha_compra: string | null;
+tiempo_envio_prometido: string | null;
 
-    tiempo_envio_prometido: string | null;
+fecha_envio: string | null;
 
 
     // ESTADOS
@@ -397,3 +408,110 @@ export const serieValida = (
         valor.length <= 100;
 
 };
+// ==========================================
+// REGISTRO MANUAL DE MERCADO LIBRE
+// ==========================================
+
+export interface ProductoManualMercadoLibreInput {
+
+    sku: string;
+
+    articulo: string;
+
+    cantidad: number;
+
+    precio_unitario: number | null;
+
+}
+
+
+export interface RegistroManualMercadoLibreInput {
+
+    empresa: 'CHARATEC';
+
+    canal: 'MERCADO LIBRE';
+
+    numero_pedido: string;
+
+    fecha_compra: string;
+
+    fecha_envio: string | null;
+
+    estado_marketplace: string;
+
+    observaciones?: string;
+
+    productos: ProductoManualMercadoLibreInput[];
+
+}
+
+// ==========================================
+// FILTROS INICIALES DE MERCADO LIBRE
+// ==========================================
+
+export const filtrosInicialesMercadoLibre =
+    (): FiltrosMarketplace => ({
+
+        ...filtrosInicialesMarketplace('CHARATEC'),
+
+        fecha: 'TODOS'
+
+    });
+
+    // ==========================================
+// REGISTRO MANUAL RIPLEY PE
+// ==========================================
+
+export type TipoDocumentoRipley = 'DNI' | 'CE';
+
+export interface ProductoManualRipleyInput {
+
+    sku: string;
+
+    articulo: string;
+
+    cantidad: number;
+
+    precio_unitario: number | null;
+
+}
+
+export interface RegistroManualRipleyInput {
+
+    empresa: 'CHARATEC';
+
+    canal: 'RIPLEY';
+
+    cliente_nombre: string;
+
+    cliente_tipo_documento: TipoDocumentoRipley;
+
+    cliente_documento: string;
+
+    numero_pedido: string;
+
+    fecha_compra: string;
+
+    fecha_envio: string | null;
+
+    estado_marketplace: string;
+
+    observaciones?: string;
+
+    productos: ProductoManualRipleyInput[];
+
+}
+
+
+// ==========================================
+// FILTROS INICIALES RIPLEY
+// ==========================================
+
+export const filtrosInicialesRipley =
+    (): FiltrosMarketplace => ({
+
+        ...filtrosInicialesMarketplace('CHARATEC'),
+
+        fecha: 'TODOS'
+
+    });

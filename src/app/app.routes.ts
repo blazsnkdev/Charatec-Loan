@@ -110,7 +110,32 @@ export const routes: Routes = [
                         loadComponent: () =>
                             import('./features/marketplace/registro/registro.component')
                                 .then(m => m.RegistroMarketplaceComponent)
-                    }
+                    },
+                    {
+                        path: 'mercadolibre',
+                        loadComponent: () =>
+                            import('./features/mercadolibre/listar/listado.component')
+                                .then(m => m.ListadoMercadoLibreComponent)
+                    },
+
+                    {
+                        path: 'mercadolibre/nuevo',
+                        loadComponent: () =>
+                            import('./features/mercadolibre/registro/registro.component')
+                                .then(m => m.RegistroMercadoLibreComponent)
+                    },
+                    {
+                        path: 'ripley',
+                        loadComponent: () =>
+                            import('./features/ripley/listado/listado.component')
+                                .then(m => m.ListadoRipleyComponent)
+                    },
+                    {
+                        path: 'ripley/nuevo',
+                        loadComponent: () =>
+                            import('./features/ripley/registro/registro.component')
+                                .then(m => m.RegistroRipleyComponent)
+                    },
 
                 ]
             },

@@ -1,0 +1,980 @@
+<!-- ==========================================
+     ENCABEZADO
+========================================== -->
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="eyebrow">
+
+            MARKETPLACE / RIPLEY PE
+
+        </div>
+
+        <h1>Pedidos de Ripley PE</h1>
+
+        <p>
+
+            Gestiona los pedidos, despachos y
+            facturación de CHARATEC.
+
+        </p>
+
+    </div>
+
+<div class="acciones-encabezado">
+
+    <!-- NUEVO REGISTRO -->
+
+    <button
+        mat-flat-button
+        class="primary"
+        type="button"
+        (click)="nuevoRegistro()"
+        [disabled]="ocupado">
+
+        <mat-icon>add</mat-icon>
+
+        Nuevo registro
+
+    </button>
+
+
+    <!-- IMPORTAR EXCEL -->
+
+    <button
+        mat-flat-button
+        class="primary"
+        type="button"
+        disabled
+        title="Importación Excel próximamente">
+
+        <mat-icon>upload_file</mat-icon>
+
+        Importar Excel
+
+    </button>
+
+</div>
+
+</div>
+
+
+<!-- ==========================================
+     SELECCION DE EMPRESA
+========================================== -->
+
+<section class="island">
+
+    <div class="section-head">
+
+        <div>
+
+            <h2>Empresa</h2>
+
+
+        </div>
+
+    </div>
+
+
+    <div class="empresas-grid">
+
+        @for(empresa of empresas; track empresa) {
+
+        <div class="empresa-card" [class.empresa-activa]="filtros.empresa === empresa" aria-label="Empresa fija CHARATEC">
+
+            <div class="empresa-icono">
+
+                <mat-icon>business</mat-icon>
+
+            </div>
+
+            <div class="empresa-info">
+
+                <span class="empresa-nombre">
+
+                    {{ empresa }}
+
+                </span>
+
+                <span class="empresa-descripcion">
+
+                    RIPLEY PE
+
+                </span>
+
+            </div>
+
+            @if(filtros.empresa === empresa) {
+
+            <mat-icon class="empresa-check">
+
+                check_circle
+
+            </mat-icon>
+
+            }
+
+        </div>
+
+        }
+
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     FILTROS DE BUSQUEDA
+========================================== -->
+
+<section class="island">
+
+    <div class="section-head">
+
+        <div>
+
+            <h2>Filtros de búsqueda</h2>
+
+
+        </div>
+
+        <button mat-stroked-button type="button" (click)="limpiarFiltros()"
+            [disabled]="ocupado">
+
+            Limpiar filtros
+
+        </button>
+
+    </div>
+
+
+    <div class="filtros-grid">
+
+
+        <!-- ESTADO DEL PEDIDO -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Estado del pedido</mat-label>
+
+            <mat-select [(ngModel)]="filtros.estado" (selectionChange)="aplicarFiltros()"
+                [disabled]="ocupado">
+
+                @for(estado of estados; track estado) {
+
+                <mat-option [value]="estado">
+
+                    {{ estado === 'TODOS'
+                    ? 'TODOS LOS ESTADOS'
+                    : estado }}
+
+                </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+
+        <!-- FECHA DE ENVIO PROMETIDO -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Fecha de envío</mat-label>
+
+            <mat-select [(ngModel)]="filtros.fecha" (selectionChange)="cambiarPeriodoEnvio()"
+                [disabled]="ocupado">
+
+                @for(periodo of periodos; track periodo.valor) {
+
+                <mat-option [value]="periodo.valor">
+
+                    {{ periodo.nombre }}
+
+                </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+
+        <!-- BUSCADOR -->
+
+        <mat-form-field appearance="outline" class="buscador">
+
+            <mat-label>Buscar pedido</mat-label>
+
+            <input matInput [(ngModel)]="filtros.buscar" (keyup.enter)="aplicarFiltros()"
+                placeholder="SKU, pedido, artículo, serie, cliente o documento"
+                [disabled]="ocupado" />
+
+            <button mat-icon-button matSuffix type="button" aria-label="Buscar pedidos" (click)="aplicarFiltros()"
+                [disabled]="ocupado">
+
+                <mat-icon>search</mat-icon>
+
+            </button>
+
+        </mat-form-field>
+
+    </div>
+
+    <!-- ==========================================
+     FILTROS POR FECHA DE COMPRA
+========================================== -->
+
+    <div class="filtros-compra-grid">
+
+        <!-- PERIODO DE COMPRA -->
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Periodo de venta</mat-label>
+
+            <mat-select [(ngModel)]="filtros.periodoCompra" (selectionChange)="cambiarPeriodoCompra()"
+                [disabled]="ocupado">
+
+                @for(p of periodosCompra; track p.valor) {
+
+                <mat-option [value]="p.valor">
+
+                    {{ p.nombre }}
+
+                </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+
+        <!-- MES ESPECIFICO -->
+
+        @if(filtros.periodoCompra === 'MES_ESPECIFICO') {
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Mes de venta</mat-label>
+
+            <mat-select [(ngModel)]="filtros.mes" (selectionChange)="aplicarFiltros()" [disabled]="ocupado">
+
+                @for(m of meses; track m.valor) {
+
+                <mat-option [value]="m.valor">
+
+                    {{ m.nombre }}
+
+                </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Año de venta</mat-label>
+
+            <mat-select [(ngModel)]="filtros.anio" (selectionChange)="aplicarFiltros()" [disabled]="ocupado">
+
+                @for(a of anios; track a) {
+
+                <mat-option [value]="a">
+
+                    {{ a }}
+
+                </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+        }
+
+
+        <!-- RANGO PERSONALIZADO -->
+
+        @if(filtros.periodoCompra === 'PERSONALIZADO') {
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Fecha de venta desde</mat-label>
+
+            <input matInput type="date" [(ngModel)]="filtros.desde" (change)="cambiarRangoCompra()"
+                [disabled]="ocupado">
+
+        </mat-form-field>
+
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Fecha de venta hasta</mat-label>
+
+            <input matInput type="date" [(ngModel)]="filtros.hasta" [min]="filtros.desde || ''"
+                (change)="cambiarRangoCompra()" [disabled]="ocupado">
+
+        </mat-form-field>
+
+        }
+
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     LISTADO DE PEDIDOS
+========================================== -->
+
+<section class="island">
+
+    <div class="section-head">
+
+        <div>
+
+            <h2>Listado de pedidos</h2>
+
+            <div class="empresa-listado">
+
+                <span class="plataforma-texto">
+
+                    RIPLEY PE
+
+                </span>
+
+                <span class="empresa-separador">
+
+                    /
+
+                </span>
+
+                <span class="empresa-listado-nombre">
+
+                    {{ filtros.empresa }}
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <button mat-stroked-button type="button" (click)="actualizar()"
+            [disabled]="ocupado">
+
+            <mat-icon>refresh</mat-icon>
+
+            Actualizar
+
+        </button>
+
+    </div>
+
+
+    <div class="facturacion-barra">
+        <span>{{ seleccionados.size }} pedidos seleccionados en esta página</span>
+        <div class="acciones-seleccion">
+            <button mat-flat-button class="primary" type="button"
+                [disabled]="ocupado || !seleccionadosFacturables.length"
+                (click)="confirmarFacturacion()">
+                @if(facturando) {
+                    <mat-spinner diameter="18" />
+                    Procesando...
+                } @else {
+                    <mat-icon>receipt_long</mat-icon>
+                    Marcar como facturado ({{ seleccionadosFacturables.length }})
+                }
+            </button>
+            <button mat-flat-button class="boton-eliminar-pedidos" type="button"
+                [disabled]="ocupado || !seleccionadosEliminables.length"
+                (click)="abrirEliminar()">
+                <mat-icon>delete_outline</mat-icon>
+                Eliminar ({{ seleccionadosEliminables.length }})
+            </button>
+        </div>
+    </div>
+
+    @if(mensajeExito) {
+    <div class="mensaje-exito" role="status">
+        <mat-icon>check_circle_outline</mat-icon>
+        <span>{{ mensajeExito }}</span>
+        <button mat-icon-button type="button" aria-label="Cerrar mensaje" [disabled]="ocupado" (click)="mensajeExito = ''">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+    }
+
+    <!-- MENSAJE DE ERROR -->
+
+    @if(error) {
+
+    <div class="mensaje-error" role="alert">
+
+        <mat-icon>error_outline</mat-icon>
+
+        <span>{{ error }}</span>
+
+    </div>
+
+    }
+
+
+    <!-- TABLA DE PEDIDOS -->
+
+    <div class="table-wrap">
+
+        <table class="tabla-pedidos">
+
+            <thead>
+
+                <tr>
+
+                    <th class="celda-check">
+                        <input type="checkbox" aria-label="Seleccionar todos los registros disponibles de esta página"
+                            [checked]="todosSeleccionados"
+                            [indeterminate]="seleccionados.size > 0 && !todosSeleccionados"
+                            [disabled]="ocupado || !seleccionables.length"
+                            (change)="seleccionarTodos($any($event.target).checked)" />
+                    </th>
+                    <th>Empresa</th>
+
+                    <th>SKU</th>
+
+                    <th>Fecha de venta</th>
+
+                    <th>N.º de pedido</th>
+
+
+                     <th>Artículo</th>
+                    <th class="columna-precio">Precio</th>
+                    <th>Cant.</th>
+                    <th>Serie</th>
+
+                    <th>Fecha de envío</th>
+
+                    <th>Estado</th>
+
+                    <th>Última actualización</th>
+
+                    <th>Acción</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+
+                <!-- CARGANDO INFORMACION -->
+
+                @if(cargando) {
+
+                <tr>
+
+                    <td colspan="13">
+
+                        <div class="estado-vacio">
+
+                            <mat-spinner diameter="30" />
+
+                            <strong>
+
+                                Consultando pedidos...
+
+                            </strong>
+
+                            <span>
+
+                                Recuperando información
+                                de la base de datos.
+
+                            </span>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                } @else if(!registros.length) {
+
+
+                <!-- SIN REGISTROS -->
+
+                <tr>
+
+                    <td colspan="13">
+
+                        <div class="estado-vacio">
+
+                            <mat-icon>
+
+                                inventory_2
+
+                            </mat-icon>
+
+                            <strong>
+
+                                No se encontraron pedidos
+
+                            </strong>
+
+                            <span>
+
+                                Cambia los filtros o registra un nuevo pedido.
+
+                            </span>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                } @else {
+
+
+                <!-- REGISTROS -->
+
+                @for(item of registros; track item.id) {
+
+                <tr [class.fila-pendiente]="
+                                item.estado === 'PENDIENTE'
+                            " [class.fila-enviada]="
+                                item.estado === 'ENVIADO'
+                            " [class.fila-entregada]="
+                                item.estado === 'ENTREGADO'
+                            " [class.fila-facturada]="
+                                item.estado === 'FACTURADO'
+                            " [class.fila-cancelada]="
+                                item.estado === 'CANCELADO'
+                            ">
+
+
+                    <td class="celda-check">
+                        <input type="checkbox" [attr.aria-label]="'Seleccionar pedido ' + item.numero_pedido"
+                            [checked]="seleccionados.has(item.id)" [disabled]="ocupado || !puedeSeleccionar(item)"
+                            (change)="seleccionarPedido(item, $any($event.target).checked)" />
+                    </td>
+
+                    <!-- EMPRESA -->
+
+                    <td>
+
+                        <div class="celda-empresa">
+
+                            <strong>
+
+                                {{ item.empresa }}
+
+                            </strong>
+
+                            <small>
+
+                                RIPLEY PE
+
+                            </small>
+
+                        </div>
+
+                    </td>
+
+
+                    <!-- SKU -->
+
+                    <td class="celda-sku">
+
+                        {{ item.sku || '—' }}
+
+                    </td>
+
+
+                    <!-- FECHA DE COMPRA -->
+
+                    <td class="celda-fecha">
+
+                        {{ formatoFecha(
+                        item.fecha_compra
+                        ) }}
+
+                    </td>
+
+
+                    <!-- NUMERO DE PEDIDO -->
+
+                    <td class="celda-pedido">
+
+                        <strong>
+
+                            {{ item.numero_pedido }}
+
+                        </strong>
+
+                    </td>
+
+
+
+
+                    <!-- ARTICULO -->
+
+                    <td class="celda-articulo">
+
+                        {{ item.articulo }}
+
+                    </td>
+                    <!-- PRECIO UNITARIO -->
+
+                    <td class="celda-precio">
+
+                        {{ formatoPrecio(item.precio_unitario) }}
+
+                    </td>
+
+                    <td class="celda-cantidad">{{ item.cantidad }}</td>
+
+                    <!-- SERIE -->
+
+                    <td class="celda-serie">
+                        @if(puedeEntregar(item)) {
+                        <input type="text" class="input-serie" placeholder="Ingresar serie" maxlength="100"
+                            autocomplete="off" [attr.aria-label]="'Serie del pedido ' + item.numero_pedido"
+                            [(ngModel)]="seriesIngresadas[item.id]" (keyup.enter)="confirmarEntrega(item)"
+                            [disabled]="ocupado" />
+                        } @else if(item.serie) {
+                        <strong class="serie-registrada">{{ item.serie }}</strong>
+                        } @else {
+                        <span class="sin-serie">Sin registrar</span>
+                        }
+                    </td>
+
+
+                    <!-- ENVIO PROMETIDO -->
+
+                    <td class="celda-fecha">
+
+                        {{ formatoFecha(
+                        item.fecha_envio
+                        ) }}
+
+                    </td>
+
+
+                    <!-- ESTADO -->
+
+                    <td>
+
+                        <span class="estado" [class.estado-pendiente]="
+                                        item.estado === 'PENDIENTE'
+                                    " [class.estado-enviado]="
+                                        item.estado === 'ENVIADO'
+                                    " [class.estado-entregado]="
+                                        item.estado === 'ENTREGADO'
+                                    " [class.estado-facturado]="
+                                        item.estado === 'FACTURADO'
+                                    " [class.estado-cancelado]="
+                                        item.estado === 'CANCELADO'
+                                    ">
+
+                            {{ item.estado }}
+
+                        </span>
+
+                    </td>
+
+
+                    <!-- FECHA DE ACTUALIZACION -->
+
+                    <td class="celda-actualizacion">
+
+                        {{ formatoFechaHora(
+                        item.fecha_actualizacion
+                        ) }}
+
+                    </td>
+
+                    <!-- ACCIONES DEL PEDIDO -->
+                    <td class="celda-accion">
+                        @if(puedeEntregar(item)) {
+                        <button mat-flat-button class="primary boton-entregar" type="button"
+                            (click)="confirmarEntrega(item)"
+                            [disabled]="!serieIngresadaValida(item.id) || ocupado">
+                            @if(entregandoId === item.id) {
+                            <mat-spinner diameter="18" />
+                            } @else {
+                            <mat-icon>check</mat-icon>
+                            Entregar
+                            }
+                        </button>
+                        } @else if(item.estado === 'ENTREGADO') {
+                        <span class="accion-completada"><mat-icon>check_circle</mat-icon> Entregado</span>
+                        } @else if(item.estado === 'FACTURADO') {
+                        <span class="accion-facturada"><mat-icon>receipt_long</mat-icon> Facturado</span>
+                        } @else {
+                        <span class="sin-serie">No disponible</span>
+                        }
+                    </td>
+
+                </tr>
+
+                }
+
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- ==========================================
+         PAGINACION
+    ========================================== -->
+
+    <div class="table-footer">
+
+        <div class="registros-texto">
+
+            Mostrando
+
+            {{ desdeRegistro }} - {{ hastaRegistro }}
+
+            de {{ totalRegistros }} registros
+
+        </div>
+
+
+        <div class="pagination">
+
+
+            <!-- FILAS POR PAGINA -->
+
+            <span class="pagination-label">
+
+                Filas por página:
+
+            </span>
+
+            <mat-form-field appearance="outline" class="pagination-select">
+
+                <mat-select [value]="limite" (selectionChange)="cambiarLimite($event.value)"
+                    [disabled]="ocupado">
+
+                    @for(l of limites; track l) {
+
+                    <mat-option [value]="l">
+
+                        {{ l }}
+
+                    </mat-option>
+
+                    }
+
+                </mat-select>
+
+            </mat-form-field>
+
+
+            <!-- PAGINA ANTERIOR -->
+
+            <button mat-stroked-button class="pagination-button" type="button" aria-label="Página anterior"
+                (click)="anterior()" [disabled]="ocupado || pagina === 0">
+
+                <mat-icon>chevron_left</mat-icon>
+
+            </button>
+
+
+            <!-- PAGINA ACTUAL -->
+
+            <span class="pagination-count">
+
+                {{ pagina + 1 }} / {{ totalPaginas }}
+
+            </span>
+
+
+            <!-- PAGINA SIGUIENTE -->
+
+            <button mat-stroked-button class="pagination-button" type="button" aria-label="Página siguiente"
+                (click)="siguiente()" [disabled]="ocupado || pagina + 1 >= totalPaginas">
+
+                <mat-icon>chevron_right</mat-icon>
+
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     POPUP DE ELIMINACION LOGICA
+========================================== -->
+
+@if(popupEliminarVisible) {
+    <div class="popup-backdrop">
+        <div class="popup-card popup-eliminar" role="dialog" aria-modal="true"
+            aria-labelledby="titulo-eliminar" aria-describedby="aviso-eliminar">
+
+            <div class="popup-icono popup-error">
+                <mat-icon>delete_outline</mat-icon>
+            </div>
+
+            <h2 id="titulo-eliminar">Eliminar registros</h2>
+            <p class="popup-mensaje">¿Estás seguro de eliminar los registros seleccionados?</p>
+
+            <div class="popup-informacion">
+                <div class="popup-dato">
+                    <small>EMPRESA</small>
+                    <strong>{{ empresaEliminacion }}</strong>
+                </div>
+                <div class="popup-dato">
+                    <small>REGISTROS SELECCIONADOS</small>
+                    <strong class="cantidad-eliminar">{{ idsEliminar.length }}</strong>
+                </div>
+            </div>
+
+            <mat-form-field appearance="outline" class="campo-motivo">
+                <mat-label>Motivo de eliminación</mat-label>
+                <textarea matInput [(ngModel)]="motivoEliminacion" maxlength="1000" rows="3"
+                    placeholder="Escribe el motivo..." [disabled]="eliminando" required></textarea>
+                <mat-hint align="end">{{ motivoEliminacion.length }}/1000</mat-hint>
+            </mat-form-field>
+
+            <div class="aviso-eliminacion" id="aviso-eliminar">
+                <mat-icon>info_outline</mat-icon>
+                <span>Los registros dejarán de aparecer en el listado principal, pero se conservarán en la base de datos.</span>
+            </div>
+
+            @if(errorEliminacion) {
+                <div class="mensaje-error" role="alert">
+                    <mat-icon>error_outline</mat-icon>
+                    {{ errorEliminacion }}
+                </div>
+            }
+
+            <div class="popup-acciones-eliminar">
+                <button mat-stroked-button type="button" (click)="cerrarEliminar()"
+                    [disabled]="eliminando">Cancelar</button>
+                <button mat-flat-button class="boton-eliminar-pedidos" type="button"
+                    (click)="confirmarEliminacion()"
+                    [disabled]="eliminando || !motivoEliminacionValido || !idsEliminar.length">
+                    @if(eliminando) {
+                        <mat-spinner diameter="18" />
+                        Eliminando...
+                    } @else {
+                        <mat-icon>delete_outline</mat-icon>
+                        Confirmar eliminación
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+
+<!-- ==========================================
+     POPUP DE CONFIRMACION DE ENTREGA
+========================================== -->
+@if(entregaPendiente; as entrega) {
+<div class="popup-backdrop">
+    <div class="popup-card popup-entrega" role="dialog" aria-modal="true"
+        aria-labelledby="titulo-entrega" aria-describedby="aviso-entrega"
+        cdkTrapFocus [cdkTrapFocusAutoCapture]="true"
+        (keydown.escape)="cerrarConfirmacionEntrega()">
+        <div class="popup-entrega-cabecera">
+            <h2 id="titulo-entrega">Confirmar entrega del pedido</h2>
+            <button mat-icon-button type="button" aria-label="Cerrar confirmación"
+                [disabled]="entregandoId !== null" (click)="cerrarConfirmacionEntrega()">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+        <p class="popup-mensaje">Verifica la información del equipo antes de confirmar la entrega.</p>
+        <div class="popup-informacion popup-entrega-datos">
+            <div class="popup-dato"><small>EMPRESA</small><strong>{{ entrega.pedido.empresa }}</strong></div>
+            <div class="popup-dato"><small>NÚMERO DE PEDIDO</small><strong>{{ entrega.pedido.numero_pedido }}</strong></div>
+            <div class="popup-dato popup-entrega-articulo"><small>ARTÍCULO</small><strong>{{ entrega.pedido.articulo }}</strong></div>
+            <div class="popup-dato"><small>NÚMERO DE SERIE</small><strong class="popup-entrega-serie">{{ entrega.serie }}</strong></div>
+            <div class="popup-dato"><small>IMPORTE</small><strong>{{ formatoPrecio(entrega.pedido.precio_unitario) }}</strong></div>
+        </div>
+        <p id="aviso-entrega" class="popup-entrega-aviso">El estado cambiará a <strong>ENTREGADO</strong> y se registrará la fecha y hora de entrega. Si no hay fecha de envío, se asignará la fecha actual de Perú.</p>
+        @if(errorEntrega) {
+            <div class="mensaje-error" role="alert"><mat-icon>error_outline</mat-icon><span>{{ errorEntrega }}</span></div>
+        }
+        <div class="popup-acciones-eliminar popup-entrega-acciones">
+            <button mat-stroked-button type="button" cdkFocusInitial
+                [disabled]="entregandoId !== null" (click)="cerrarConfirmacionEntrega()">Cancelar</button>
+            <button mat-flat-button class="primary" type="button"
+                [disabled]="entregandoId !== null" (click)="ejecutarEntregaConfirmada()">
+                @if(entregandoId !== null) {
+                    <mat-spinner diameter="18" /> Confirmando...
+                } @else {
+                    <mat-icon>check</mat-icon> Confirmar entrega
+                }
+            </button>
+        </div>
+    </div>
+</div>
+}
+
+
+<!-- POPUP DE CONFIRMACION DE FACTURACION -->
+@if(facturacionPendiente; as facturacion) {
+<div class="popup-backdrop">
+    <div class="popup-card popup-entrega popup-facturacion" role="dialog" aria-modal="true"
+        aria-labelledby="titulo-facturacion" aria-describedby="aviso-facturacion"
+        cdkTrapFocus [cdkTrapFocusAutoCapture]="true"
+        (keydown.escape)="cerrarConfirmacionFacturacion()">
+        <div class="popup-entrega-cabecera">
+            <h2 id="titulo-facturacion">Confirmar facturación</h2>
+            <button mat-icon-button type="button" aria-label="Cerrar confirmación"
+                [disabled]="facturando" (click)="cerrarConfirmacionFacturacion()">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+        <p class="popup-mensaje">Verifica los registros seleccionados antes de confirmar.</p>
+        <div class="popup-informacion popup-entrega-datos">
+            <div class="popup-dato"><small>EMPRESA</small><strong>{{ facturacion.empresa }}</strong></div>
+            <div class="popup-dato"><small>REGISTROS A FACTURAR</small><strong>{{ facturacion.pedidos.length }}</strong></div>
+        </div>
+        <div class="facturacion-tabla-wrap">
+            <table class="facturacion-tabla">
+                <thead><tr><th>N.º pedido</th><th>Artículo</th><th>Serie</th><th>Precio unitario</th></tr></thead>
+                <tbody>
+                    @for(item of facturacion.pedidos; track item.id) {
+                    <tr><td>{{ item.numero_pedido }}</td><td>{{ item.articulo }}</td><td>{{ item.serie }}</td><td>{{ formatoPrecio(item.precio_unitario) }}</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p id="aviso-facturacion" class="popup-entrega-aviso">El estado cambiará a <strong>FACTURADO</strong> y se registrará la fecha y hora de facturación en el sistema interno. Esta acción no emite un comprobante electrónico.</p>
+        @if(errorFacturacion) {
+            <div class="mensaje-error" role="alert"><mat-icon>error_outline</mat-icon><span>{{ errorFacturacion }}</span></div>
+        }
+        <div class="popup-acciones-eliminar popup-entrega-acciones">
+            <button mat-stroked-button type="button" cdkFocusInitial
+                [disabled]="facturando" (click)="cerrarConfirmacionFacturacion()">Cancelar</button>
+            <button mat-flat-button class="primary" type="button"
+                [disabled]="facturando" (click)="ejecutarFacturacionConfirmada()">
+                @if(facturando) { <mat-spinner diameter="18" /> Procesando... }
+                @else { <mat-icon>receipt_long</mat-icon> Confirmar facturación ({{ facturacion.pedidos.length }}) }
+            </button>
+        </div>
+    </div>
+</div>
+}

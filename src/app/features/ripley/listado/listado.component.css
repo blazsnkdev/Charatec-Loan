@@ -1,0 +1,1831 @@
+:host {
+
+    display: block;
+
+    --marketplace-rojo: var(--rojo, #c8102e);
+
+    --marketplace-borde: #dedede;
+
+    --marketplace-texto: #222222;
+
+    --marketplace-plomo: #777777;
+
+}
+.page-heading {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+    margin-bottom: 24px;
+
+}
+
+.eyebrow {
+
+    font-size: 11px;
+
+    letter-spacing: 1.5px;
+
+    font-weight: 700;
+
+    color: #777;
+
+    margin-bottom: 8px;
+
+}
+
+.page-heading h1 {
+
+    margin: 0 0 8px;
+
+    color: #222;
+
+}
+
+.page-heading p {
+
+    margin: 0;
+
+    color: #777;
+
+}
+
+.page-heading button {
+
+    flex-shrink: 0;
+
+}
+
+.island {
+
+    background: #ffffff;
+
+    border: 1px solid var(--marketplace-borde);
+
+    border-radius: 0;
+
+    padding: 24px;
+
+    margin-bottom: 20px;
+
+}
+
+.section-head {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 16px;
+
+    margin-bottom: 22px;
+
+}
+
+.section-head h2 {
+
+    font-size: 20px;
+
+    font-weight: 700;
+
+    color: #222;
+
+    margin: 0 0 6px;
+
+}
+
+.section-description {
+
+    font-size: 13px;
+
+    color: #777;
+
+    margin: 0;
+
+}
+
+/* ==========================================
+   SELECCION DE EMPRESA
+========================================== */
+
+.empresas-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+
+}
+
+.empresa-card {
+
+    width: 100%;
+
+    min-height: 90px;
+
+    padding: 20px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 16px;
+
+    background: #fff;
+
+    border: 1px solid #d5d5d5;
+
+    border-radius: 0;
+
+    font-family: inherit;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+
+        background .18s ease,
+
+        border-color .18s ease,
+
+        color .18s ease;
+
+}
+
+.empresa-card:hover:not(:disabled) {
+
+    border-color: var(--marketplace-rojo);
+
+}
+
+.empresa-card:focus-visible {
+
+    outline: 2px solid var(--marketplace-rojo);
+
+    outline-offset: 3px;
+
+}
+
+.empresa-icono {
+
+    width: 46px;
+
+    height: 46px;
+
+    flex-shrink: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background: #f3f3f3;
+
+    border: 1px solid #e5e5e5;
+
+    color: #555;
+
+}
+
+.empresa-icono mat-icon {
+
+    width: 27px;
+
+    height: 27px;
+
+    font-size: 27px;
+
+}
+
+.empresa-info {
+
+    flex: 1;
+
+    min-width: 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 6px;
+
+}
+
+.empresa-nombre {
+
+    font-size: 17px;
+
+    font-weight: 700;
+
+    color: #222;
+
+    overflow-wrap: anywhere;
+
+}
+
+.empresa-descripcion {
+
+    font-size: 10px;
+
+    letter-spacing: 1px;
+
+    color: #777;
+
+}
+
+.empresa-check {
+
+    color: #fff;
+
+    flex-shrink: 0;
+
+}
+
+/* EMPRESA ACTIVA */
+
+.empresa-card.empresa-activa {
+
+    background: var(--marketplace-rojo);
+
+    border-color: var(--marketplace-rojo);
+
+}
+
+.empresa-activa .empresa-nombre {
+
+    color: #ffffff;
+
+}
+
+.empresa-activa .empresa-descripcion {
+
+    color: rgba(255, 255, 255, .85);
+
+}
+
+.empresa-activa .empresa-icono {
+
+    background: rgba(255, 255, 255, .12);
+
+    border-color: rgba(255, 255, 255, .25);
+
+    color: #fff;
+
+}
+
+.empresa-card:disabled {
+
+    cursor: not-allowed;
+
+    opacity: .75;
+
+}
+
+/* ==========================================
+   FILTROS DE BUSQUEDA
+========================================== */
+
+.filtros-grid {
+
+    display: grid;
+
+    grid-template-columns:
+
+        minmax(0, 1fr)
+
+        minmax(0, 1.3fr)
+
+        minmax(0, 2fr);
+
+    gap: 16px;
+
+    align-items: start;
+
+}
+
+.filtros-grid mat-form-field {
+
+    width: 100%;
+
+    min-width: 0;
+
+}
+
+.buscador {
+
+    width: 100%;
+
+}
+
+/* ==========================================
+   EMPRESA DEL LISTADO
+========================================== */
+
+.empresa-listado {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    font-size: 11px;
+
+    letter-spacing: .8px;
+
+}
+
+.plataforma-texto {
+
+    color: #777;
+
+    font-weight: 600;
+
+}
+
+.empresa-separador {
+
+    color: #bbb;
+
+}
+
+.empresa-listado-nombre {
+
+    color: #777;
+
+    font-weight: 700;
+
+}
+
+/* ==========================================
+   TABLA DE PEDIDOS
+========================================== */
+
+.table-wrap {
+
+    width: 100%;
+
+    overflow-x: auto;
+
+    border: 1px solid #dedede;
+
+}
+
+.tabla-pedidos {
+
+    width: 100%;
+
+    min-width: 1550px;
+
+    border-collapse: collapse;
+
+    background: #ffffff;
+
+    font-family: inherit;
+
+}
+
+.tabla-pedidos thead {
+
+    background: #222222;
+
+}
+
+.tabla-pedidos th {
+
+    background: #222222;
+
+    color: #ffffff;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    text-align: left;
+
+    white-space: nowrap;
+
+    padding: 16px 12px;
+
+    border: none;
+
+}
+
+.tabla-pedidos td {
+
+    padding: 15px 12px;
+
+    font-size: 13px;
+
+    line-height: 1.5;
+
+    vertical-align: middle;
+
+    border-bottom: 1px solid #dedede;
+
+    color: #333;
+
+}
+
+.tabla-pedidos tbody tr:last-child td {
+
+    border-bottom: none;
+
+}
+
+.tabla-pedidos tbody tr {
+
+    transition: background .15s ease;
+
+}
+
+.tabla-pedidos tbody tr:hover td {
+
+    box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .025);
+
+}
+
+/* ==========================================
+   COLUMNAS DE LA TABLA
+========================================== */
+
+.celda-empresa {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 4px;
+
+    min-width: 125px;
+
+}
+
+.celda-empresa strong {
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    color: #222;
+
+}
+
+.celda-empresa small {
+
+    font-size: 10px;
+
+    color: #777;
+
+    letter-spacing: .5px;
+
+}
+
+.celda-sku {
+
+    white-space: nowrap;
+
+    font-weight: 600;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+.celda-fecha {
+
+    white-space: nowrap;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+.celda-pedido {
+
+    white-space: nowrap;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+.celda-pedido strong {
+
+    font-weight: 700;
+
+    color: #222;
+
+}
+
+.celda-articulo {
+
+    min-width: 270px;
+
+    max-width: 380px;
+
+    font-size: 13px;
+
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+
+}
+
+.celda-serie {
+
+    min-width: 125px;
+
+    overflow-wrap: anywhere;
+
+}
+
+.sin-serie {
+
+    font-size: 12px;
+
+    color: #999;
+
+}
+
+.celda-actualizacion {
+
+    min-width: 140px;
+
+    font-size: 12px !important;
+
+    color: #666 !important;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+/* ==========================================
+   COLORES DE LAS FILAS
+========================================== */
+
+/* PENDIENTE */
+
+.tabla-pedidos .fila-pendiente {
+
+    background: #ffffff;
+
+}
+
+/* ENVIADO */
+
+.tabla-pedidos .fila-enviada {
+
+    background: #e7f3e9;
+
+}
+
+/* ENTREGADO */
+
+.tabla-pedidos .fila-entregada {
+
+    background: #dcefe2;
+
+}
+
+/* FACTURADO */
+
+.tabla-pedidos .fila-facturada {
+
+    background: #e8eef9;
+
+}
+
+/* CANCELADO */
+
+.tabla-pedidos .fila-cancelada {
+
+    background: #fbe6e6;
+
+}
+
+/* ==========================================
+   ETIQUETAS DE ESTADO
+========================================== */
+
+.estado {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-width: 86px;
+
+    padding: 6px 9px;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    letter-spacing: .3px;
+
+    white-space: nowrap;
+
+    border: 1px solid transparent;
+
+    border-radius: 2px;
+
+    background: #f2f2f2;
+
+    color: #555;
+
+}
+
+.estado-pendiente {
+
+    background: #f3f3f3;
+
+    color: #555;
+
+    border-color: #dedede;
+
+}
+
+.estado-enviado {
+
+    background: #d5eadb;
+
+    color: #28613d;
+
+    border-color: #bddcc6;
+
+}
+
+.estado-entregado {
+
+    background: #c8e5d1;
+
+    color: #21613a;
+
+    border-color: #acd3b8;
+
+}
+
+.estado-facturado {
+
+    background: #d5e3f7;
+
+    color: #285ea5;
+
+    border-color: #b9cfee;
+
+}
+
+.estado-cancelado {
+
+    background: #f4cece;
+
+    color: #ad2727;
+
+    border-color: #e8b4b4;
+
+}
+
+/* ==========================================
+   ESTADO VACIO / CARGANDO
+========================================== */
+
+.estado-vacio {
+
+    min-height: 190px;
+
+    padding: 35px 20px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 12px;
+
+    text-align: center;
+
+    color: #777;
+
+}
+
+.estado-vacio > mat-icon {
+
+    width: 42px;
+
+    height: 42px;
+
+    font-size: 42px;
+
+    color: #aaa;
+
+}
+
+.estado-vacio strong {
+
+    font-size: 16px;
+
+    font-weight: 700;
+
+    color: #444;
+
+}
+
+.estado-vacio span {
+
+    font-size: 13px;
+
+    color: #888;
+
+}
+
+/* ==========================================
+   PAGINACION
+========================================== */
+
+.table-footer {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 16px;
+
+    padding-top: 18px;
+
+}
+
+.registros-texto {
+
+    font-size: 12px;
+
+    color: #777;
+
+}
+
+.pagination {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+}
+
+.pagination-label {
+
+    font-size: 12px;
+
+    color: #666;
+
+    white-space: nowrap;
+
+}
+
+.pagination-select {
+
+    width: 78px;
+
+}
+
+.pagination-select {
+
+    --mat-form-field-container-height: 38px;
+
+    --mat-form-field-container-vertical-padding: 8px;
+
+}
+
+:host ::ng-deep
+.pagination-select .mat-mdc-form-field-subscript-wrapper {
+
+    display: none;
+
+}
+
+.pagination-button {
+
+    min-width: 36px !important;
+
+    width: 36px;
+
+    height: 36px;
+
+    padding: 0 !important;
+
+    border-radius: 0 !important;
+
+}
+
+.pagination-button mat-icon {
+
+    margin: 0 !important;
+
+}
+
+.pagination-count {
+
+    min-width: 45px;
+
+    text-align: center;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    color: #444;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+/* ==========================================
+   MENSAJE DE ERROR
+========================================== */
+
+.mensaje-error {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 14px 16px;
+
+    margin-bottom: 18px;
+
+    background: #fff1f1;
+
+    border: 1px solid #efcaca;
+
+    border-left: 3px solid var(--marketplace-rojo);
+
+    color: #ac2525;
+
+    font-size: 13px;
+
+}
+
+.mensaje-error mat-icon {
+
+    flex-shrink: 0;
+
+}
+
+/* ==========================================
+   POPUP DE IMPORTACION
+========================================== */
+
+.popup-backdrop {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 1500;
+
+    background: rgba(0, 0, 0, .45);
+
+    backdrop-filter: blur(2px);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 20px;
+
+    overflow-y: auto;
+
+}
+
+.popup-card {
+
+    width: 440px;
+
+    max-width: 100%;
+
+    max-height: calc(100dvh - 40px);
+
+    overflow-y: auto;
+
+    box-sizing: border-box;
+
+    background: #ffffff;
+
+    border: 1px solid #ddd;
+
+    border-radius: 0;
+
+    padding: 32px;
+
+    text-align: center;
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, .18);
+
+    animation: aparecer-popup .2s ease;
+
+}
+
+@keyframes aparecer-popup {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(8px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0);
+
+    }
+
+}
+
+/* ICONOS DEL POPUP */
+
+.popup-icono {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    height: 68px;
+
+    margin-bottom: 16px;
+
+}
+
+.popup-icono mat-icon {
+
+    width: 64px;
+
+    height: 64px;
+
+    font-size: 64px;
+
+}
+
+.popup-correcto {
+
+    color: #27854c;
+
+}
+
+.popup-error {
+
+    color: var(--marketplace-rojo);
+
+}
+
+.popup-card h2 {
+
+    margin: 0 0 12px;
+
+    font-size: 23px;
+
+    font-weight: 700;
+
+    color: #222;
+
+}
+
+.popup-mensaje {
+
+    font-size: 14px;
+
+    color: #666;
+
+    line-height: 1.6;
+
+    margin: 0 0 24px;
+
+    overflow-wrap: anywhere;
+
+}
+
+/* INFORMACION DE IMPORTACION */
+
+.popup-informacion {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 16px;
+
+    padding: 20px;
+
+    background: #f6f6f6;
+
+    border: 1px solid #e5e5e5;
+
+    text-align: left;
+
+    margin-bottom: 24px;
+
+}
+
+.popup-dato {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 5px;
+
+}
+
+.popup-dato small {
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    letter-spacing: 1px;
+
+    color: #888;
+
+}
+
+.popup-dato strong {
+
+    font-size: 13px;
+
+    color: #333;
+
+    overflow-wrap: anywhere;
+
+}
+
+.popup-cantidad {
+
+    font-size: 26px !important;
+
+    color: #27854c !important;
+
+}
+
+.popup-boton {
+
+    width: 100%;
+
+}
+
+.popup-aviso {
+
+    font-size: 11px;
+
+    color: #999;
+
+    line-height: 1.5;
+
+}
+
+/* ==========================================
+   TABLET
+========================================== */
+
+@media (max-width: 1100px) {
+
+    .filtros-grid {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+    .buscador {
+
+        grid-column: 1 / -1;
+
+    }
+
+    .empresa-nombre {
+
+        font-size: 15px;
+
+    }
+
+}
+
+/* ==========================================
+   MOVILES
+========================================== */
+
+@media (max-width: 720px) {
+
+    .page-heading {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 16px;
+
+    }
+
+    .page-heading button {
+
+        width: 100%;
+
+    }
+
+    .island {
+
+        padding: 16px;
+
+        margin-bottom: 16px;
+
+    }
+
+    .section-head {
+
+        flex-wrap: wrap;
+
+        align-items: flex-start;
+
+        gap: 12px;
+
+    }
+
+    .section-head h2 {
+
+        font-size: 18px;
+
+    }
+
+    .empresas-grid {
+
+        grid-template-columns: 1fr;
+
+        gap: 12px;
+
+    }
+
+    .empresa-card {
+
+        min-height: 80px;
+
+        padding: 16px;
+
+    }
+
+    .empresa-nombre {
+
+        font-size: 14px;
+
+    }
+
+    .empresa-descripcion {
+
+        font-size: 9px;
+
+    }
+
+    .filtros-grid {
+
+        grid-template-columns: 1fr;
+
+        gap: 8px;
+
+    }
+
+    .buscador {
+
+        grid-column: auto;
+
+    }
+
+    .table-footer {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+    }
+
+    .pagination {
+
+        width: 100%;
+
+        justify-content: space-between;
+
+        gap: 6px;
+
+    }
+
+    .pagination-label {
+
+        font-size: 11px;
+
+    }
+
+    .popup-card {
+
+        padding: 24px;
+
+    }
+
+}
+
+/* ==========================================
+   ACCESIBILIDAD
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .popup-card {
+
+        animation: none;
+
+    }
+
+    .empresa-card,
+    .tabla-pedidos tbody tr {
+
+        transition: none;
+
+    }
+
+}
+
+/* ==========================================
+   REGISTRO DE SERIES
+========================================== */
+
+.input-serie {
+
+    width: 155px;
+
+    height: 36px;
+
+    box-sizing: border-box;
+
+    padding: 8px 10px;
+
+    border: 1px solid #cccccc;
+
+    border-radius: 0;
+
+    background: #ffffff;
+
+    color: #222222;
+
+    font-family: inherit;
+
+    font-size: 12px;
+
+    text-transform: uppercase;
+
+    outline: none;
+
+    transition: border-color .15s ease;
+
+}
+
+.input-serie::placeholder {
+
+    text-transform: none;
+
+    color: #999999;
+
+    font-size: 11px;
+
+}
+
+.input-serie:focus {
+
+    border-color: var(--marketplace-rojo);
+
+}
+
+.input-serie:disabled {
+
+    background: #f5f5f5;
+
+    cursor: not-allowed;
+
+}
+
+.serie-registrada {
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    color: #333333;
+
+    overflow-wrap: anywhere;
+
+}
+
+/* ==========================================
+   ACCIONES DE ENTREGA
+========================================== */
+
+.celda-accion {
+
+    min-width: 120px;
+
+    white-space: nowrap;
+
+}
+
+.boton-entregar {
+
+    min-width: 105px;
+
+    height: 35px;
+
+    border-radius: 0 !important;
+
+    font-size: 12px;
+
+}
+
+.boton-entregar mat-icon {
+
+    font-size: 17px;
+
+    width: 17px;
+
+    height: 17px;
+
+}
+
+.accion-completada,
+.accion-facturada {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+}
+
+.accion-completada {
+
+    color: #27854c;
+
+}
+
+.accion-facturada {
+
+    color: #285ea5;
+
+}
+
+.accion-completada mat-icon,
+.accion-facturada mat-icon {
+
+    width: 18px;
+
+    height: 18px;
+
+    font-size: 18px;
+
+}
+
+/* ==========================================
+   MENSAJE DE ENTREGA EXITOSA
+========================================== */
+
+.mensaje-exito {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 12px 16px;
+
+    margin-bottom: 18px;
+
+    background: #e8f5eb;
+
+    border: 1px solid #bbddc4;
+
+    border-left: 3px solid #27854c;
+
+    color: #21613a;
+
+    font-size: 13px;
+
+}
+
+.mensaje-exito > span {
+
+    flex: 1;
+
+}
+
+.mensaje-exito > mat-icon {
+
+    flex-shrink: 0;
+
+}
+
+/* ==========================================
+   ANCHO DE TABLA ACTUALIZADO
+========================================== */
+
+.tabla-pedidos .celda-serie {
+
+    min-width: 170px;
+
+}
+
+/* ==========================================
+   FACTURACION MASIVA
+========================================== */
+
+.facturacion-barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #666;
+}
+
+/* COLUMNA DE SELECCION */
+
+.tabla-pedidos .celda-check {
+    width: 44px;
+    min-width: 44px;
+    text-align: center;
+}
+
+.celda-check input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    vertical-align: middle;
+    accent-color: var(--marketplace-rojo, #c8102e);
+    cursor: pointer;
+}
+
+.celda-check input:disabled {
+    cursor: not-allowed;
+}
+
+/* ANCHO ACTUALIZADO */
+
+/* RESPONSIVE */
+
+/* ==========================================
+   FILTROS POR FECHA DE COMPRA
+========================================== */
+
+.filtros-compra-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 0 16px;
+
+    align-items: start;
+
+    margin-top: 0;
+
+}
+
+.filtros-compra-grid mat-form-field {
+
+    width: 100%;
+
+    min-width: 0;
+
+}
+
+/* ==========================================
+   RESPONSIVE - FILTROS DE COMPRA
+========================================== */
+
+@media (max-width: 1100px) {
+
+    .filtros-compra-grid {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+}
+
+@media (max-width: 720px) {
+
+    .filtros-compra-grid {
+
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 8px;
+
+    }
+
+}
+
+/* ==========================================
+   PRECIO UNITARIO MARKETPLACE
+========================================== */
+
+.tabla-pedidos th.columna-precio {
+
+    text-align: right;
+
+}
+
+.tabla-pedidos td.celda-precio {
+
+    min-width: 105px;
+
+    white-space: nowrap;
+
+    text-align: right;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+    color: #222222;
+
+}
+
+/* ==========================================
+   ACCIONES DEL ENCABEZADO MARKETPLACE
+========================================== */
+
+.acciones-encabezado {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: flex-end;
+
+    gap: 12px;
+
+    flex-shrink: 0;
+
+}
+
+.acciones-encabezado button {
+
+    white-space: nowrap;
+
+    border-radius: 0 !important;
+
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 720px) {
+
+    .acciones-encabezado {
+
+        width: 100%;
+
+        display: grid;
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 10px;
+
+    }
+
+    .acciones-encabezado button {
+
+        width: 100%;
+
+        font-size: 12px;
+
+    }
+
+}
+
+@media (max-width: 400px) {
+
+    .acciones-encabezado {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}
+
+/* ==========================================
+   SELECCION MULTIPLE Y ELIMINACION LOGICA
+========================================== */
+
+.acciones-seleccion {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.acciones-seleccion button {
+    border-radius: 0 !important;
+    white-space: nowrap;
+}
+
+.boton-eliminar-pedidos {
+    min-height: 40px;
+    border-radius: 0 !important;
+    white-space: nowrap;
+}
+
+.boton-eliminar-pedidos:not(:disabled) {
+    background: var(--marketplace-rojo) !important;
+    color: #ffffff !important;
+}
+
+.boton-eliminar-pedidos:hover:not(:disabled) {
+    background: #a50d26 !important;
+}
+
+.boton-eliminar-pedidos:disabled {
+    background: #e5e5e5 !important;
+    color: #666666 !important;
+    cursor: not-allowed;
+}
+
+/* POPUP DE ELIMINACION */
+
+.popup-eliminar {
+    width: 480px;
+}
+
+.popup-eliminar .popup-informacion {
+    margin-bottom: 20px;
+}
+
+.cantidad-eliminar {
+    font-size: 26px !important;
+    color: var(--marketplace-rojo) !important;
+}
+
+.campo-motivo {
+    width: 100%;
+    text-align: left;
+}
+
+.aviso-eliminacion {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    margin: 10px 0 20px;
+    background: #f6f6f6;
+    border: 1px solid #dedede;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #666666;
+    text-align: left;
+}
+
+.aviso-eliminacion mat-icon {
+    flex-shrink: 0;
+    color: #777777;
+}
+
+.popup-eliminar .mensaje-error {
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.popup-acciones-eliminar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+}
+
+.popup-acciones-eliminar button {
+    border-radius: 0 !important;
+}
+
+.acciones-seleccion button:focus-visible,
+.popup-acciones-eliminar button:focus-visible,
+.celda-check input:focus-visible {
+    outline: 2px solid var(--marketplace-rojo);
+    outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+    .acciones-seleccion {
+        width: 100%;
+    }
+
+    .acciones-seleccion button {
+        flex: 1 1 auto;
+        font-size: 12px;
+    }
+
+    .popup-eliminar {
+        padding: 22px;
+    }
+
+    .popup-acciones-eliminar {
+        flex-direction: column-reverse;
+    }
+
+    .popup-acciones-eliminar button {
+        width: 100%;
+    }
+}
+
+
+/* ==========================================
+   POPUP DE CONFIRMACION DE ENTREGA
+========================================== */
+.popup-entrega { width: 600px; text-align: left; font-family: 'Questrial', sans-serif; }
+.popup-entrega-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #dedede; margin-bottom: 16px; padding-bottom: 12px; }
+.popup-entrega-cabecera h2 { margin: 0; font-size: 20px; color: #222; }
+.popup-entrega-cabecera button { flex-shrink: 0; }
+.popup-entrega-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 16px; }
+.popup-entrega-articulo { grid-column: 1 / -1; }
+.popup-entrega .popup-dato strong { color: #222; }
+.popup-entrega .popup-entrega-serie { font-size: 17px; }
+.popup-entrega-aviso { font-size: 13px; color: #222; line-height: 1.6; margin: 0 0 18px; }
+.popup-entrega .mensaje-error { overflow-wrap: anywhere; }
+.popup-entrega-acciones { border-top: 1px solid #dedede; padding-top: 16px; }
+@media (max-width: 720px) {
+    .popup-entrega { padding: 20px; }
+    .popup-entrega-datos { grid-template-columns: minmax(0, 1fr); }
+    .popup-entrega-cabecera h2 { font-size: 18px; }
+}
+
+
+/* POPUP DE FACTURACION */
+.popup-facturacion { width: 820px; }
+.facturacion-tabla-wrap { overflow: auto; max-height: 38vh; margin-bottom: 18px; border: 1px solid #dedede; }
+.facturacion-tabla { width: 100%; min-width: 540px; border-collapse: collapse; text-align: left; font-size: 12px; }
+.facturacion-tabla th { background: #252525; color: #fff; padding: 10px; position: sticky; top: 0; }
+.facturacion-tabla td { padding: 10px; border-bottom: 1px solid #dedede; color: #222; overflow-wrap: anywhere; }
+.facturacion-tabla tr:nth-child(even) { background: #f6f6f6; }
+.facturacion-tabla th:last-child, .facturacion-tabla td:last-child { text-align: right; white-space: nowrap; }
+
+/* Ripley PE: empresa fija y cantidades */
+.empresas-grid { grid-template-columns: minmax(0, 1fr); }
+.empresa-card { cursor: default; }
+.celda-cantidad { text-align: center; white-space: nowrap; }
+
+/* CLIENTE RIPLEY */
+.tabla-pedidos { min-width: 1750px; }
+.celda-cliente { min-width: 175px; max-width: 235px; }
+.cliente-info { display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.cliente-info strong { font-size: 12px; font-weight: 700; color: #222; }
+.cliente-info small { font-size: 11px; color: #666; font-variant-numeric: tabular-nums; }
+
+/* AJUSTE DEL ANCHO DE LA TABLA RIPLEY */
+
+.table-wrap {
+    width: 100%;
+    box-sizing: border-box;
+    overflow-x: auto;
+}
+
+.tabla-pedidos {
+    width: 100%;
+    min-width: 1550px;
+}
