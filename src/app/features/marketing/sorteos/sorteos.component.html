@@ -1,0 +1,656 @@
+<div class="sorteos-page">
+
+    <!-- ENCABEZADO -->
+<section class="page-header">
+    <div class="page-header__info">
+        <div class="page-header__eyebrow">
+            CONTROL INTERNO / MARKETING
+        </div>
+
+        <h1 class="page-header__title">
+            Sorteos y ruleta
+        </h1>
+
+        <p class="page-header__desc">
+            Gestiona los sorteos y participantes de CHARATEC.
+        </p>
+    </div>
+
+    <div class="page-header__actions">
+        <button type="button" class="btn-nuevo-sorteo">
+            + Nuevo sorteo
+        </button>
+    </div>
+</section>
+
+    <!-- MENSAJE DE ERROR -->
+
+    @if (mensajeError()) {
+
+        <div class="alert-error">
+
+            {{ mensajeError() }}
+
+        </div>
+
+    }
+
+
+    <!-- CONFIGURACIÓN -->
+
+    <section class="config-panel">
+
+        <div class="config-grid">
+
+            <!-- NOMBRE DEL SORTEO -->
+
+            <div class="form-group nombre-group">
+
+                <label>Nombre del sorteo</label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    [value]="sorteoActual()?.nombre || ''"
+                    placeholder="Sin sorteo registrado"
+                    readonly>
+
+            </div>
+
+
+            <!-- DURACIÓN -->
+
+            <div class="form-group duracion-group">
+
+                <label>Duración (segundos)</label>
+
+                <div class="input-action">
+
+                    <input
+                        type="number"
+                        class="form-control"
+                        min="1"
+                        max="3600"
+                        [ngModel]="duracionSegundos()"
+                        (ngModelChange)="duracionSegundos.set($event)"
+                        [disabled]="!sorteoActual() || ocupado()">
+
+                    <button
+                        type="button"
+                        class="btn btn-save"
+                        [disabled]="!sorteoActual() || ocupado()"
+                        (click)="guardarDuracion()">
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2">
+
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z" />
+
+                            <path d="M17 21v-8H7v8M7 3v5h10" />
+
+                        </svg>
+
+                        Guardar
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- ACCIONES -->
+
+            <div class="form-group acciones-group">
+
+                <label>Acciones</label>
+
+                <div class="acciones-list">
+
+
+                    <!-- IMPORTAR EXCEL -->
+
+                    <input
+                        #excelInput
+                        type="file"
+                        accept=".xlsx,.xls"
+                        hidden
+                        (change)="importarExcel($event)">
+
+                    <button
+                        type="button"
+                        class="btn btn-excel"
+                        [disabled]="!sorteoActual() || ocupado()"
+                        (click)="excelInput.click()">
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2">
+
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+
+                            <path d="M14 2v6h6M9 12l6 6m0-6-6 6" />
+
+                        </svg>
+
+                        Importar
+
+                    </button>
+
+
+                    <!-- LIMPIAR RULETA -->
+
+                    <button
+                        type="button"
+                        class="btn btn-clean"
+                        [disabled]="!sorteoActual() || ocupado() || !totalParticipantes()"
+                        (click)="limpiarRuleta()">
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2">
+
+                            <path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8" />
+
+                        </svg>
+
+                        Limpiar
+
+                    </button>
+
+
+                    <!-- ELIMINAR SORTEO -->
+
+                    <button
+                        type="button"
+                        class="btn btn-delete"
+                        [disabled]="!sorteoActual() || ocupado()"
+                        (click)="eliminarSorteo()">
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2">
+
+                            <path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+
+                        </svg>
+
+                        Eliminar
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ESTADO DE CARGA -->
+
+    @if (cargando() || procesando()) {
+
+        <div class="loading-message">
+
+            <span class="loading-spinner"></span>
+
+            Procesando información...
+
+        </div>
+
+    }
+
+
+    <!-- PANEL PRINCIPAL DE LA RULETA -->
+
+    <section #panelRuleta class="ruleta-panel">
+
+        <div class="ruleta-header">
+
+            <h2>
+
+                {{ sorteoActual()?.nombre || 'RULETA DE SORTEOS' }}
+
+            </h2>
+
+            <button
+                type="button"
+                class="btn-fullscreen"
+                title="Pantalla completa"
+                aria-label="Pantalla completa"
+                (click)="pantallaCompleta()">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2">
+
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" />
+
+                </svg>
+
+            </button>
+
+        </div>
+
+
+        <!-- RULETA -->
+
+        <div class="ruleta-body">
+
+            <div class="ruleta-wrapper">
+
+                <!-- FLECHA SUPERIOR -->
+
+                <div class="ruleta-flecha"></div>
+
+
+                <!-- CANVAS -->
+
+                <canvas
+                    #ruletaCanvas
+                    class="ruleta-canvas"
+                    width="1000"
+                    height="1000">
+
+                </canvas>
+
+
+<!-- LOGO CENTRAL -->
+
+<div class="ruleta-centro">
+    <img
+        src="/logo_charatec.png"
+        alt="CHARATEC"
+        draggable="false">
+</div>
+
+            </div>
+
+
+            <!-- BOTÓN GIRAR -->
+
+            <button
+                type="button"
+                class="btn-girar"
+                [disabled]="!puedeGirar()"
+                (click)="girarRuleta()">
+
+                @if (girando()) {
+
+                    <span class="girar-spinner"></span>
+
+                    GIRANDO RULETA...
+
+                } @else {
+
+                    <svg viewBox="0 0 24 24"
+                        fill="currentColor">
+
+                        <path d="M8 5v14l11-7Z" />
+
+                    </svg>
+
+                    GIRAR RULETA
+
+                }
+
+            </button>
+
+
+            <!-- INFORMACIÓN DEL TIEMPO -->
+
+            <div class="ruleta-info">
+
+                @if (girando()) {
+
+                    <span class="tiempo-restante">
+
+                        Tiempo restante:
+
+                        <strong>
+                            {{ tiempoRestante() }} segundos
+                        </strong>
+
+                    </span>
+
+                } @else {
+
+                    <span>
+
+                        Duración:
+
+                        <strong>
+                            {{ sorteoActual()?.duracion_segundos || 20 }} segundos
+                        </strong>
+
+                    </span>
+
+                }
+
+            </div>
+
+        </div>
+
+
+        <!-- POPUP DEL GANADOR -->
+
+        @if (mostrarGanador() && ganador()) {
+
+            <div class="ganador-overlay">
+
+                <div class="ganador-popup">
+
+                    <div class="ganador-trofeo">
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8">
+
+                            <path d="M8 21h8M12 17v4M7 4h10v7a5 5 0 0 1-10 0ZM7 6H3v2a4 4 0 0 0 4 4M17 6h4v2a4 4 0 0 1-4 4" />
+
+                        </svg>
+
+                    </div>
+
+                    <div class="ganador-etiqueta">
+
+                        GANADOR DEL SORTEO
+
+                    </div>
+
+                    <h2>¡FELICIDADES!</h2>
+
+                    <div class="ganador-nombre">
+
+                        {{ ganador()?.nombre_completo }}
+
+                    </div>
+
+                    <p>
+
+                        Gracias por participar en nuestro sorteo CHARATEC.
+
+                    </p>
+
+                    <button
+                        type="button"
+                        class="btn btn-primary btn-cerrar-ganador"
+                        (click)="cerrarGanador()">
+
+                        Cerrar
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        }
+
+    </section>
+
+
+    <!-- LISTADO DE PARTICIPANTES -->
+
+    <section class="participantes-panel">
+
+        <div class="participantes-header">
+
+            <h2>Listado de participantes</h2>
+
+            <span class="participantes-total">
+
+                Total: {{ totalParticipantes() }}
+
+            </span>
+
+        </div>
+
+        @if (participantes().length > 0) {
+
+            <div class="participantes-grid">
+
+                @for (
+                    participante of participantes();
+                    track participante.id;
+                    let i = $index
+                ) {
+
+                    <div class="participante-card">
+
+                        <span class="participante-numero">
+
+                            {{ totalParticipantes() - i }}
+
+                        </span>
+
+                        <span class="participante-nombre">
+
+                            {{ participante.nombre_completo }}
+
+                        </span>
+
+                    </div>
+
+                }
+
+            </div>
+
+        } @else {
+
+            <div class="participantes-vacio">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5">
+
+                    <circle cx="9" cy="7" r="4" />
+
+                    <path d="M2 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3M17 4a4 4 0 0 1 0 8M22 21v-3a5 5 0 0 0-4-5" />
+
+                </svg>
+
+                <strong>No hay participantes registrados</strong>
+
+                <p>
+
+                    Importa un archivo Excel para comenzar.
+
+                </p>
+
+            </div>
+
+        }
+
+    </section>
+
+
+    <!-- FIRMA DEL DESARROLLADOR -->
+
+    <div class="firma-desarrollador">
+
+        blazsnkdev
+
+    </div>
+
+
+    <!-- MODAL NUEVO SORTEO -->
+
+    @if (mostrarNuevoSorteo()) {
+
+        <div class="modal-overlay">
+
+            <div class="modal-card">
+
+                <div class="modal-header">
+
+                    <h2>Nuevo sorteo</h2>
+
+                    <button
+                        type="button"
+                        class="modal-close"
+                        aria-label="Cerrar"
+                        [disabled]="procesando()"
+                        (click)="cerrarNuevoSorteo()">
+
+                        ×
+
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="form-group">
+
+                        <label>Nombre del sorteo</label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            placeholder="Ingrese el nombre del sorteo"
+                            [ngModel]="nombreSorteo()"
+                            (ngModelChange)="nombreSorteo.set($event)"
+                            (keydown.enter)="crearSorteo()"
+                            [disabled]="procesando()"
+                            maxlength="150">
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        [disabled]="procesando()"
+                        (click)="cerrarNuevoSorteo()">
+
+                        Cancelar
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        [disabled]="procesando() || !nombreSorteo().trim()"
+                        (click)="crearSorteo()">
+
+                        Crear sorteo
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    }
+
+
+    <!-- POPUP GENERAL DE NOTIFICACIONES -->
+
+    @if (mostrarPopup()) {
+
+        <div class="popup-overlay">
+
+            <div
+                class="popup-card"
+                [class.popup-exito]="popupTipo() === 'exito'"
+                [class.popup-error]="popupTipo() === 'error'"
+                [class.popup-confirmacion]="popupTipo() === 'confirmacion'">
+
+                <div class="popup-icon">
+
+                    @if (popupTipo() === 'exito') {
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2">
+
+                            <circle cx="12" cy="12" r="10" />
+
+                            <path d="m8 12 3 3 5-6" />
+
+                        </svg>
+
+                    } @else if (popupTipo() === 'error') {
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2">
+
+                            <circle cx="12" cy="12" r="10" />
+
+                            <path d="m9 9 6 6m0-6-6 6" />
+
+                        </svg>
+
+                    } @else {
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2">
+
+                            <circle cx="12" cy="12" r="10" />
+
+                            <path d="M12 7v6M12 16v1" />
+
+                        </svg>
+
+                    }
+
+                </div>
+
+                <h2>{{ popupTitulo() }}</h2>
+
+                <p>{{ popupMensaje() }}</p>
+
+                <div class="popup-actions">
+
+                    @if (popupTipo() === 'confirmacion') {
+
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            (click)="responderPopup(false)">
+
+                            Cancelar
+
+                        </button>
+
+                    }
+
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        (click)="responderPopup(true)">
+
+                        {{ popupBoton() }}
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    }
+
+</div>

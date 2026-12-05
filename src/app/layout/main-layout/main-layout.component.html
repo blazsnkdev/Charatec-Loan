@@ -2,35 +2,53 @@
 
     <div class="nav-inner">
 
-        <!-- ==================================
-             LOGO CORPORATIVO
-        =================================== -->
+        <!-- LOGO CORPORATIVO -->
 
         <div class="logo-slot">
 
-            <img src="/logo_web_charatec.png" alt="Corporación Charatec" class="brand-logo" />
+            <img
+                src="/logo_web_charatec.png"
+                alt="CHARATEC"
+                class="brand-logo" />
 
         </div>
 
 
-        <!-- ==================================
-             MENU DE NAVEGACION
-        =================================== -->
+        <!-- MENU DE NAVEGACION -->
 
         <div class="nav-links">
 
 
             <!-- MENU DE MOVIMIENTOS -->
 
-            <button mat-button class="nav-ventas" [class.nav-ventas-active]="movimientosActivo"
-                [matMenuTriggerFor]="menuMovimientos">
+            @if (esMarketing) {
 
-                Movimientos
+                <button
+                    mat-button
+                    class="nav-ventas"
+                    (click)="abrirAccesoRestringido('Movimientos')">
 
-                <span class="nav-arrow">▾</span>
+                    Movimientos
 
-            </button>
+                    <span class="nav-arrow">▾</span>
 
+                </button>
+
+            } @else {
+
+                <button
+                    mat-button
+                    class="nav-ventas"
+                    [class.nav-ventas-active]="movimientosActivo"
+                    [matMenuTriggerFor]="menuMovimientos">
+
+                    Movimientos
+
+                    <span class="nav-arrow">▾</span>
+
+                </button>
+
+            }
 
             <mat-menu #menuMovimientos="matMenu">
 
@@ -51,15 +69,34 @@
 
             <!-- MENU DE VENTAS -->
 
-            <button mat-button class="nav-ventas" [class.nav-ventas-active]="ventasActivo"
-                [matMenuTriggerFor]="menuVentas">
+            @if (esMarketing) {
 
-                Ventas
+                <button
+                    mat-button
+                    class="nav-ventas"
+                    (click)="abrirAccesoRestringido('Ventas')">
 
-                <span class="nav-arrow">▾</span>
+                    Ventas
 
-            </button>
+                    <span class="nav-arrow">▾</span>
 
+                </button>
+
+            } @else {
+
+                <button
+                    mat-button
+                    class="nav-ventas"
+                    [class.nav-ventas-active]="ventasActivo"
+                    [matMenuTriggerFor]="menuVentas">
+
+                    Ventas
+
+                    <span class="nav-arrow">▾</span>
+
+                </button>
+
+            }
 
             <mat-menu #menuVentas="matMenu">
 
@@ -75,7 +112,10 @@
 
                 </button>
 
-                <button mat-menu-item routerLink="/ventas" [queryParams]="{ estado: 'PENDIENTE' }">
+                <button
+                    mat-menu-item
+                    routerLink="/ventas"
+                    [queryParams]="{ estado: 'PENDIENTE' }">
 
                     Entregas pendientes
 
@@ -86,31 +126,86 @@
 
             <!-- MENU DE MARKETPLACE -->
 
-            <button mat-button class="nav-ventas" [class.nav-ventas-active]="marketplaceActivo"
-                [matMenuTriggerFor]="menuMarketplace">
+            @if (esMarketing) {
 
-                Marketplace
+                <button
+                    mat-button
+                    class="nav-ventas"
+                    (click)="abrirAccesoRestringido('Marketplace')">
 
-                <span class="nav-arrow">▾</span>
+                    Marketplace
 
-            </button>
+                    <span class="nav-arrow">▾</span>
 
+                </button>
+
+            } @else {
+
+                <button
+                    mat-button
+                    class="nav-ventas"
+                    [class.nav-ventas-active]="marketplaceActivo"
+                    [matMenuTriggerFor]="menuMarketplace">
+
+                    Marketplace
+
+                    <span class="nav-arrow">▾</span>
+
+                </button>
+
+            }
 
             <mat-menu #menuMarketplace="matMenu">
 
-                <button mat-menu-item routerLink="/marketplace/seller">
+                <button
+                    mat-menu-item
+                    routerLink="/marketplace/seller">
 
                     Seller Center
 
                 </button>
 
-                <button mat-menu-item routerLink="/marketplace/mercadolibre">
+                <button
+                    mat-menu-item
+                    routerLink="/marketplace/mercadolibre">
 
                     Mercado Libre
 
                 </button>
-                <button mat-menu-item routerLink="/marketplace/ripley">
-                    Ripley 
+
+                <button
+                    mat-menu-item
+                    routerLink="/marketplace/ripley">
+
+                    Ripley
+
+                </button>
+
+            </mat-menu>
+
+
+            <!-- MENU DE MARKETING -->
+
+            <button
+                mat-button
+                class="nav-ventas"
+                [class.nav-ventas-active]="marketingActivo"
+                [matMenuTriggerFor]="menuMarketing">
+
+                Marketing
+
+                <span class="nav-arrow">▾</span>
+
+            </button>
+
+            <mat-menu #menuMarketing="matMenu">
+
+                <button
+                    mat-menu-item
+                    routerLink="/marketing/sorteos">
+
+                    Sorteos y ruleta
+
                 </button>
 
             </mat-menu>
@@ -118,31 +213,56 @@
 
             <!-- MENU DE ADMINISTRACION -->
 
-            <button mat-button class="nav-ventas" [class.nav-ventas-active]="administracionActiva"
-                [matMenuTriggerFor]="menuAdministracion">
+            @if (esMarketing) {
 
-                Administración
+                <button
+                    mat-button
+                    class="nav-ventas"
+                    (click)="abrirAccesoRestringido('Administración')">
 
-                <span class="nav-arrow">▾</span>
+                    Administración
 
-            </button>
+                    <span class="nav-arrow">▾</span>
 
+                </button>
+
+            } @else {
+
+                <button
+                    mat-button
+                    class="nav-ventas"
+                    [class.nav-ventas-active]="administracionActiva"
+                    [matMenuTriggerFor]="menuAdministracion">
+
+                    Administración
+
+                    <span class="nav-arrow">▾</span>
+
+                </button>
+
+            }
 
             <mat-menu #menuAdministracion="matMenu">
 
-                <button mat-menu-item routerLink="/administracion/graficos">
+                <button
+                    mat-menu-item
+                    routerLink="/administracion/graficos">
 
                     Gráficos y estadísticas
 
                 </button>
 
-                <button mat-menu-item routerLink="/administracion/reportes">
+                <button
+                    mat-menu-item
+                    routerLink="/administracion/reportes">
 
                     Generar reportes
 
                 </button>
 
-                <button mat-menu-item routerLink="/administracion/exportar">
+                <button
+                    mat-menu-item
+                    routerLink="/administracion/exportar">
 
                     Exportación general
 
@@ -159,7 +279,6 @@
 
             </button>
 
-
         </div>
 
     </div>
@@ -167,9 +286,7 @@
 </header>
 
 
-<!-- ==========================================
-     CONTENIDO PRINCIPAL
-========================================== -->
+<!-- CONTENIDO PRINCIPAL -->
 
 <main class="workspace">
 
@@ -177,6 +294,78 @@
 
 </main>
 
+
+<!-- FIRMA DEL DESARROLLADOR -->
+
 <div class="firma-desarrollador">
+
     blazsnkdev
+
 </div>
+
+
+<!-- POPUP DE ACCESO RESTRINGIDO -->
+
+@if (mostrarAccesoRestringido()) {
+
+    <div class="acceso-overlay">
+
+        <div
+            class="acceso-popup"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="acceso-titulo">
+
+            <div class="acceso-icono">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+
+                    <path d="M12 8v5M12 17h.01" />
+
+                </svg>
+
+            </div>
+
+            <h2 id="acceso-titulo">
+
+                Acceso restringido
+
+            </h2>
+
+            <p>
+
+                El usuario de <strong>Marketing</strong>
+                no tiene acceso al módulo de
+                <strong>{{ moduloRestringido() }}</strong>.
+
+            </p>
+
+            <div class="acceso-detalle">
+
+                Comuníquese con el administrador del sistema
+                si necesita permisos adicionales.
+
+            </div>
+
+            <button
+                type="button"
+                class="acceso-boton"
+                (click)="cerrarAccesoRestringido()">
+
+                Aceptar
+
+            </button>
+
+        </div>
+
+    </div>
+
+}

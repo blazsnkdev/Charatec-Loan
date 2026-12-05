@@ -1,5 +1,4 @@
-
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 
 import {
     Router,
@@ -11,7 +10,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 
 import { AuthService } from '../../core/services/auth.service';
-
 
 @Component({
 
@@ -27,7 +25,6 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class MainLayoutComponent {
 
-
     // ==========================================
     // SERVICIOS
     // ==========================================
@@ -35,6 +32,37 @@ export class MainLayoutComponent {
     private readonly a = inject(AuthService);
 
     private readonly r = inject(Router);
+
+
+    // ==========================================
+    // CONTROL DE PERMISOS
+    // ==========================================
+
+    readonly mostrarAccesoRestringido = signal(false);
+
+    readonly moduloRestringido = signal('');
+
+    get esMarketing(): boolean {
+
+        return this.a.esMarketing();
+
+    }
+
+    abrirAccesoRestringido(modulo: string): void {
+
+        this.moduloRestringido.set(modulo);
+
+        this.mostrarAccesoRestringido.set(true);
+
+    }
+
+    cerrarAccesoRestringido(): void {
+
+        this.mostrarAccesoRestringido.set(false);
+
+        this.moduloRestringido.set('');
+
+    }
 
 
     // ==========================================
@@ -80,6 +108,24 @@ export class MainLayoutComponent {
     get marketplaceActivo(): boolean {
 
         return this.r.isActive('/marketplace', {
+
+            paths: 'subset',
+            queryParams: 'ignored',
+            fragment: 'ignored',
+            matrixParams: 'ignored'
+
+        });
+
+    }
+
+
+    // ==========================================
+    // MODULO DE MARKETING ACTIVO
+    // ==========================================
+
+    get marketingActivo(): boolean {
+
+        return this.r.isActive('/marketing', {
 
             paths: 'subset',
             queryParams: 'ignored',

@@ -164,7 +164,22 @@ export const routes: Routes = [
                         .then(m => m.DetalleComponent)
             },
 
+// ==================================
+// MODULO DE MARKETING
+// ==================================
 
+{
+    path: 'marketing',
+    pathMatch: 'full',
+    redirectTo: 'marketing/sorteos'
+},
+
+{
+    path: 'marketing/sorteos',
+    loadComponent: () =>
+        import('./features/marketing/sorteos/sorteos.component')
+            .then(m => m.SorteosComponent)
+},
             // ==================================
             // MODULO DE ADMINISTRACION
             // ==================================
