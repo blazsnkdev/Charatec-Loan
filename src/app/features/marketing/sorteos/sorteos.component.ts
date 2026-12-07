@@ -126,10 +126,6 @@ export class SorteosComponent implements OnInit, OnDestroy {
 
   private destruido = false;
 
-  // ==========================================
-  // COLORES PASTEL
-  // ==========================================
-
   private readonly colores = [
 
     '#F8BBD0', '#BBDEFB', '#C8E6C9',
@@ -148,10 +144,6 @@ export class SorteosComponent implements OnInit, OnDestroy {
     '#E9F7EF'
 
   ];
-
-  // ==========================================
-  // CICLO DE VIDA
-  // ==========================================
 
   ngOnInit(): void {
 
@@ -1026,10 +1018,6 @@ export class SorteosComponent implements OnInit, OnDestroy {
 
   }
 
-  // ==========================================
-  // NUMERO ALEATORIO SIN SESGO
-  // ==========================================
-
   private numeroAleatorio(maximo: number): number {
 
     if (
@@ -1060,10 +1048,6 @@ export class SorteosComponent implements OnInit, OnDestroy {
     return valores[0] % maximo;
 
   }
-
-  // ==========================================
-  // GIRAR RULETA
-  // ==========================================
 
   girarRuleta(): void {
 
