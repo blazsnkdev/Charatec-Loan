@@ -712,6 +712,49 @@ export class ExportacionService {
     // HOJA DE RESUMEN DEL REPORTE
     // ==========================================
 
+    private hojaUnidades(reporte: ResultadoReporte): HojaExportacion {
+        const unidades = reporte.unidades || [];
+        const marketplace = reporte.modulo === 'PEDIDOS';
+        const empresa = marketplace && reporte.filtros.canal === 'SAGA FALABELLA';
+        const fecha = (v: string | null) => v ? formatoFechaReporte(v) : '';
+        const columnas: ColumnaExcel[] = marketplace ? [
+            { titulo: 'N.º', ancho: 10 },
+            { titulo: 'SKU', ancho: 18 },
+            { titulo: 'Fecha de compra', ancho: 26 },
+            { titulo: 'N.º pedido', ancho: 26 },
+            ...(empresa ? [{ titulo: 'Empresa', ancho: 30 }] : []),
+            { titulo: 'Artículo', ancho: 85 },
+            { titulo: 'Serie', ancho: 30 },
+            { titulo: 'Fecha de envío', ancho: 26 },
+            { titulo: 'Estado', ancho: 18 }
+        ] : [
+            { titulo: 'N.º', ancho: 10 },
+            { titulo: 'N.º venta', ancho: 16 },
+            { titulo: 'Canal', ancho: 20 },
+            { titulo: 'Fecha de venta', ancho: 20 },
+            { titulo: 'Artículo', ancho: 85 },
+            { titulo: 'Serie', ancho: 30 },
+            { titulo: 'Fecha de entrega', ancho: 26 },
+            { titulo: 'Estado de pago', ancho: 20 },
+            { titulo: 'Estado', ancho: 18 },
+            { titulo: 'Precio unitario S/', ancho: 22, monetaria: true }
+        ];
+        const filas: Celda[][] = unidades.map(u => marketplace ? [
+            u.correlativo, String(u.sku || ''), fecha(u.fecha_venta),
+            String(u.numero_operacion), ...(empresa ? [u.empresa] : []),
+            u.articulo, String(u.serie || ''), fecha(u.fecha_envio), u.estado
+        ] : [
+            u.correlativo, String(u.numero_operacion), u.canal,
+            fecha(u.fecha_venta), u.articulo, String(u.serie || ''),
+            fecha(u.fecha_entrega), u.estado_pago, u.estado, u.precio_unitario
+        ]);
+        const activas = unidades.filter(u => u.estado !== 'CANCELADO');
+        const totales: Celda[] = columnas.map(() => '');
+        totales[0] = 'TOTAL';
+        if (!marketplace) totales[totales.length - 1] = this.sumar(activas.filter(u => u.precio_unitario != null).map(u => Number(u.precio_unitario)));
+        return { nombre: 'Unidades', columnas, filas, ...(!marketplace ? { totales } : {}) };
+    }
+
     private hojaResumen(
 
         reporte: ResultadoReporte
@@ -746,6 +789,26 @@ export class ExportacionService {
 
         ];
 
+
+        if (reporte.filtros.modalidad === 'UNIDADES' &&
+            (reporte.modulo === 'VENTAS' || reporte.modulo === 'PEDIDOS')) {
+            const unidades = reporte.unidades || [];
+            const activas = unidades.filter(u => u.estado !== 'CANCELADO');
+            if (reporte.modulo === 'PEDIDOS') {
+                filas.splice(4, 2,
+                    ['Empresa', reporte.filtros.empresa || 'TODAS'],
+                    ['Plataforma', reporte.filtros.canal || 'SAGA FALABELLA']);
+            }
+            filas[7] = ['Unidades consultadas', unidades.length];
+            filas.push(
+                ['Métrica', 'Unidades registradas'],
+                ['Unidades no canceladas', activas.length],
+                ['Unidades canceladas', unidades.length - activas.length],
+                ['Unidades no canceladas sin precio', activas.filter(u => u.precio_unitario == null).length],
+                ['Importe total conocido PEN (no cancelados)', this.sumar(activas.filter(u => u.precio_unitario != null).map(u => Number(u.precio_unitario)))]
+            );
+            return { nombre: 'Resumen', columnas: [{ titulo: 'Concepto', ancho: 55 }, { titulo: 'Valor', ancho: 45 }], filas };
+        }
 
         if (reporte.modulo === 'PEDIDOS') {
             const pedidos = (reporte.pedidos || []).filter(p => !p.eliminado);
@@ -1275,6 +1338,14 @@ export class ExportacionService {
         reporte: ResultadoReporte
 
     ): Promise<void> {
+        if (reporte.filtros.modalidad === 'UNIDADES' &&
+            (reporte.modulo === 'VENTAS' || reporte.modulo === 'PEDIDOS')) {
+            if (!reporte.unidades?.length) throw new Error('No existen unidades para exportar.');
+            const canal = (reporte.filtros.canal || 'TODOS').replace(/[^a-zA-Z0-9]+/g, '_');
+            await this.descargarExcel([this.hojaResumen(reporte), this.hojaUnidades(reporte)],
+                `CHARATEC_REPORTE_${reporte.modulo}_${canal}_UNIDADES_${fechaActualPeru()}`);
+            return;
+        }
         if (reporte.modulo === 'PEDIDOS') {
             const pedidos = (reporte.pedidos || []).filter(p => !p.eliminado);
             reporte = { ...reporte, pedidos, cantidad: pedidos.length };

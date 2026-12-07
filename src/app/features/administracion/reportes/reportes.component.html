@@ -1,8 +1,3 @@
-
-<!-- ==========================================
-     ENCABEZADO
-========================================== -->
-
 <div class="page-heading">
 
     <div>
@@ -46,11 +41,7 @@
 
         </div>
 
-        <button
-            mat-stroked-button
-            type="button"
-            (click)="limpiarFiltros()"
-            [disabled]="bloqueado">
+        <button mat-stroked-button type="button" (click)="limpiarFiltros()" [disabled]="bloqueado">
 
             Limpiar filtros
 
@@ -70,19 +61,16 @@
 
                 <mat-label>Módulo</mat-label>
 
-                <mat-select
-                    name="modulo"
-                    [(ngModel)]="filtros.modulo"
-                    (selectionChange)="cambiarModulo()"
+                <mat-select name="modulo" [(ngModel)]="filtros.modulo" (selectionChange)="cambiarModulo()"
                     [disabled]="bloqueado">
 
                     @for(m of modulos; track m.valor) {
 
-                        <mat-option [value]="m.valor">
+                    <mat-option [value]="m.valor">
 
-                            {{ m.nombre }}
+                        {{ m.nombre }}
 
-                        </mat-option>
+                    </mat-option>
 
                     }
 
@@ -92,62 +80,62 @@
 
 
             @if(esPedidos) {
-                <mat-form-field appearance="outline">
-                    <mat-label>Plataforma</mat-label>
-                    <mat-select name="canal" [(ngModel)]="filtros.canal"
-                        (selectionChange)="cambiarPlataforma()" [disabled]="bloqueado">
-                        @for(p of plataformasMarketplace; track p) {
-                            <mat-option [value]="p">{{ p }}</mat-option>
-                        }
-                    </mat-select>
-                </mat-form-field>
-                <mat-form-field appearance="outline">
-                    <mat-label>Empresa</mat-label>
-                    <mat-select name="empresa" [(ngModel)]="filtros.empresa"
-                        (selectionChange)="invalidarResultado()" [disabled]="bloqueado || empresaFija">
-                        @if(!empresaFija) {
-                            <mat-option value="">TODAS LAS EMPRESAS</mat-option>
-                        }
-                        @for(e of empresasMarketplace; track e) {
-                            <mat-option [value]="e">{{ e }}</mat-option>
-                        }
-                    </mat-select>
-                </mat-form-field>
+            <mat-form-field appearance="outline">
+                <mat-label>Plataforma</mat-label>
+                <mat-select name="canal" [(ngModel)]="filtros.canal" (selectionChange)="cambiarPlataforma()"
+                    [disabled]="bloqueado">
+                    @for(p of plataformasMarketplace; track p) {
+                    <mat-option [value]="p">{{ p }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+                <mat-label>Empresa</mat-label>
+                <mat-select name="empresa" [(ngModel)]="filtros.empresa" (selectionChange)="invalidarResultado()"
+                    [disabled]="bloqueado || empresaFija">
+                    @if(!empresaFija) {
+                    <mat-option value="">TODAS LAS EMPRESAS</mat-option>
+                    }
+                    @for(e of empresasMarketplace; track e) {
+                    <mat-option [value]="e">{{ e }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
             } @else {
-                @if(filtros.modulo === 'VENTAS') {
-                    <mat-form-field appearance="outline">
-                        <mat-label>Canal comercial</mat-label>
-                        <mat-select name="canal" [(ngModel)]="filtros.canal"
-                            (selectionChange)="invalidarResultado()" [disabled]="bloqueado">
-                            <mat-option value="">TODOS</mat-option>
-                            @for(c of canales; track c) {
-                                <mat-option [value]="c">{{ c }}</mat-option>
-                            }
-                        </mat-select>
-                    </mat-form-field>
-                }
-                <mat-form-field appearance="outline">
-                    <mat-label>Tipo de operación</mat-label>
-                    <mat-select name="tipo" [(ngModel)]="filtros.tipo"
-                        (selectionChange)="invalidarResultado()" [disabled]="bloqueado">
-                        <mat-option value="">TODOS</mat-option>
-                        @for(t of tiposDisponibles; track t) {
-                            <mat-option [value]="t">{{ t === 'SEPARACION' ? 'SEPARACIÓN' : t }}</mat-option>
-                        }
-                    </mat-select>
-                </mat-form-field>
-                @if(filtros.modulo === 'MOVIMIENTOS') {
-                    <mat-form-field appearance="outline">
-                        <mat-label>Receptor</mat-label>
-                        <mat-select name="receptor" [(ngModel)]="filtros.receptor"
-                            (selectionChange)="invalidarResultado()" [disabled]="bloqueado">
-                            <mat-option value="">TODOS</mat-option>
-                            @for(r of receptores; track r) {
-                                <mat-option [value]="r">{{ r }}</mat-option>
-                            }
-                        </mat-select>
-                    </mat-form-field>
-                }
+            @if(filtros.modulo === 'VENTAS') {
+            <mat-form-field appearance="outline">
+                <mat-label>Canal comercial</mat-label>
+                <mat-select name="canal" [(ngModel)]="filtros.canal" (selectionChange)="invalidarResultado()"
+                    [disabled]="bloqueado">
+                    <mat-option value="">TODOS</mat-option>
+                    @for(c of canales; track c) {
+                    <mat-option [value]="c">{{ c }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+            }
+            <mat-form-field appearance="outline">
+                <mat-label>Tipo de operación</mat-label>
+                <mat-select name="tipo" [(ngModel)]="filtros.tipo" (selectionChange)="invalidarResultado()"
+                    [disabled]="bloqueado">
+                    <mat-option value="">TODOS</mat-option>
+                    @for(t of tiposDisponibles; track t) {
+                    <mat-option [value]="t">{{ t === 'SEPARACION' ? 'SEPARACIÓN' : t }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+            @if(filtros.modulo === 'MOVIMIENTOS') {
+            <mat-form-field appearance="outline">
+                <mat-label>Receptor</mat-label>
+                <mat-select name="receptor" [(ngModel)]="filtros.receptor" (selectionChange)="invalidarResultado()"
+                    [disabled]="bloqueado">
+                    <mat-option value="">TODOS</mat-option>
+                    @for(r of receptores; track r) {
+                    <mat-option [value]="r">{{ r }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+            }
             }
 
 
@@ -157,10 +145,7 @@
 
                 <mat-label>{{ esPedidos ? 'Estado del pedido' : 'Estado' }}</mat-label>
 
-                <mat-select
-                    name="estado"
-                    [(ngModel)]="filtros.estado"
-                    (selectionChange)="invalidarResultado()"
+                <mat-select name="estado" [(ngModel)]="filtros.estado" (selectionChange)="invalidarResultado()"
                     [disabled]="bloqueado ||
                         filtros.modulo === 'ABONOS'">
 
@@ -172,11 +157,11 @@
 
                     @for(e of estadosDisponibles; track e) {
 
-                        <mat-option [value]="e">
+                    <mat-option [value]="e">
 
-                            {{ e }}
+                        {{ e }}
 
-                        </mat-option>
+                    </mat-option>
 
                     }
 
@@ -184,26 +169,46 @@
 
             </mat-form-field>
 
+            <!-- METRICA DEL REPORTE -->
 
+            @if(permiteModalidad) {
+
+            <mat-form-field appearance="outline">
+
+                <mat-label>Métrica</mat-label>
+
+                <mat-select name="modalidad" [(ngModel)]="filtros.modalidad" (selectionChange)="invalidarResultado()"
+                    [disabled]="bloqueado">
+
+                    @for(m of modalidades; track m.valor) {
+
+                    <mat-option [value]="m.valor">
+                        {{ m.nombre }}
+                    </mat-option>
+
+                    }
+
+                </mat-select>
+
+            </mat-form-field>
+
+            }
             <!-- PERIODO -->
 
             <mat-form-field appearance="outline">
 
                 <mat-label>Periodo del reporte</mat-label>
 
-                <mat-select
-                    name="periodo"
-                    [(ngModel)]="filtros.periodo"
-                    (selectionChange)="invalidarResultado()"
+                <mat-select name="periodo" [(ngModel)]="filtros.periodo" (selectionChange)="invalidarResultado()"
                     [disabled]="bloqueado">
 
                     @for(p of periodos; track p.valor) {
 
-                        <mat-option [value]="p.valor">
+                    <mat-option [value]="p.valor">
 
-                            {{ p.nombre }}
+                        {{ p.nombre }}
 
-                        </mat-option>
+                    </mat-option>
 
                     }
 
@@ -216,54 +221,48 @@
 
             @if(filtros.periodo === 'MES_ESPECIFICO') {
 
-                <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline">
 
-                    <mat-label>Mes</mat-label>
+                <mat-label>Mes</mat-label>
 
-                    <mat-select
-                        name="mes"
-                        [(ngModel)]="filtros.mes"
-                        (selectionChange)="invalidarResultado()"
-                        [disabled]="bloqueado">
+                <mat-select name="mes" [(ngModel)]="filtros.mes" (selectionChange)="invalidarResultado()"
+                    [disabled]="bloqueado">
 
-                        @for(m of meses; track m.valor) {
+                    @for(m of meses; track m.valor) {
 
-                            <mat-option [value]="m.valor">
+                    <mat-option [value]="m.valor">
 
-                                {{ m.nombre }}
+                        {{ m.nombre }}
 
-                            </mat-option>
+                    </mat-option>
 
-                        }
+                    }
 
-                    </mat-select>
+                </mat-select>
 
-                </mat-form-field>
+            </mat-form-field>
 
 
-                <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline">
 
-                    <mat-label>Año</mat-label>
+                <mat-label>Año</mat-label>
 
-                    <mat-select
-                        name="anio"
-                        [(ngModel)]="filtros.anio"
-                        (selectionChange)="invalidarResultado()"
-                        [disabled]="bloqueado">
+                <mat-select name="anio" [(ngModel)]="filtros.anio" (selectionChange)="invalidarResultado()"
+                    [disabled]="bloqueado">
 
-                        @for(a of anios; track a) {
+                    @for(a of anios; track a) {
 
-                            <mat-option [value]="a">
+                    <mat-option [value]="a">
 
-                                {{ a }}
+                        {{ a }}
 
-                            </mat-option>
+                    </mat-option>
 
-                        }
+                    }
 
-                    </mat-select>
+                </mat-select>
 
-                </mat-form-field>
+            </mat-form-field>
 
             }
 
@@ -272,42 +271,28 @@
 
             @if(filtros.periodo === 'PERSONALIZADO') {
 
-                <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline">
 
-                    <mat-label>Fecha desde</mat-label>
+                <mat-label>Fecha desde</mat-label>
 
-                    <input
-                        matInput
-                        type="date"
-                        name="desde"
-                        [(ngModel)]="filtros.desde"
-                        (ngModelChange)="invalidarResultado()"
-                        [disabled]="bloqueado"
-                        required>
+                <input matInput type="date" name="desde" [(ngModel)]="filtros.desde"
+                    (ngModelChange)="invalidarResultado()" [disabled]="bloqueado" required>
 
-                </mat-form-field>
+            </mat-form-field>
 
 
-                <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline">
 
-                    <mat-label>Fecha hasta</mat-label>
+                <mat-label>Fecha hasta</mat-label>
 
-                    <input
-                        matInput
-                        type="date"
-                        name="hasta"
-                        [(ngModel)]="filtros.hasta"
-                        (ngModelChange)="invalidarResultado()"
-                        [min]="filtros.desde"
-                        [disabled]="bloqueado"
-                        required>
+                <input matInput type="date" name="hasta" [(ngModel)]="filtros.hasta"
+                    (ngModelChange)="invalidarResultado()" [min]="filtros.desde" [disabled]="bloqueado" required>
 
-                </mat-form-field>
+            </mat-form-field>
 
             }
 
         </div>
-
 
         <!-- ACCIONES -->
 
@@ -317,41 +302,37 @@
 
                 @switch(filtros.modulo) {
 
-                    @case('VENTAS') {
+                @case('VENTAS') {
 
-                        El periodo corresponde a la fecha de venta.
+                El periodo corresponde a la fecha de venta.
 
-                    }
+                }
 
-                    @case('MOVIMIENTOS') {
+                @case('MOVIMIENTOS') {
 
-                        El periodo corresponde a la fecha de registro.
+                El periodo corresponde a la fecha de registro.
 
-                    }
+                }
 
-                    @case('ABONOS') {
+                @case('ABONOS') {
 
-                        El periodo corresponde a la fecha real del pago.
+                El periodo corresponde a la fecha real del pago.
 
-                    }
+                }
 
-                    @case('PEDIDOS') {
-                        El periodo corresponde a la fecha de compra del pedido.
-                    }
+                @case('PEDIDOS') {
+                El periodo corresponde a la fecha de compra del pedido.
+                }
 
                 }
 
             </span>
 
-            <button
-                mat-flat-button
-                class="primary"
-                type="submit"
-                [disabled]="bloqueado">
+            <button mat-flat-button class="primary" type="submit" [disabled]="bloqueado">
 
                 {{ busy
-                    ? 'Consultando...'
-                    : 'Consultar reporte' }}
+                ? 'Consultando...'
+                : 'Consultar reporte' }}
 
             </button>
 
@@ -378,6 +359,12 @@
 
                 {{ nombreModulo }} · {{ rangoTexto }}
 
+                @if(esReporteUnidades) {
+
+                · Por unidad de producto
+
+                }
+
             </p>
 
         </div>
@@ -387,30 +374,21 @@
 
         <div class="export-actions">
 
-            <button
-                mat-flat-button
-                type="button"
-                class="excel-button"
-                (click)="exportarExcel()"
+            <button mat-flat-button type="button" class="excel-button" (click)="exportarExcel()"
                 [disabled]="!puedeExportar">
 
                 {{ exportando === 'EXCEL'
-                    ? 'Generando Excel...'
-                    : 'Exportar Excel' }}
+                ? 'Generando Excel...'
+                : 'Exportar Excel' }}
 
             </button>
 
 
-            <button
-                mat-flat-button
-                type="button"
-                class="primary"
-                (click)="exportarPDF()"
-                [disabled]="!puedeExportar">
+            <button mat-flat-button type="button" class="primary" (click)="exportarPDF()" [disabled]="!puedeExportar">
 
                 {{ exportando === 'PDF'
-                    ? 'Generando PDF...'
-                    : 'Exportar PDF' }}
+                ? 'Generando PDF...'
+                : 'Exportar PDF' }}
 
             </button>
 
@@ -423,22 +401,22 @@
 
     @if(error) {
 
-        <div class="mensaje-error" role="alert">
+    <div class="mensaje-error" role="alert">
 
-            {{ error }}
+        {{ error }}
 
-        </div>
+    </div>
 
     }
 
 
     @if(mensaje) {
 
-        <div class="mensaje-exito" role="status">
+    <div class="mensaje-exito" role="status">
 
-            {{ mensaje }}
+        {{ mensaje }}
 
-        </div>
+    </div>
 
     }
 
@@ -447,216 +425,237 @@
 
     @if(busy) {
 
-        <div class="estado-vacio">
+    <div class="estado-vacio">
 
-            <div class="loader"></div>
+        <div class="loader"></div>
 
-            <strong>Consultando información...</strong>
+        <strong>Consultando información...</strong>
 
-            <span>
+        <span>
 
-                Recuperando los registros del periodo seleccionado.
+            Recuperando los registros del periodo seleccionado.
 
-            </span>
+        </span>
 
-        </div>
+    </div>
 
 
     } @else if(!resultado) {
 
 
-        <!-- ESTADO INICIAL -->
+    <!-- ESTADO INICIAL -->
 
-        <div class="estado-vacio">
+    <div class="estado-vacio">
 
-            <strong>Genera un reporte</strong>
+        <strong>Genera un reporte</strong>
 
-            <span>
+        <span>
 
-                Selecciona los filtros y pulsa Consultar reporte.
+            Selecciona los filtros y pulsa Consultar reporte.
 
-            </span>
+        </span>
 
-        </div>
+    </div>
 
 
     } @else if(!resultado.cantidad) {
 
 
-        <!-- SIN RESULTADOS -->
+    <!-- SIN RESULTADOS -->
 
-        <div class="estado-vacio">
+    <div class="estado-vacio">
 
-            <strong>No se encontraron registros</strong>
+        <strong>No se encontraron registros</strong>
 
-            <span>
+        <span>
 
-                Modifica los filtros o selecciona otro periodo.
+            Modifica los filtros o selecciona otro periodo.
 
-            </span>
+        </span>
 
-        </div>
+    </div>
 
 
     } @else {
 
 
-        <!-- INFORMACION DEL REPORTE -->
+    <!-- INFORMACION DEL REPORTE -->
 
-        <div class="reporte-info">
+    <div class="reporte-info">
 
-            <span>
+        <span>
 
-                {{ resultado.cantidad }} {{ resultado.modulo === 'PEDIDOS' ? 'líneas de pedido encontradas' : 'registros encontrados' }}
+            {{ resultado.cantidad }}
 
-            </span>
+            {{ esReporteUnidades
+            ? 'unidades encontradas'
+            : resultado.modulo === 'PEDIDOS'
+            ? 'líneas de pedido encontradas'
+            : 'registros encontrados' }}
 
-            <span>
+        </span>
 
-                La exportación incluye todos los registros consultados.
+        <span>
 
-            </span>
+            La exportación incluye todos los registros consultados.
 
-        </div>
+        </span>
 
-
-        @if(resultado.modulo === 'PEDIDOS') {
-            <div class="reporte-info">
-                <strong>Importe total conocido: {{ importePedidosTexto }}</strong>
-            </div>
-        }
-
-        <!-- TABLA -->
-
-        <div class="tabla-wrapper">
-
-            <table class="tabla-reporte">
-
-                <thead>
-
-                    <tr>
-
-                        @for(c of columnas; track c.titulo) {
-
-                            <th [class.align-right]="c.numerica">
-
-                                {{ c.titulo }}
-
-                            </th>
-
-                        }
-
-                    </tr>
-
-                </thead>
+    </div>
 
 
-                <tbody>
+    @if(esReporteUnidades) {
 
-                    @for(f of filasVisibles; track f.id) {
+    <div class="reporte-info">
 
-                        <tr>
+        <strong>
 
-                            @for(
-                                celda of f.celdas;
-                                track $index;
-                                let i = $index
-                            ) {
+            Importe total conocido:
+            {{ importeUnidadesTexto }}
 
-                                <td
-                                    [class.align-right]="
+        </strong>
+
+    </div>
+
+    } @else if(resultado.modulo === 'PEDIDOS') {
+
+    <div class="reporte-info">
+
+        <strong>
+
+            Importe total conocido:
+            {{ importePedidosTexto }}
+
+        </strong>
+
+    </div>
+
+    }
+    <!-- TABLA -->
+
+    <div class="tabla-wrapper">
+
+        <table class="tabla-reporte" [class.tabla-unidades]="esReporteUnidades">
+
+            <thead>
+
+                <tr>
+
+                    @for(c of columnas; track c.titulo) {
+
+                    <th [class.align-right]="c.numerica">
+
+                        {{ c.titulo }}
+
+                    </th>
+
+                    }
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                @for(f of filasVisibles; track f.id) {
+
+                <tr>
+
+                    @for(
+                    celda of f.celdas;
+                    track $index;
+                    let i = $index
+                    ) {
+
+                    <td [class.align-right]="
                                         columnas[i].numerica
                                     ">
 
-                                    <span
-
-                                        [class.estado-pendiente]="
+                        <span [class.estado-pendiente]="
                                             celda === 'PENDIENTE' ||
                                             celda === 'PARCIAL'
-                                        "
-
-                                        [class.estado-completo]="
+                                        " [class.estado-completo]="
                                             celda === 'PAGADO' ||
                                             celda === 'ENTREGADO' ||
                                             celda === 'RECIBIDO' ||
                                             celda === 'FACTURADO'
-                                        "
-
-                                        [class.estado-cancelado]="
+                                        " [class.estado-cancelado]="
                                             celda === 'CANCELADO'
                                         ">
 
-                                        {{ celda }}
+                            {{ celda }}
 
-                                    </span>
+                        </span>
 
-                                </td>
-
-                            }
-
-                        </tr>
+                    </td>
 
                     }
 
-                </tbody>
-
-            </table>
-
-        </div>
-
-
-        <!-- PAGINACION -->
-
-        <mat-paginator
-            [length]="filas.length"
-            [pageIndex]="pagina"
-            [pageSize]="tamanioPagina"
-            [pageSizeOptions]="tamaniosPagina"
-            (page)="cambiarPagina($event)"
-            showFirstLastButtons
-            aria-label="Paginación del reporte">
-
-        </mat-paginator>
-
-
-        <!-- NOTA DEL REPORTE -->
-
-        <div class="nota-reporte">
-
-            @switch(resultado.modulo) {
-
-                @case('VENTAS') {
-
-                    Los totales de las exportaciones excluyen
-                    las ventas canceladas. Los abonos corresponden
-                    al acumulado de las ventas seleccionadas.
+                </tr>
 
                 }
 
-                @case('MOVIMIENTOS') {
+            </tbody>
 
-                    Los importes se conservan en su moneda original.
-                    No se realiza conversión entre soles y dólares.
+        </table>
 
-                }
+    </div>
 
-                @case('ABONOS') {
 
-                    Los importes corresponden a los pagos
-                    registrados en el periodo seleccionado.
+    <!-- PAGINACION -->
 
-                }
+    <mat-paginator [length]="filas.length" [pageIndex]="pagina" [pageSize]="tamanioPagina"
+        [pageSizeOptions]="tamaniosPagina" (page)="cambiarPagina($event)" showFirstLastButtons
+        aria-label="Paginación del reporte">
 
-                @case('PEDIDOS') {
-                    El reporte excluye registros eliminados. El importe conocido excluye pedidos cancelados.
-                    @if(pedidosSinPrecio > 0) {
-                        Hay {{ pedidosSinPrecio }} líneas activas no canceladas sin precio registrado.
-                    }
-                }
+    </mat-paginator>
 
-            }
 
-        </div>
+    <!-- NOTA DEL REPORTE -->
+
+    <div class="nota-reporte">
+        @if(esReporteUnidades) {
+
+        Cada fila representa una unidad de producto.
+        Las series pendientes de registro se muestran vacías
+        y los importes excluyen las operaciones canceladas.
+
+        }
+        @switch(resultado.modulo) {
+
+        @case('VENTAS') {
+
+        Los totales de las exportaciones excluyen
+        las ventas canceladas. Los abonos corresponden
+        al acumulado de las ventas seleccionadas.
+
+        }
+
+        @case('MOVIMIENTOS') {
+
+        Los importes se conservan en su moneda original.
+        No se realiza conversión entre soles y dólares.
+
+        }
+
+        @case('ABONOS') {
+
+        Los importes corresponden a los pagos
+        registrados en el periodo seleccionado.
+
+        }
+
+        @case('PEDIDOS') {
+        El reporte excluye registros eliminados. El importe conocido excluye pedidos cancelados.
+        @if(pedidosSinPrecio > 0) {
+        Hay {{ pedidosSinPrecio }} líneas activas no canceladas sin precio registrado.
+        }
+        }
+
+        }
+
+    </div>
 
     }
 

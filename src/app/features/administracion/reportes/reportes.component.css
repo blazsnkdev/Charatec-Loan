@@ -1,8 +1,3 @@
-
-/* ==========================================
-   CONFIGURACION GENERAL
-========================================== */
-
 :host {
     display: block;
     width: 100%;
@@ -14,11 +9,6 @@
     --borde: #e5e5e5;
     --texto-secundario: #737373;
 }
-
-
-/* ==========================================
-   ENCABEZADO
-========================================== */
 
 .page-heading {
     display: flex;
@@ -528,3 +518,37 @@ mat-paginator {
         animation: none;
     }
 }
+
+/* ==========================================
+   MODALIDAD DEL REPORTE
+========================================== */
+
+
+/* ==========================================
+   TABLA POR UNIDADES DE PRODUCTO
+========================================== */
+
+.tabla-unidades {
+
+    min-width: 1150px;
+
+}
+
+.tabla-unidades td {
+
+    vertical-align: middle;
+
+    padding: 14px 13px;
+
+}
+
+.tabla-unidades td span {
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* ==========================================
+   MODALIDAD RESPONSIVE
+========================================== */

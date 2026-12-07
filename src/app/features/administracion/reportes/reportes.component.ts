@@ -1,4 +1,3 @@
-
 import {
     Component,
     inject,
@@ -26,6 +25,7 @@ import {
 
 import {
     MODULOS_REPORTE,
+    MODALIDADES_REPORTE,
     CANALES_REPORTE_VENTAS,
     PLATAFORMAS_REPORTE,
     RECEPTORES_REPORTE,
@@ -126,7 +126,20 @@ export class ReportesComponent implements OnDestroy {
     // ==========================================
 
     readonly modulos = MODULOS_REPORTE;
+    readonly modalidades = MODALIDADES_REPORTE;
 
+    get permiteModalidad(): boolean {
+
+        return this.filtros.modulo === 'VENTAS' ||
+            this.filtros.modulo === 'PEDIDOS';
+
+    }
+
+    get esReporteUnidades(): boolean {
+
+        return this.resultado?.filtros.modalidad === 'UNIDADES';
+
+    }
     readonly periodos = PERIODOS_REPORTE;
 
     readonly meses = MESES;
@@ -367,23 +380,19 @@ export class ReportesComponent implements OnDestroy {
 
         }
 
-        return `${
+        return `${desde
 
-            desde
+            ? formatoFechaReporte(desde)
 
-                ? formatoFechaReporte(desde)
+            : 'Sin límite inicial'
 
-                : 'Sin límite inicial'
-
-        } — ${
-
-            hasta
+            } — ${hasta
 
                 ? formatoFechaReporte(hasta)
 
                 : 'Sin límite final'
 
-        }`;
+            }`;
 
     }
 
@@ -415,7 +424,11 @@ export class ReportesComponent implements OnDestroy {
 
         this.filtros.moneda = '';
         this.filtros.receptor = '';
+        if (!this.permiteModalidad) {
 
+            this.filtros.modalidad = 'OPERACIONES';
+
+        }
         this.invalidarResultado();
 
     }
@@ -468,15 +481,25 @@ export class ReportesComponent implements OnDestroy {
     }
 
 
-    // ==========================================
-    // GENERAR TABLA SEGUN EL REPORTE
-    // ==========================================
-
     private prepararTabla(
-
         resultado: ResultadoReporte
-
     ): void {
+
+        if (
+            resultado.filtros.modalidad === 'UNIDADES' &&
+            (
+                resultado.modulo === 'VENTAS' ||
+                resultado.modulo === 'PEDIDOS'
+            )
+        ) {
+
+            this.prepararUnidades(resultado);
+
+            this.pagina = 0;
+
+            return;
+
+        }
 
         switch (resultado.modulo) {
 
@@ -510,6 +533,179 @@ export class ReportesComponent implements OnDestroy {
 
     }
 
+    // ==========================================
+    // TABLA DE REPORTE POR UNIDADES
+    // ==========================================
+
+    private prepararUnidades(
+        resultado: ResultadoReporte
+    ): void {
+
+        const unidades = resultado.unidades || [];
+
+        // ======================================
+        // MARKETPLACE
+        // ======================================
+
+        if (resultado.modulo === 'PEDIDOS') {
+
+            const mostrarEmpresa =
+                resultado.filtros.canal === 'SAGA FALABELLA';
+
+            this.columnas = [
+
+                { titulo: 'N.º' },
+
+                { titulo: 'SKU' },
+
+                { titulo: 'Fecha de compra' },
+
+                { titulo: 'N.º pedido' },
+
+                ...(mostrarEmpresa
+                    ? [{ titulo: 'Empresa' }]
+                    : []),
+
+                { titulo: 'Artículo' },
+
+                { titulo: 'Serie' },
+
+                {
+                    titulo: resultado.filtros.canal === 'SAGA FALABELLA'
+                        ? 'Fecha límite de despacho'
+                        : 'Fecha de envío'
+                },
+
+                { titulo: 'Estado' }
+
+            ];
+
+            this.filas = unidades.map(u => ({
+
+                id: u.id,
+
+                celdas: [
+
+                    String(u.correlativo),
+
+                    u.sku || '—',
+
+                    formatoFechaReporte(u.fecha_venta),
+
+                    u.numero_operacion,
+
+                    ...(mostrarEmpresa
+                        ? [u.empresa]
+                        : []),
+
+                    u.articulo,
+
+                    u.serie || '—',
+
+                    formatoFechaReporte(u.fecha_envio),
+
+                    u.estado
+
+                ]
+
+            }));
+
+            return;
+
+        }
+
+        // ======================================
+        // TIKTOK Y PAGINA WEB
+        // ======================================
+
+        this.columnas = [
+
+            { titulo: 'N.º' },
+
+            { titulo: 'N.º venta' },
+
+            { titulo: 'Canal' },
+
+            { titulo: 'Fecha de venta' },
+
+            { titulo: 'Artículo' },
+
+            { titulo: 'Serie' },
+
+            { titulo: 'Fecha de entrega' },
+
+            { titulo: 'Estado de pago' },
+
+            { titulo: 'Estado' },
+
+            {
+                titulo: 'Precio unitario S/',
+                numerica: true
+            }
+
+        ];
+
+        this.filas = unidades.map(u => ({
+
+            id: u.id,
+
+            celdas: [
+
+                String(u.correlativo),
+
+                u.numero_operacion,
+
+                u.canal,
+
+                formatoFechaReporte(u.fecha_venta),
+
+                u.articulo,
+
+                u.serie || '—',
+
+                formatoFechaReporte(u.fecha_entrega),
+
+                u.estado_pago,
+
+                u.estado,
+
+                u.precio_unitario == null
+                    ? '—'
+                    : formatoImporte(u.precio_unitario)
+
+            ]
+
+        }));
+
+    }
+
+    // ==========================================
+    // IMPORTE TOTAL POR UNIDADES
+    // ==========================================
+
+    get importeUnidades(): number {
+
+        return (this.resultado?.unidades || [])
+
+            .filter(u => u.estado !== 'CANCELADO')
+
+            .reduce((suma, u) =>
+
+                suma + Math.round(
+                    Number(u.precio_unitario ?? 0) * 100
+                ),
+
+                0
+
+            ) / 100;
+
+    }
+
+    get importeUnidadesTexto(): string {
+
+        return formatoImporte(this.importeUnidades);
+
+    }
 
     // ==========================================
     // TABLA DE VENTAS

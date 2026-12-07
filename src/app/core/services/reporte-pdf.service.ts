@@ -128,6 +128,7 @@ export class ReportePdfService {
     // ==========================================
 
     private titulo(reporte: ResultadoReporte): string {
+        if (reporte.filtros.modalidad === 'UNIDADES' && (reporte.modulo === 'VENTAS' || reporte.modulo === 'PEDIDOS')) return 'REPORTE DE UNIDADES REGISTRADAS';
 
         switch (reporte.modulo) {
 
@@ -709,11 +710,50 @@ export class ReportePdfService {
         };
     }
 
+    private tablaUnidades(reporte: ResultadoReporte): TablaReporte {
+        const unidades = reporte.unidades || [];
+        const marketplace = reporte.modulo === 'PEDIDOS';
+        const empresa = marketplace && reporte.filtros.canal === 'SAGA FALABELLA';
+        const encabezados = marketplace ? [
+            'N.º', 'SKU', 'Fecha de compra', 'N.º pedido',
+            ...(empresa ? ['Empresa'] : []), 'Artículo', 'Serie', 'Fecha de envío', 'Estado'
+        ] : [
+            'N.º', 'N.º venta', 'Canal', 'Fecha de venta', 'Artículo',
+            'Serie', 'Fecha de entrega', 'Estado de pago', 'Estado', 'Precio unitario S/'
+        ];
+        const filas: Fila[] = unidades.map(u => marketplace ? [
+            u.correlativo, u.sku || '—', formatoFechaReporte(u.fecha_venta),
+            String(u.numero_operacion), ...(empresa ? [u.empresa] : []),
+            u.articulo, u.serie || '—', formatoFechaReporte(u.fecha_envio), u.estado
+        ] : [
+            u.correlativo, String(u.numero_operacion), u.canal,
+            formatoFechaReporte(u.fecha_venta), u.articulo, u.serie || '—',
+            formatoFechaReporte(u.fecha_entrega), u.estado_pago, u.estado,
+            u.precio_unitario == null ? '—' : formatoImporte(u.precio_unitario)
+        ]);
+        const anchos = marketplace
+            ? (empresa ? [10, 20, 25, 32, 27, 66, 33, 28, 22] : [10, 23, 28, 36, 85, 36, 30, 25])
+            : [10, 17, 20, 22, 65, 31, 26, 24, 22, 26];
+        const columnas: TablaReporte['columnas'] = {};
+        anchos.forEach((cellWidth, i) => {
+            columnas[i] = { cellWidth, halign: !marketplace && i === 9 ? 'right' : 'left' };
+        });
+        const activas = unidades.filter(u => u.estado !== 'CANCELADO');
+        return { encabezados, filas, columnas, totales: [
+            { etiqueta: 'UNIDADES CONSULTADAS', importe: String(unidades.length) },
+            { etiqueta: 'UNIDADES NO CANCELADAS', importe: String(activas.length) },
+            { etiqueta: 'UNIDADES SIN PRECIO (NO CANCELADAS)', importe: String(activas.filter(u => u.precio_unitario == null).length) },
+            { etiqueta: 'IMPORTE TOTAL CONOCIDO', importe: formatoImporte(this.sumar(activas.filter(u => u.precio_unitario != null).map(u => Number(u.precio_unitario)))) }
+        ] };
+    }
+
     private obtenerTabla(
 
         reporte: ResultadoReporte
 
     ): TablaReporte {
+
+        if (reporte.filtros.modalidad === 'UNIDADES' && (reporte.modulo === 'VENTAS' || reporte.modulo === 'PEDIDOS')) return this.tablaUnidades(reporte);
 
         switch (reporte.modulo) {
 
@@ -747,7 +787,11 @@ export class ReportePdfService {
         reporte: ResultadoReporte
 
     ): Promise<void> {
-        if (reporte.modulo === 'PEDIDOS') {
+        const esUnidades = reporte.filtros.modalidad === 'UNIDADES' &&
+            (reporte.modulo === 'VENTAS' || reporte.modulo === 'PEDIDOS');
+        if (esUnidades) {
+            reporte = { ...reporte, cantidad: (reporte.unidades || []).length };
+        } else if (reporte.modulo === 'PEDIDOS') {
             const pedidos = (reporte.pedidos || []).filter(p => !p.eliminado);
             reporte = { ...reporte, pedidos, cantidad: pedidos.length };
         }
@@ -963,7 +1007,7 @@ export class ReportePdfService {
                     : 'Sin límite'
             }`,
 
-            `${reporte.modulo === 'PEDIDOS' ? 'Líneas de pedido' : 'Registros encontrados'}: ${reporte.cantidad}`
+            `${esUnidades ? 'Unidades encontradas' : reporte.modulo === 'PEDIDOS' ? 'Líneas de pedido' : 'Registros encontrados'}: ${reporte.cantidad}`
 
         ];
 
@@ -1147,7 +1191,7 @@ export class ReportePdfService {
 
 
         // Resumen compacto: dos columnas de indicadores y total destacado.
-        const nota = reporte.modulo === 'VENTAS'
+        const nota = esUnidades ? 'Cada fila representa una unidad. Las series y fechas no registradas se muestran con un guion. El importe conocido excluye cancelados y unidades sin precio. El estado de pago corresponde a la venta completa.' : reporte.modulo === 'VENTAS'
             ? 'Los totales excluyen operaciones canceladas. Los abonos corresponden al acumulado de las ventas seleccionadas.'
             : reporte.modulo === 'MOVIMIENTOS'
                 ? 'Los importes se presentan por moneda. No se realiza conversión entre soles y dólares.'
@@ -1155,7 +1199,7 @@ export class ReportePdfService {
                     ? 'Periodo por fecha de compra. C: compra; D: despacho prometido; P: precio unitario; I: importe; E: entrega; F: facturación. Importes en PEN. *Sin precio: líneas no canceladas. Total conocido excluye cancelados y precios ausentes; unidades incluyen todos los estados consultados.'
                     : 'El importe corresponde a los abonos registrados durante el periodo seleccionado.';
 
-        const esPedidos = reporte.modulo === 'PEDIDOS';
+        const esPedidos = reporte.modulo === 'PEDIDOS' || esUnidades;
         const indicadores = esPedidos ? tabla.totales.slice(0, -1) : [];
         const importes = esPedidos ? tabla.totales.slice(-1) : tabla.totales;
         const altoFila = 7;
@@ -1276,7 +1320,7 @@ export class ReportePdfService {
 
         d.save(
 
-            `CHARATEC_REPORTE_${reporte.modulo}_${fechaActualPeru()}.pdf`
+            `CHARATEC_REPORTE_${reporte.modulo}${esUnidades ? '_' + (reporte.filtros.canal || 'TODOS').replace(/[^a-zA-Z0-9]+/g, '_') + '_UNIDADES' : ''}_${fechaActualPeru()}.pdf`
 
         );
 

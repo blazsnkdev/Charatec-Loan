@@ -1,23 +1,37 @@
-import { Component, inject, signal } from '@angular/core';
-
+import { Component, inject, signal,DestroyRef  } from '@angular/core';
+import {
+    LoadingOverlayComponent
+} from '../../shared/component/loading-overlay/loading-overlay.component';
 import {
     Router,
     RouterLink,
-    RouterOutlet
+    RouterOutlet,
+    NavigationStart,
+    NavigationEnd,
+    NavigationCancel,
+    NavigationError,
+    NavigationSkipped
 } from '@angular/router';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 
 import { AuthService } from '../../core/services/auth.service';
+import {
+    takeUntilDestroyed
+} from '@angular/core/rxjs-interop';
 
+import {
+    LoadingService
+} from '../../core/services/loading.service';
 @Component({
 
     imports: [
         RouterLink,
         RouterOutlet,
         MatButtonModule,
-        MatMenuModule
+        MatMenuModule,
+        LoadingOverlayComponent
     ],
 
     templateUrl: './main-layout.component.html'
@@ -25,23 +39,66 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class MainLayoutComponent {
 
-    // ==========================================
-    // SERVICIOS
-    // ==========================================
-
     private readonly a = inject(AuthService);
 
     private readonly r = inject(Router);
+private readonly loading = inject(LoadingService);
 
+private readonly destroyRef = inject(DestroyRef);
 
-    // ==========================================
-    // CONTROL DE PERMISOS
-    // ==========================================
+private readonly navegaciones =
+    new Map<number, () => void>();
 
     readonly mostrarAccesoRestringido = signal(false);
 
     readonly moduloRestringido = signal('');
+// ==========================================
+// LOADING GLOBAL - CAMBIO DE INTERFACES
+// ==========================================
 
+constructor() {
+
+    this.r.events
+
+        .pipe(takeUntilDestroyed(this.destroyRef))
+
+        .subscribe(evento => {
+
+            if (evento instanceof NavigationStart) {
+
+                this.navegaciones.set(
+                    evento.id,
+                    this.loading.iniciar()
+                );
+
+            }
+
+            if (
+                evento instanceof NavigationEnd ||
+                evento instanceof NavigationCancel ||
+                evento instanceof NavigationError ||
+                evento instanceof NavigationSkipped
+            ) {
+
+                this.navegaciones.get(evento.id)?.();
+
+                this.navegaciones.delete(evento.id);
+
+            }
+
+        });
+
+    this.destroyRef.onDestroy(() => {
+
+        this.navegaciones.forEach(
+            finalizar => finalizar()
+        );
+
+        this.navegaciones.clear();
+
+    });
+
+}
     get esMarketing(): boolean {
 
         return this.a.esMarketing();

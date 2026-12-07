@@ -2,11 +2,11 @@
 import { inject, Injectable } from '@angular/core';
 
 import { SupabaseService } from './supabase.service';
-
 import {
     Venta,
     VentaItem,
-    VentaAbono
+    VentaAbono,
+    estadoPago
 } from '../models/venta.model';
 
 import {
@@ -16,6 +16,7 @@ import {
     MovimientoReporte,
     AbonoReporte,
     ProductoReporte,
+    UnidadReporte,
     DataGeneral,
     filtrosIniciales,
     obtenerRango,
@@ -208,10 +209,13 @@ export class ReportesService {
                     .from('ventas')
 
                     .select(`
-                        *,
-                        items:venta_items(*),
-                        abonos:venta_abonos(*)
-                    `);
+    *,
+    items:venta_items(
+        *,
+        series:venta_item_series(*)
+    ),
+    abonos:venta_abonos(*)
+`);
 
 
                 // TIPO DE OPERACION
@@ -488,14 +492,14 @@ export class ReportesService {
 
                     // EXCLUIR FALABELLA DE REPORTES DE ABONOS
 
-// INCLUIR SOLO CANALES DE VENTA DIRECTA
+                    // INCLUIR SOLO CANALES DE VENTA DIRECTA
 
-if (!incluirFalabella) {
-    query = query.in(
-        'venta.canal',
-        [...CANALES_REPORTE_VENTAS]
-    );
-}
+                    if (!incluirFalabella) {
+                        query = query.in(
+                            'venta.canal',
+                            [...CANALES_REPORTE_VENTAS]
+                        );
+                    }
 
                     // CANAL COMERCIAL
 
@@ -707,7 +711,189 @@ if (!incluirFalabella) {
 
     }
 
+    // ==========================================
+    // REPORTE POR UNIDADES - VENTAS DIRECTAS
+    // ==========================================
 
+    private generarUnidadesVentas(
+        ventas: Venta[]
+    ): UnidadReporte[] {
+
+        const unidades: UnidadReporte[] = [];
+
+        for (const venta of ventas) {
+
+            const productos = [...(venta.items || [])]
+                .sort((a, b) =>
+                    (a.posicion ?? 0) - (b.posicion ?? 0)
+                );
+
+            for (const item of productos) {
+
+                const cantidad = Number(item.cantidad);
+
+                if (
+                    !Number.isInteger(cantidad) ||
+                    cantidad < 1
+                ) {
+
+                    throw new Error(
+                        'Cantidad de producto inválida.'
+                    );
+
+                }
+
+                for (
+                    let unidad = 1;
+                    unidad <= cantidad;
+                    unidad++
+                ) {
+
+                    const registroSerie = (item.series || [])
+                        .find(s => s.unidad === unidad);
+
+                    unidades.push({
+
+                        id: `${venta.id}-${item.id}-${unidad}`,
+
+                        correlativo: unidades.length + 1,
+
+                        numero_operacion:
+                            String(venta.numero).padStart(6, '0'),
+
+                        canal: venta.canal,
+
+                        empresa: venta.canal_whatsapp || '',
+
+                        tipo: venta.tipo,
+
+                        sku: '',
+
+                        articulo: item.nombre,
+
+                        serie: registroSerie?.serie || '',
+
+                        unidad,
+
+                        cantidad: 1,
+
+                        fecha_venta: venta.fecha_venta,
+
+                        fecha_envio: null,
+
+                        fecha_entrega: venta.fecha_entregado,
+
+                        cliente:
+                            `${venta.nombres} ${venta.apellidos}`.trim(),
+
+                        responsable: venta.responsable || '',
+
+                        estado: venta.estado_entrega,
+
+                        estado_pago: estadoPago(venta),
+
+                        precio_unitario: Number(item.precio)
+
+                    });
+
+                }
+
+            }
+
+        }
+
+        return unidades;
+
+    }
+    // ==========================================
+    // REPORTE POR UNIDADES - MARKETPLACE
+    // ==========================================
+
+    private generarUnidadesMarketplace(
+        pedidos: PedidoMarketplace[]
+    ): UnidadReporte[] {
+
+        const unidades: UnidadReporte[] = [];
+
+        for (const pedido of pedidos) {
+
+            const cantidad = Number(pedido.cantidad);
+
+            if (
+                !Number.isInteger(cantidad) ||
+                cantidad < 1
+            ) {
+
+                throw new Error(
+                    'Cantidad de pedido inválida.'
+                );
+
+            }
+
+            for (
+                let unidad = 1;
+                unidad <= cantidad;
+                unidad++
+            ) {
+
+                unidades.push({
+
+                    id: `${pedido.id}-${unidad}`,
+
+                    correlativo: unidades.length + 1,
+
+                    numero_operacion: pedido.numero_pedido,
+
+                    canal: pedido.canal,
+
+                    empresa: pedido.empresa,
+
+                    tipo: 'VENTA',
+
+                    sku: pedido.sku || '',
+
+                    articulo: pedido.articulo,
+
+                    serie: unidad === 1
+                        ? (pedido.serie || '')
+                        : '',
+
+                    unidad,
+
+                    cantidad: 1,
+
+                    fecha_venta: pedido.fecha_compra,
+
+                    fecha_envio:
+                        pedido.canal === 'SAGA FALABELLA'
+                            ? pedido.tiempo_envio_prometido
+                            : pedido.fecha_envio,
+
+                    fecha_entrega: pedido.fecha_entrega,
+
+                    cliente: pedido.cliente_nombre || '',
+
+                    responsable: '',
+
+                    estado: pedido.estado,
+
+                    estado_pago: '',
+
+                    precio_unitario:
+                        pedido.precio_unitario === null ||
+                            pedido.precio_unitario === undefined
+                            ? null
+                            : Number(pedido.precio_unitario)
+
+                });
+
+            }
+
+        }
+
+        return unidades;
+
+    }
     // ==========================================
     // GENERAR REPORTE SEGUN MODULO
     // ==========================================
@@ -719,6 +905,16 @@ if (!incluirFalabella) {
     ): Promise<ResultadoReporte> {
 
         const configuracion = { ...filtros };
+        configuracion.modalidad ??= 'OPERACIONES';
+
+        if (
+            configuracion.modulo !== 'VENTAS' &&
+            configuracion.modulo !== 'PEDIDOS'
+        ) {
+
+            configuracion.modalidad = 'OPERACIONES';
+
+        }
         if (configuracion.modulo === 'PEDIDOS') {
             configuracion.canal ||= 'SAGA FALABELLA';
             if (configuracion.canal !== 'SAGA FALABELLA') configuracion.empresa = 'CHARATEC';
@@ -754,8 +950,9 @@ if (!incluirFalabella) {
             movimientos: [],
 
             abonos: [],
-
             pedidos: [],
+
+            unidades: [],
 
             cantidad: 0,
 
@@ -768,10 +965,26 @@ if (!incluirFalabella) {
 
             case 'PEDIDOS': {
 
-                const pedidos = await this.consultarPedidos(configuracion, rango);
+                const pedidos = await this.consultarPedidos(
+                    configuracion,
+                    rango
+                );
 
                 resultado.pedidos = pedidos;
-                resultado.cantidad = pedidos.length;
+
+                if (configuracion.modalidad === 'UNIDADES') {
+
+                    resultado.unidades =
+                        this.generarUnidadesMarketplace(pedidos);
+
+                    resultado.cantidad =
+                        resultado.unidades.length;
+
+                } else {
+
+                    resultado.cantidad = pedidos.length;
+
+                }
 
                 break;
 
@@ -779,8 +992,7 @@ if (!incluirFalabella) {
 
 
             // VENTAS Y SEPARACIONES
-
-            case 'VENTAS':
+            case 'VENTAS': {
 
                 resultado.ventas =
                     await this.consultarVentas(
@@ -788,10 +1000,26 @@ if (!incluirFalabella) {
                         rango
                     );
 
-                resultado.cantidad =
-                    resultado.ventas.length;
+                if (configuracion.modalidad === 'UNIDADES') {
+
+                    resultado.unidades =
+                        this.generarUnidadesVentas(
+                            resultado.ventas
+                        );
+
+                    resultado.cantidad =
+                        resultado.unidades.length;
+
+                } else {
+
+                    resultado.cantidad =
+                        resultado.ventas.length;
+
+                }
 
                 break;
+
+            }
 
 
             // MOVIMIENTOS

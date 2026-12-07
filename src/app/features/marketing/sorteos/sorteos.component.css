@@ -1143,3 +1143,23 @@
     position: relative;
     z-index: 10;
 }
+/* BOTON NUEVO SORTEO */
+
+.btn-nuevo-sorteo {
+    background: #c8102e !important;
+    color: #ffffff !important;
+    border-radius: 0 !important;
+    border: none;
+    height: 40px;
+    padding: 0 24px;
+    font-family: 'Questrial', sans-serif !important;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+.btn-nuevo-sorteo:hover:not(:disabled) {
+    background: #a80d26 !important;
+}

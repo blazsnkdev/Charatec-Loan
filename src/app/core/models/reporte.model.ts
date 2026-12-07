@@ -78,6 +78,26 @@ export type MetricaGrafico =
 export type FormatoExportacion =
     'EXCEL' | 'CSV' | 'JSON';
 
+// ==========================================
+// MODALIDADES DEL REPORTE
+// ==========================================
+
+export const MODALIDADES_REPORTE = [
+
+    {
+        valor: 'OPERACIONES',
+        nombre: 'Operaciones comerciales'
+    },
+
+    {
+        valor: 'UNIDADES',
+        nombre: 'Unidades registradas'
+    }
+
+] as const;
+
+export type ModalidadReporte =
+    typeof MODALIDADES_REPORTE[number]['valor'];
 
 // ==========================================
 // METRICAS DE GRAFICOS
@@ -100,6 +120,7 @@ export interface FiltrosReporte {
     modulo: ModuloReporte;
 
     periodo: PeriodoReporte;
+    modalidad?: ModalidadReporte;
 
     tipo: string;
 
@@ -174,7 +195,51 @@ export interface ProductoReporte extends VentaItem {
     canal: string;
 
 }
+// ==========================================
+// REPORTE POR UNIDAD DE PRODUCTO
+// ==========================================
 
+export interface UnidadReporte {
+
+    id: string;
+
+    correlativo: number;
+
+    numero_operacion: string;
+
+    canal: string;
+
+    empresa: string;
+
+    tipo: string;
+
+    sku: string;
+
+    articulo: string;
+
+    serie: string;
+
+    unidad: number;
+
+    cantidad: 1;
+
+    fecha_venta: string | null;
+
+    fecha_envio: string | null;
+
+    fecha_entrega: string | null;
+
+    cliente: string;
+
+    responsable: string;
+
+    estado: string;
+
+    estado_pago: string;
+
+    precio_unitario: number | null;
+
+}
 
 // ==========================================
 // RESULTADO DE REPORTES
@@ -195,6 +260,7 @@ export interface ResultadoReporte {
     abonos: AbonoReporte[];
 
     pedidos?: PedidoMarketplace[];
+    unidades?: UnidadReporte[];
 
     cantidad: number;
 
@@ -471,7 +537,7 @@ export function filtrosIniciales(): FiltrosReporte {
         modulo: 'VENTAS',
 
         periodo: 'MES',
-
+        modalidad: 'OPERACIONES',
         tipo: '',
 
         canal: '',

@@ -1,0 +1,38 @@
+<div
+    class="loading-overlay"
+    [class.loading-activo]="visible()"
+    [attr.aria-hidden]="!visible()">
+
+    <div class="loading-island" role="status">
+
+        <svg
+            class="loading-ring"
+            viewBox="0 0 52 52"
+            aria-hidden="true">
+
+            <circle
+                class="loading-track"
+                cx="26"
+                cy="26"
+                r="22">
+            </circle>
+
+            <circle
+                class="loading-progress"
+                cx="26"
+                cy="26"
+                r="22"
+                [attr.stroke-dashoffset]="
+                    138.23 * (1 - progreso() / 100)
+                ">
+            </circle>
+
+        </svg>
+
+        <span class="loading-texto">
+            Cargando información...
+        </span>
+
+    </div>
+
+</div>
