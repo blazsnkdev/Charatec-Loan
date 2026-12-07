@@ -81,10 +81,9 @@
 /* ==========================================
    FILTROS
 ========================================== */
-
 .filtros-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0 18px;
     align-items: start;
 }
@@ -480,6 +479,7 @@ mat-paginator {
     }
 
 }
+
 /* ==========================================
    AJUSTES DE VISTA PREVIA DEL REPORTE
 ========================================== */
@@ -549,6 +549,13 @@ mat-paginator {
 }
 
 
-/* ==========================================
-   MODALIDAD RESPONSIVE
-========================================== */
+@media (min-width: 1101px) {
+
+    .filtros-grid-simple {
+
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr));
+
+    }
+
+}

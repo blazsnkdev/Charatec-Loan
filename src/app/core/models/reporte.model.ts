@@ -99,6 +99,29 @@ export const MODALIDADES_REPORTE = [
 export type ModalidadReporte =
     typeof MODALIDADES_REPORTE[number]['valor'];
 
+    // ==========================================
+// CRITERIOS DE FECHA DEL REPORTE
+// ==========================================
+
+export const CRITERIOS_FECHA_REPORTE = [
+
+    { valor: 'VENTA', nombre: 'Fecha de venta' },
+
+    { valor: 'COMPRA', nombre: 'Fecha de compra' },
+
+    { valor: 'ENVIO', nombre: 'Fecha de envío' },
+
+    { valor: 'DESPACHO', nombre: 'Fecha límite de despacho' },
+
+    { valor: 'ENTREGA', nombre: 'Fecha de entrega' },
+
+    { valor: 'FACTURACION', nombre: 'Fecha de facturación' }
+
+] as const;
+
+export type CriterioFechaReporte =
+    typeof CRITERIOS_FECHA_REPORTE[number]['valor'];
+
 // ==========================================
 // METRICAS DE GRAFICOS
 // ==========================================
@@ -121,7 +144,7 @@ export interface FiltrosReporte {
 
     periodo: PeriodoReporte;
     modalidad?: ModalidadReporte;
-
+criterioFecha?: CriterioFechaReporte;
     tipo: string;
 
     canal: string;
@@ -226,7 +249,9 @@ export interface UnidadReporte {
     fecha_venta: string | null;
 
     fecha_envio: string | null;
+fecha_envio_prometido?: string | null;
 
+fecha_facturacion?: string | null;
     fecha_entrega: string | null;
 
     cliente: string;
@@ -538,6 +563,7 @@ export function filtrosIniciales(): FiltrosReporte {
 
         periodo: 'MES',
         modalidad: 'OPERACIONES',
+        criterioFecha: 'VENTA',
         tipo: '',
 
         canal: '',

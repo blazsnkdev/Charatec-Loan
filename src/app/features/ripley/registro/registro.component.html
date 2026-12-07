@@ -154,21 +154,37 @@
 
             </mat-form-field>
 
-            <mat-form-field appearance="outline">
+<mat-form-field appearance="outline">
 
-                <mat-label>Fecha real de envío (opcional)</mat-label>
+    <mat-label>Fecha límite de despacho (opcional)</mat-label>
 
-                <input
-                    matInput
-                    type="date"
-                    name="fechaDespacho"
-                    [(ngModel)]="pedido.fecha_envio"
-                    [min]="pedido.fecha_compra"
-                    [max]="hoy"
-                    [disabled]="bloqueado">
+    <input
+        matInput
+        type="date"
+        name="fechaDespacho"
+        [(ngModel)]="pedido.tiempo_envio_prometido"
+        [min]="pedido.fecha_compra"
+        [disabled]="bloqueado">
 
-            </mat-form-field>
+</mat-form-field>
 
+@if(pedido.estado_marketplace === 'Enviado') {
+
+    <mat-form-field appearance="outline">
+        <mat-label>Fecha real de envío</mat-label>
+
+        <input
+            matInput
+            type="date"
+            name="fechaEnvioReal"
+            [(ngModel)]="pedido.fecha_envio"
+            [min]="pedido.fecha_compra"
+            [max]="hoy"
+            [disabled]="bloqueado"
+            required>
+
+    </mat-form-field>
+}
         </div>
 
     </section>

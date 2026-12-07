@@ -209,13 +209,13 @@ export class ReportesService {
                     .from('ventas')
 
                     .select(`
-    *,
-    items:venta_items(
-        *,
-        series:venta_item_series(*)
-    ),
-    abonos:venta_abonos(*)
-`);
+                        *,
+                        items:venta_items(
+                            *,
+                            series:venta_item_series(*)
+                        ),
+                        abonos:venta_abonos(*)
+                    `);
 
 
                 // TIPO DE OPERACION
@@ -260,34 +260,50 @@ export class ReportesService {
                 }
 
 
-                // FECHA INICIAL
+                // ==========================================
+                // CRITERIO DE FECHA - VENTAS
+                // ==========================================
+
+                const porEntrega =
+                    filtros.criterioFecha === 'ENTREGA';
+
+                const columnaFecha = porEntrega
+                    ? 'fecha_entregado'
+                    : 'fecha_venta';
 
                 if (rango.desde) {
 
                     query = query.gte(
-                        'fecha_venta',
-                        rango.desde
+                        columnaFecha,
+                        porEntrega
+                            ? this.inicioDia(rango.desde)
+                            : rango.desde
                     );
 
                 }
 
-
-                // FECHA FINAL
-
                 if (rango.hasta) {
 
-                    query = query.lte(
-                        'fecha_venta',
-                        rango.hasta
-                    );
+                    query = porEntrega
+
+                        ? query.lt(
+                            columnaFecha,
+                            this.finDia(rango.hasta)
+                        )
+
+                        : query.lte(
+                            columnaFecha,
+                            rango.hasta
+                        );
 
                 }
 
 
                 return query
 
-                    .order('fecha_venta', {
-                        ascending: false
+                    .order(columnaFecha, {
+                        ascending: false,
+                        nullsFirst: false
                     })
 
                     .order('numero', {
@@ -655,62 +671,204 @@ export class ReportesService {
     }
 
 
-    // ==========================================
-    // CONSULTAR PEDIDOS MARKETPLACE
-    // ==========================================
-
     async consultarPedidos(
+
         filtros: FiltrosReporte,
+
         rango: RangoFechas = obtenerRango(filtros)
+
     ): Promise<PedidoMarketplace[]> {
 
         this.validarRango(rango);
 
-        const plataforma = filtros.canal || 'SAGA FALABELLA';
-        if (!PLATAFORMAS_REPORTE.some(p => p === plataforma)) {
+        const plataforma =
+            filtros.canal || 'SAGA FALABELLA';
+
+        if (!PLATAFORMAS_REPORTE.some(
+            p => p === plataforma
+        )) {
+
             throw new Error('Plataforma inválida.');
+
         }
-        const empresa = plataforma === 'SAGA FALABELLA' ? filtros.empresa : 'CHARATEC';
-        if (empresa && !['TODOS', 'CHARATEC', 'CORPORACION CHARATEC'].includes(empresa)) {
+
+        const empresa =
+            plataforma === 'SAGA FALABELLA'
+                ? filtros.empresa
+                : 'CHARATEC';
+
+        if (
+            empresa &&
+            ![
+                'TODOS',
+                'CHARATEC',
+                'CORPORACION CHARATEC'
+            ].includes(empresa)
+        ) {
+
             throw new Error('Empresa inválida.');
+
         }
 
-        return this.paginar<PedidoMarketplace>((desde, hasta) => {
+        // ======================================
+        // COLUMNA DE FECHA SEGUN CRITERIO
+        // ======================================
 
-            let query = this.c
-                .from('marketplace_pedidos')
-                .select('*')
-                .eq('eliminado', false)
-                .eq('canal', plataforma);
+        let columnaFecha = 'fecha_compra';
 
-            if (empresa && empresa !== 'TODOS') {
-                query = query.eq('empresa', empresa);
-            } else {
-                query = query.in('empresa', ['CHARATEC', 'CORPORACION CHARATEC']);
+        switch (filtros.criterioFecha) {
+
+            case 'ENVIO':
+
+                columnaFecha = 'fecha_envio';
+
+                break;
+
+            case 'DESPACHO':
+
+                if (plataforma !== 'SAGA FALABELLA') {
+
+                    throw new Error(
+                        'El despacho prometido solo aplica a Saga Falabella.'
+                    );
+
+                }
+
+                columnaFecha = 'tiempo_envio_prometido';
+
+                break;
+
+            case 'ENTREGA':
+
+                columnaFecha = 'fecha_entrega';
+
+                break;
+
+            case 'FACTURACION':
+
+                columnaFecha = 'fecha_facturacion';
+
+                break;
+
+            default:
+
+                columnaFecha = 'fecha_compra';
+
+                break;
+
+        }
+
+        const esFechaSimple =
+            columnaFecha === 'fecha_envio';
+
+        return this.paginar<PedidoMarketplace>(
+
+            (desde, hasta) => {
+
+                let query = this.c
+
+                    .from('marketplace_pedidos')
+
+                    .select('*')
+
+                    .eq('eliminado', false)
+
+                    .eq('canal', plataforma);
+
+                // EMPRESA
+
+                if (empresa && empresa !== 'TODOS') {
+
+                    query = query.eq(
+                        'empresa',
+                        empresa
+                    );
+
+                } else {
+
+                    query = query.in('empresa', [
+
+                        'CHARATEC',
+
+                        'CORPORACION CHARATEC'
+
+                    ]);
+
+                }
+
+                // ESTADO
+
+                if (
+                    filtros.estado &&
+                    filtros.estado !== 'TODOS'
+                ) {
+
+                    query = query.eq(
+                        'estado',
+                        filtros.estado
+                    );
+
+                }
+
+                // FECHA INICIAL
+
+                if (rango.desde) {
+
+                    query = query.gte(
+
+                        columnaFecha,
+
+                        esFechaSimple
+                            ? rango.desde
+                            : this.inicioDia(rango.desde)
+
+                    );
+
+                }
+
+                // FECHA FINAL
+
+                if (rango.hasta) {
+
+                    query = esFechaSimple
+
+                        ? query.lte(
+                            columnaFecha,
+                            rango.hasta
+                        )
+
+                        : query.lt(
+                            columnaFecha,
+                            this.finDia(rango.hasta)
+                        );
+
+                }
+
+                // ORDENAMIENTO Y PAGINACION
+
+                return query
+
+                    .order(columnaFecha, {
+
+                        ascending: false,
+
+                        nullsFirst: false
+
+                    })
+
+                    .order('id', {
+
+                        ascending: false
+
+                    })
+
+                    .range(desde, hasta);
+
             }
 
-            if (filtros.estado && filtros.estado !== 'TODOS') {
-                query = query.eq('estado', filtros.estado);
-            }
-
-            // Periodo basado en fecha de compra (hora de Lima).
-            if (rango.desde) {
-                query = query.gte('fecha_compra', this.inicioDia(rango.desde));
-            }
-
-            if (rango.hasta) {
-                query = query.lt('fecha_compra', this.finDia(rango.hasta));
-            }
-
-            return query
-                .order('fecha_compra', { ascending: false, nullsFirst: false })
-                .order('id', { ascending: false })
-                .range(desde, hasta);
-
-        });
+        );
 
     }
-
     // ==========================================
     // REPORTE POR UNIDADES - VENTAS DIRECTAS
     // ==========================================
@@ -864,12 +1022,15 @@ export class ReportesService {
 
                     fecha_venta: pedido.fecha_compra,
 
-                    fecha_envio:
-                        pedido.canal === 'SAGA FALABELLA'
-                            ? pedido.tiempo_envio_prometido
-                            : pedido.fecha_envio,
+                    fecha_envio: pedido.fecha_envio,
+
+                    fecha_envio_prometido:
+                        pedido.tiempo_envio_prometido,
 
                     fecha_entrega: pedido.fecha_entrega,
+
+                    fecha_facturacion:
+                        pedido.fecha_facturacion,
 
                     cliente: pedido.cliente_nombre || '',
 
@@ -905,6 +1066,34 @@ export class ReportesService {
     ): Promise<ResultadoReporte> {
 
         const configuracion = { ...filtros };
+        // ==========================================
+        // NORMALIZAR CRITERIO DE FECHA
+        // ==========================================
+
+        if (configuracion.modulo === 'VENTAS') {
+
+            if (configuracion.criterioFecha !== 'ENTREGA') {
+
+                configuracion.criterioFecha = 'VENTA';
+
+            }
+
+        } else if (configuracion.modulo === 'PEDIDOS') {
+
+            if (
+                !configuracion.criterioFecha ||
+                configuracion.criterioFecha === 'VENTA'
+            ) {
+
+                configuracion.criterioFecha = 'COMPRA';
+
+            }
+
+        } else {
+
+            delete configuracion.criterioFecha;
+
+        }
         configuracion.modalidad ??= 'OPERACIONES';
 
         if (

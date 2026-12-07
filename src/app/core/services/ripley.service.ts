@@ -1,4 +1,3 @@
-
 import { inject, Injectable } from '@angular/core';
 
 import { SupabaseService } from './supabase.service';
@@ -287,6 +286,8 @@ export class RipleyService {
 
         const fechaEnvio =
             pedido.fecha_envio?.trim() || null;
+        const fechaLimiteDespacho =
+            pedido.tiempo_envio_prometido?.trim() || null;
 
 
         if (
@@ -313,9 +314,18 @@ export class RipleyService {
         }
 
 
+        // ==========================================
         // VALIDAR FECHAS
+        // ==========================================
 
-        if (!this.fechaValida(pedido.fecha_compra)) {
+        const hoy = fechaActualPeru();
+
+        // FECHA DE VENTA
+
+        if (
+            !this.fechaValida(pedido.fecha_compra) ||
+            pedido.fecha_compra > hoy
+        ) {
 
             throw new Error(
                 'Ingresa una fecha de venta válida.'
@@ -324,12 +334,37 @@ export class RipleyService {
         }
 
 
+        // FECHA LIMITE DE DESPACHO
+
+        if (fechaLimiteDespacho) {
+
+            if (!this.fechaValida(fechaLimiteDespacho)) {
+
+                throw new Error(
+                    'Fecha límite de despacho inválida.'
+                );
+
+            }
+
+            if (fechaLimiteDespacho < pedido.fecha_compra) {
+
+                throw new Error(
+                    'La fecha límite de despacho no puede ser anterior a la venta.'
+                );
+
+            }
+
+        }
+
+
+        // FECHA REAL DE ENVIO
+
         if (fechaEnvio) {
 
             if (!this.fechaValida(fechaEnvio)) {
 
                 throw new Error(
-                    'Fecha de envío inválida.'
+                    'Fecha real de envío inválida.'
                 );
 
             }
@@ -342,7 +377,7 @@ export class RipleyService {
 
             }
 
-            if (fechaEnvio > fechaActualPeru()) {
+            if (fechaEnvio > hoy) {
 
                 throw new Error(
                     'La fecha real de envío no puede ser futura.'
@@ -353,6 +388,29 @@ export class RipleyService {
         }
 
 
+        // VALIDAR ESTADO DEL PEDIDO
+
+        if (
+            estadoMarketplace.toLowerCase() === 'enviado' &&
+            !fechaEnvio
+        ) {
+
+            throw new Error(
+                'Ingresa la fecha real de envío.'
+            );
+
+        }
+
+        if (
+            estadoMarketplace.toLowerCase() === 'pendiente' &&
+            fechaEnvio
+        ) {
+
+            throw new Error(
+                'El pedido pendiente no debe tener un envío registrado.'
+            );
+
+        }
         if (observaciones.length > 1000) {
 
             throw new Error(
@@ -493,6 +551,8 @@ export class RipleyService {
                     numero_pedido: numeroPedido,
 
                     fecha_compra: pedido.fecha_compra,
+
+                    tiempo_envio_prometido: fechaLimiteDespacho,
 
                     fecha_envio: fechaEnvio,
 

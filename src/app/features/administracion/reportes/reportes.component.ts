@@ -26,6 +26,7 @@ import {
 import {
     MODULOS_REPORTE,
     MODALIDADES_REPORTE,
+    CRITERIOS_FECHA_REPORTE,
     CANALES_REPORTE_VENTAS,
     PLATAFORMAS_REPORTE,
     RECEPTORES_REPORTE,
@@ -127,7 +128,58 @@ export class ReportesComponent implements OnDestroy {
 
     readonly modulos = MODULOS_REPORTE;
     readonly modalidades = MODALIDADES_REPORTE;
+    // ==========================================
+    // CRITERIOS DE FECHA
+    // ==========================================
 
+    get criteriosFechaDisponibles() {
+
+        if (this.filtros.modulo === 'VENTAS') {
+
+            return CRITERIOS_FECHA_REPORTE.filter(c =>
+
+                c.valor === 'VENTA' ||
+                c.valor === 'ENTREGA'
+
+            );
+
+        }
+
+        if (this.filtros.modulo === 'PEDIDOS') {
+
+            return CRITERIOS_FECHA_REPORTE.filter(c => {
+
+                if (c.valor === 'VENTA') return false;
+
+                if (c.valor === 'DESPACHO') {
+
+                    return this.filtros.canal === 'SAGA FALABELLA';
+
+                }
+
+                return true;
+
+            });
+
+        }
+
+        return [];
+
+    }
+
+    get criterioFechaTexto(): string {
+
+        const criterio =
+            this.resultado?.filtros.criterioFecha ??
+            this.filtros.criterioFecha;
+
+        return CRITERIOS_FECHA_REPORTE.find(
+
+            c => c.valor === criterio
+
+        )?.nombre || '';
+
+    }
     get permiteModalidad(): boolean {
 
         return this.filtros.modulo === 'VENTAS' ||
@@ -158,9 +210,24 @@ export class ReportesComponent implements OnDestroy {
     }
 
     cambiarPlataforma(): void {
-        this.filtros.empresa = this.empresaFija ? 'CHARATEC' : '';
+
+        this.filtros.empresa =
+            this.empresaFija ? 'CHARATEC' : '';
+
         this.filtros.estado = '';
+
+        if (!this.criteriosFechaDisponibles.some(
+
+            c => c.valor === this.filtros.criterioFecha
+
+        )) {
+
+            this.filtros.criterioFecha = 'COMPRA';
+
+        }
+
         this.invalidarResultado();
+
     }
 
     readonly estadosMarketplace = [
@@ -408,31 +475,44 @@ export class ReportesComponent implements OnDestroy {
     }
 
 
-    // ==========================================
-    // CAMBIAR MODULO
-    // ==========================================
-
     cambiarModulo(): void {
 
         this.filtros.tipo = '';
 
-        this.filtros.canal = this.esPedidos ? 'SAGA FALABELLA' : '';
+        this.filtros.canal =
+            this.esPedidos ? 'SAGA FALABELLA' : '';
 
         this.filtros.empresa = '';
 
         this.filtros.estado = '';
 
         this.filtros.moneda = '';
+
         this.filtros.receptor = '';
+
+        if (this.filtros.modulo === 'PEDIDOS') {
+
+            this.filtros.criterioFecha = 'COMPRA';
+
+        } else if (this.filtros.modulo === 'VENTAS') {
+
+            this.filtros.criterioFecha = 'VENTA';
+
+        } else {
+
+            delete this.filtros.criterioFecha;
+
+        }
+
         if (!this.permiteModalidad) {
 
             this.filtros.modalidad = 'OPERACIONES';
 
         }
+
         this.invalidarResultado();
 
     }
-
 
     // ==========================================
     // INVALIDAR RESULTADO
@@ -570,11 +650,10 @@ export class ReportesComponent implements OnDestroy {
 
                 { titulo: 'Serie' },
 
-                {
-                    titulo: resultado.filtros.canal === 'SAGA FALABELLA'
-                        ? 'Fecha límite de despacho'
-                        : 'Fecha de envío'
-                },
+                { titulo: 'Fecha de envío' },
+                { titulo: 'Fecha de entrega' },
+
+                { titulo: 'Fecha de facturación' },
 
                 { titulo: 'Estado' }
 
@@ -601,11 +680,13 @@ export class ReportesComponent implements OnDestroy {
                     u.articulo,
 
                     u.serie || '—',
-
                     formatoFechaReporte(u.fecha_envio),
 
-                    u.estado
+                    formatoFechaReporte(u.fecha_entrega),
 
+                    formatoFechaReporte(u.fecha_facturacion ?? null),
+
+                    u.estado
                 ]
 
             }));

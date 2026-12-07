@@ -52,7 +52,7 @@
 
     <form (ngSubmit)="consultar()">
 
-        <div class="filtros-grid">
+        <div class="filtros-grid" [class.filtros-grid-simple]="!permiteModalidad">
 
 
             <!-- MODULO -->
@@ -193,6 +193,32 @@
             </mat-form-field>
 
             }
+            <!-- CRITERIO DE FECHA -->
+
+            @if(permiteModalidad) {
+
+            <mat-form-field appearance="outline">
+
+                <mat-label>Filtrar por fecha</mat-label>
+
+                <mat-select name="criterioFecha" [(ngModel)]="filtros.criterioFecha"
+                    (selectionChange)="invalidarResultado()" [disabled]="bloqueado">
+
+                    @for(c of criteriosFechaDisponibles; track c.valor) {
+
+                    <mat-option [value]="c.valor">
+
+                        {{ c.nombre }}
+
+                    </mat-option>
+
+                    }
+
+                </mat-select>
+
+            </mat-form-field>
+
+            }
             <!-- PERIODO -->
 
             <mat-form-field appearance="outline">
@@ -297,32 +323,20 @@
         <!-- ACCIONES -->
 
         <div class="filtros-footer">
-
             <span class="text-muted">
 
-                @switch(filtros.modulo) {
+                @if(permiteModalidad) {
 
-                @case('VENTAS') {
+                Criterio del periodo:
+                {{ criterioFechaTexto }}.
 
-                El periodo corresponde a la fecha de venta.
-
-                }
-
-                @case('MOVIMIENTOS') {
+                } @else if(filtros.modulo === 'MOVIMIENTOS') {
 
                 El periodo corresponde a la fecha de registro.
 
-                }
-
-                @case('ABONOS') {
+                } @else if(filtros.modulo === 'ABONOS') {
 
                 El periodo corresponde a la fecha real del pago.
-
-                }
-
-                @case('PEDIDOS') {
-                El periodo corresponde a la fecha de compra del pedido.
-                }
 
                 }
 
@@ -358,6 +372,12 @@
             <p class="section-description">
 
                 {{ nombreModulo }} · {{ rangoTexto }}
+
+                @if(resultado && permiteModalidad) {
+
+                · {{ criterioFechaTexto }}
+
+                }
 
                 @if(esReporteUnidades) {
 
