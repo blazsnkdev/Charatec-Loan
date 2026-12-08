@@ -653,6 +653,11 @@ export class SorteosComponent implements OnInit, OnDestroy {
         this.normalizar(fila[4])
           .replace(/[\s.-]/g, '');
 
+      // Columna G: tipo de participante según Google Forms.
+      const respuestaCliente = this.normalizar(fila[6]);
+      const esCliente = /^SI(?:$|[\s,.;:])/.test(respuestaCliente);
+      const noEsCliente = /^NO(?:$|[\s,.;:])/.test(respuestaCliente);
+
       const boleta = this.limpiarTexto(fila[7]);
 
       const comprobante =
@@ -666,10 +671,13 @@ export class SorteosComponent implements OnInit, OnDestroy {
         !nombres ||
         !apellidos ||
         !tipoDocumento ||
-        !numeroDocumento ||
-        !boleta ||
-        !comprobante
+        !numeroDocumento
       ) continue;
+
+      // Solo se exige el comprobante que corresponde al participante.
+      if (!esCliente && !noEsCliente) continue;
+      if (esCliente && !boleta) continue;
+      if (noEsCliente && !comprobante) continue;
 
       candidatos.push({
 
@@ -697,10 +705,15 @@ export class SorteosComponent implements OnInit, OnDestroy {
 
     for (const participante of candidatos) {
 
-      const archivos = [
-        `BOLETA:${participante.boleta}`,
-        `PAGO:${participante.comprobante}`
-      ];
+      const archivos: string[] = [];
+
+      // Las celdas vacías no son referencias de comprobantes.
+      if (participante.boleta) {
+        archivos.push(`BOLETA:${participante.boleta}`);
+      }
+      if (participante.comprobante) {
+        archivos.push(`PAGO:${participante.comprobante}`);
+      }
 
       for (const archivo of archivos) {
 
