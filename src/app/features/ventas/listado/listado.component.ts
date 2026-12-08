@@ -39,6 +39,9 @@ import {
 } from '../../../core/services/ventas.service';
 
 
+type PeriodoVenta =
+    'TODAS' | 'ESTE_MES' | 'MES_ESPECIFICO' | 'ESTE_ANIO' | 'RANGO';
+
 @Component({
 
     selector: 'app-listado-ventas',
@@ -160,6 +163,23 @@ private solicitudArticulos = 0;
     // FILTROS
     // ==========================================
 
+    periodoVenta: PeriodoVenta = 'TODAS';
+
+    mesVenta = Number(hoyPeru().slice(5, 7));
+
+    anioVenta = Number(hoyPeru().slice(0, 4));
+
+    readonly mesesVenta = [
+        'ENERO', 'FEBRERO', 'MARZO', 'ABRIL',
+        'MAYO', 'JUNIO', 'JULIO', 'AGOSTO',
+        'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'
+    ];
+
+    readonly aniosVenta = Array.from(
+        { length: 7 },
+        (_, i) => Number(hoyPeru().slice(0, 4)) - i
+    );
+
     filtros: FiltrosVentas = {
 
         canal: '',
@@ -239,11 +259,13 @@ async cargar(): Promise<void> {
 
         this.error = '';
 
+        const filtrosConsulta = this.obtenerFiltrosConsulta();
+
         if (
 
-            this.filtros.desde &&
-            this.filtros.hasta &&
-            this.filtros.desde > this.filtros.hasta
+            filtrosConsulta.desde &&
+            filtrosConsulta.hasta &&
+            filtrosConsulta.desde > filtrosConsulta.hasta
 
         ) {
 
@@ -262,13 +284,15 @@ async cargar(): Promise<void> {
 
 const resultado = await this.servicio.listar(
 
-    { ...this.filtros },
+    filtrosConsulta,
 
     this.pagina,
 
     this.limite,
 
-    true
+    true,
+
+    'fecha_venta_asc'
 
 );
 
@@ -326,10 +350,6 @@ const resultado = await this.servicio.listar(
 
     }
 
-
-    // ==========================================
-    // APLICAR FILTROS
-    // ==========================================
 cambiarTipoOperacion(): void {
 
     if (
@@ -344,6 +364,71 @@ cambiarTipoOperacion(): void {
     this.aplicarFiltros();
 
 }
+    // ==========================================
+    // PERIODOS DE FECHA DE VENTA (HORA DE PERU)
+    // ==========================================
+
+    cambiarPeriodoVenta(periodo: PeriodoVenta): void {
+
+        this.periodoVenta = periodo;
+        this.filtros.desde = '';
+        this.filtros.hasta = '';
+
+        if (periodo === 'MES_ESPECIFICO') {
+            const hoy = hoyPeru();
+            this.mesVenta = Number(hoy.slice(5, 7));
+            this.anioVenta = Number(hoy.slice(0, 4));
+        }
+
+        this.aplicarFiltros();
+
+    }
+
+    private rangoMesVenta(anio: number, mes: number): {
+        desde: string;
+        hasta: string;
+    } {
+        const mesTexto = String(mes).padStart(2, '0');
+        const ultimoDia = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
+
+        return {
+            desde: `${anio}-${mesTexto}-01`,
+            hasta: `${anio}-${mesTexto}-${String(ultimoDia).padStart(2, '0')}`
+        };
+    }
+
+    private obtenerFiltrosConsulta(): FiltrosVentas {
+
+        const filtros = { ...this.filtros, desde: '', hasta: '' };
+        const hoy = hoyPeru();
+        const anio = Number(hoy.slice(0, 4));
+        const mes = Number(hoy.slice(5, 7));
+
+        switch (this.periodoVenta) {
+            case 'ESTE_MES':
+                return { ...filtros, ...this.rangoMesVenta(anio, mes) };
+
+            case 'MES_ESPECIFICO':
+                return {
+                    ...filtros,
+                    ...this.rangoMesVenta(this.anioVenta, this.mesVenta)
+                };
+
+            case 'ESTE_ANIO':
+                return { ...filtros, desde: `${anio}-01-01`, hasta: `${anio}-12-31` };
+
+            case 'RANGO':
+                return {
+                    ...filtros,
+                    desde: this.filtros.desde || '',
+                    hasta: this.filtros.hasta || ''
+                };
+
+            default:
+                return filtros;
+        }
+    }
+
     aplicarFiltros(): void {
 
         clearTimeout(this.temporizadorBusqueda);
@@ -373,6 +458,11 @@ cambiarTipoOperacion(): void {
 
 
     limpiarFiltros(): void {
+
+        this.periodoVenta = 'TODAS';
+        const hoy = hoyPeru();
+        this.mesVenta = Number(hoy.slice(5, 7));
+        this.anioVenta = Number(hoy.slice(0, 4));
 
         this.filtros = {
 

@@ -83,7 +83,9 @@ export class VentasService {
 
         limite: number = 10,
 
-        excluirFalabella: boolean = false
+        excluirFalabella: boolean = false,
+
+        orden: 'numero_desc' | 'fecha_venta_asc' = 'numero_desc'
 
     ): Promise<{
         registros: Venta[];
@@ -222,14 +224,18 @@ export class VentasService {
             inicio + tamano - 1;
 
 
-        const { data, error, count } = await query
+        // Ordenar en el servidor antes de paginar.
+        // El orden anterior se conserva para otros consumidores del servicio.
+        if (orden === 'fecha_venta_asc') {
+            query = query
+                .order('fecha_venta', { ascending: true })
+                .order('numero', { ascending: true })
+                .order('id', { ascending: true });
+        } else {
+            query = query.order('numero', { ascending: false });
+        }
 
-            .order(
-                'numero',
-                { ascending: false }
-            )
-
-            .range(inicio, fin);
+        const { data, error, count } = await query.range(inicio, fin);
 
 
         if (error) throw error;

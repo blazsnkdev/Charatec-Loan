@@ -214,27 +214,55 @@
         </mat-form-field>
 
 
-        <!-- FECHA INICIAL -->
+        <!-- PERIODO DE VENTA -->
 
         <mat-form-field appearance="outline">
-
-            <mat-label>Fecha desde</mat-label>
-
-            <input matInput type="date" [(ngModel)]="filtros.desde" (change)="aplicarFiltros()">
-
+            <mat-label>Período de venta</mat-label>
+            <mat-select [ngModel]="periodoVenta"
+                (selectionChange)="cambiarPeriodoVenta($event.value)">
+                <mat-option value="TODAS">TODAS LAS FECHAS</mat-option>
+                <mat-option value="ESTE_MES">ESTE MES</mat-option>
+                <mat-option value="MES_ESPECIFICO">MES ESPECÍFICO</mat-option>
+                <mat-option value="ESTE_ANIO">ESTE AÑO</mat-option>
+                <mat-option value="RANGO">RANGO DE FECHAS</mat-option>
+            </mat-select>
         </mat-form-field>
 
+        @if (periodoVenta === 'MES_ESPECIFICO') {
 
-        <!-- FECHA FINAL -->
+            <mat-form-field appearance="outline">
+                <mat-label>Mes</mat-label>
+                <mat-select [(ngModel)]="mesVenta" (selectionChange)="aplicarFiltros()">
+                    @for (mes of mesesVenta; track $index) {
+                        <mat-option [value]="$index + 1">{{ mes }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
 
-        <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline">
+                <mat-label>Año</mat-label>
+                <mat-select [(ngModel)]="anioVenta" (selectionChange)="aplicarFiltros()">
+                    @for (anio of aniosVenta; track anio) {
+                        <mat-option [value]="anio">{{ anio }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
 
-            <mat-label>Fecha hasta</mat-label>
+        } @else if (periodoVenta === 'RANGO') {
 
-            <input matInput type="date" [(ngModel)]="filtros.hasta" [min]="filtros.desde || ''"
-                (change)="aplicarFiltros()">
+            <mat-form-field appearance="outline">
+                <mat-label>Fecha desde</mat-label>
+                <input matInput type="date" [(ngModel)]="filtros.desde"
+                    [max]="filtros.hasta || ''" (change)="aplicarFiltros()">
+            </mat-form-field>
 
-        </mat-form-field>
+            <mat-form-field appearance="outline">
+                <mat-label>Fecha hasta</mat-label>
+                <input matInput type="date" [(ngModel)]="filtros.hasta"
+                    [min]="filtros.desde || ''" (change)="aplicarFiltros()">
+            </mat-form-field>
+
+        }
 
     </div>
 
