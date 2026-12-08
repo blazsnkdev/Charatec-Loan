@@ -829,6 +829,92 @@ formatoPrecio(
   // ==========================================
 
   // FACTURACION MASIVA (selección de la página actual)
+// MODIFICACION INDEPENDIENTE DE SERIES
+modificandoSeries = false;
+modificacionSeries: {
+    empresa: string;
+    items: { pedido: PedidoMarketplace; serie: string }[];
+    indice: number;
+} | null = null;
+errorModificacion = '';
+
+puedeModificarSerie(item: PedidoMarketplace): boolean {
+    return !item.eliminado && item.empresa === this.filtros.empresa &&
+        item.canal === 'RIPLEY' && item.cantidad === 1 &&
+        ['PENDIENTE', 'ENVIADO', 'ENTREGADO', 'FACTURADO'].includes(item.estado) &&
+        !!item.serie?.trim() &&
+        !['cancelado', 'cancelados', 'cancelled', 'canceled'].includes(
+            (item.estado_marketplace || '').trim().toLowerCase());
+}
+
+get seleccionadosModificables(): PedidoMarketplace[] {
+    return this.registros.filter(item => this.seleccionados.has(item.id) && this.puedeModificarSerie(item));
+}
+
+abrirModificarSeries(): void {
+    if (this.ocupado || !this.seleccionadosModificables.length) return;
+    this.errorModificacion = '';
+    this.mensajeExito = '';
+    this.modificacionSeries = {
+        empresa: this.filtros.empresa,
+        items: this.seleccionadosModificables.map(p => ({ pedido: { ...p }, serie: p.serie || '' })),
+        indice: 0
+    };
+}
+
+cerrarModificarSeries(): void {
+    if (this.modificandoSeries) return;
+    this.modificacionSeries = null;
+    this.errorModificacion = '';
+}
+
+anteriorSerie(): void {
+    const m = this.modificacionSeries;
+    if (!m || this.modificandoSeries || m.indice === 0) return;
+    m.indice--;
+    this.errorModificacion = '';
+}
+
+async siguienteSerie(): Promise<void> {
+    const m = this.modificacionSeries;
+    if (!m || this.modificandoSeries) return;
+    this.errorModificacion = '';
+    const actual = m.items[m.indice];
+    actual.serie = normalizarSerie(actual.serie);
+    if (!serieValida(actual.serie)) {
+        this.errorModificacion = 'Ingresa una serie válida de 1 a 100 caracteres.';
+        return;
+    }
+    if (m.indice < m.items.length - 1) {
+        m.indice++;
+        return;
+    }
+    const series = m.items.map(i => normalizarSerie(i.serie));
+    if (series.some(s => !serieValida(s)) || new Set(series).size !== series.length) {
+        this.errorModificacion = 'Revisa las series: no deben estar vacías ni repetidas.';
+        return;
+    }
+    const cambios = m.items.filter((i, n) => series[n] !== i.pedido.serie).map(i => ({
+        id: i.pedido.id, serie_anterior: i.pedido.serie || '', serie: normalizarSerie(i.serie)
+    }));
+    if (!cambios.length) {
+        this.cerrarModificarSeries();
+        this.mensajeExito = 'No se realizaron cambios.';
+        return;
+    }
+    this.modificandoSeries = true;
+    try {
+        const cantidad = await this.servicio.modificarSeries(m.empresa, cambios);
+        this.modificacionSeries = null;
+        await this.cargar();
+        this.mensajeExito = `${cantidad} series actualizadas correctamente.`;
+    } catch (e) {
+        this.errorModificacion = this.obtenerError(e);
+    } finally {
+        this.modificandoSeries = false;
+    }
+}
+
 get ocupado(): boolean {
 
     return (
@@ -844,7 +930,9 @@ get ocupado(): boolean {
         this.popupEliminarVisible ||
 
         this.entregaPendiente !== null ||
-        this.facturacionPendiente !== null
+        this.facturacionPendiente !== null ||
+        this.modificandoSeries ||
+        this.modificacionSeries !== null
 
     );
 
@@ -887,6 +975,8 @@ puedeSeleccionar(item: PedidoMarketplace): boolean {
     return !item.eliminado && (
 
         this.puedeFacturar(item) ||
+
+        this.puedeModificarSerie(item) ||
 
         this.puedeEliminar(item)
 

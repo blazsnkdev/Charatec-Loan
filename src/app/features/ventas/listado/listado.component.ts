@@ -7,6 +7,8 @@ import {
     DestroyRef
 } from '@angular/core';
 
+import { MatIconModule } from '@angular/material/icon';
+import { A11yModule } from '@angular/cdk/a11y';
 
 import { FormsModule } from '@angular/forms';
 import {
@@ -41,14 +43,16 @@ import {
 
     selector: 'app-listado-ventas',
 
-    imports: [
-        FormsModule,
-        RouterLink,
-        MatButtonModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule
-    ],
+imports: [
+    FormsModule,
+    RouterLink,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatIconModule,
+    A11yModule
+],
 
     templateUrl: './listado.component.html',
 
@@ -83,6 +87,20 @@ private readonly destroyRef = inject(DestroyRef);
         'CANCELADO'
     ] as const;
 
+    get estadosDisponibles() {
+
+    if (this.filtros.tipo === 'SEPARACION') {
+
+        return this.estados.filter(
+            estado => estado !== 'ENTREGADO'
+        );
+
+    }
+
+    return this.estados;
+
+}
+
     readonly tamanosPagina = [
         10, 15, 25, 50, 100
     ];
@@ -108,7 +126,24 @@ private readonly destroyRef = inject(DestroyRef);
     // ==========================================
 
     ventas: Venta[] = [];
+// ==========================================
+// SELECCION Y VISUALIZACION DE ARTICULOS
+// ==========================================
 
+seleccionados = new Set<string>();
+
+popupArticulosVisible = false;
+
+cargandoArticulos = false;
+
+errorArticulos = '';
+
+articulosSeleccionados: {
+    nombre: string;
+    precio: number;
+}[] = [];
+
+private solicitudArticulos = 0;
     cargando = false;
 
     error = '';
@@ -196,9 +231,11 @@ ngOnInit(): void {
     // CONSULTAR VENTAS
     // ==========================================
 
-    async cargar(): Promise<void> {
+async cargar(): Promise<void> {
 
-        const actual = ++this.solicitud;
+    this.seleccionados.clear();
+
+    const actual = ++this.solicitud;
 
         this.error = '';
 
@@ -293,7 +330,20 @@ const resultado = await this.servicio.listar(
     // ==========================================
     // APLICAR FILTROS
     // ==========================================
+cambiarTipoOperacion(): void {
 
+    if (
+        this.filtros.tipo === 'SEPARACION' &&
+        this.filtros.estado === 'ENTREGADO'
+    ) {
+
+        this.filtros.estado = '';
+
+    }
+
+    this.aplicarFiltros();
+
+}
     aplicarFiltros(): void {
 
         clearTimeout(this.temporizadorBusqueda);
@@ -490,7 +540,126 @@ const resultado = await this.servicio.listar(
 
     }
 
+// ==========================================
+// SELECCION DE VENTAS
+// ==========================================
 
+get todosSeleccionados(): boolean {
+
+    return this.ventas.length > 0 &&
+        this.ventas.every(
+            v => this.seleccionados.has(v.id)
+        );
+
+}
+
+seleccionarVenta(v: Venta, checked: boolean): void {
+
+    if (this.cargando || this.popupArticulosVisible) return;
+
+    if (checked) {
+
+        this.seleccionados.add(v.id);
+
+    } else {
+
+        this.seleccionados.delete(v.id);
+
+    }
+
+}
+
+seleccionarTodos(checked: boolean): void {
+
+    if (this.cargando || this.popupArticulosVisible) return;
+
+    this.seleccionados.clear();
+
+    if (checked) {
+
+        for (const venta of this.ventas) {
+
+            this.seleccionados.add(venta.id);
+
+        }
+
+    }
+
+}
+
+
+// ==========================================
+// VISUALIZAR ARTICULOS POR UNIDAD
+// ==========================================
+
+async abrirArticulos(): Promise<void> {
+
+    if (
+        this.cargando ||
+        this.popupArticulosVisible ||
+        !this.seleccionados.size
+    ) return;
+
+    const ids = this.ventas
+        .filter(v => this.seleccionados.has(v.id))
+        .map(v => v.id);
+
+    const solicitud = ++this.solicitudArticulos;
+
+    this.popupArticulosVisible = true;
+    this.cargandoArticulos = true;
+    this.errorArticulos = '';
+    this.articulosSeleccionados = [];
+
+    try {
+
+        const articulos =
+            await this.servicio.listarArticulosSeleccionados(ids);
+
+        if (
+            solicitud !== this.solicitudArticulos ||
+            this.destruido
+        ) return;
+
+        this.articulosSeleccionados = articulos;
+
+    } catch (e) {
+
+        if (
+            solicitud !== this.solicitudArticulos ||
+            this.destruido
+        ) return;
+
+        this.errorArticulos =
+            (e as { message?: string })?.message ||
+            'No fue posible consultar los artículos.';
+
+    } finally {
+
+        if (
+            solicitud === this.solicitudArticulos &&
+            !this.destruido
+        ) {
+
+            this.cargandoArticulos = false;
+            this.cdr.markForCheck();
+
+        }
+
+    }
+
+}
+
+cerrarArticulos(): void {
+
+    this.solicitudArticulos++;
+
+    this.popupArticulosVisible = false;
+    this.cargandoArticulos = false;
+    this.errorArticulos = '';
+    this.articulosSeleccionados = [];
+
+}
     // ==========================================
     // NUMERO DE DOCUMENTO
     // ==========================================

@@ -1829,3 +1829,11 @@
     width: 100%;
     min-width: 1550px;
 }
+
+/* MODIFICACION INDEPENDIENTE DE SERIES */
+.boton-modificar-series { border-radius: 0 !important; }
+.popup-modificar-series .campo-modificar-serie { width: 100%; }
+.popup-modificar-series .popup-dato strong { overflow-wrap: anywhere; }
+.popup-modificar-series .popup-entrega-acciones { flex-wrap: wrap; }
+.serie-progreso { height: 4px; background: #dedede; margin: 0 0 16px; }
+.serie-progreso > div { height: 100%; background: var(--marketplace-rojo); }

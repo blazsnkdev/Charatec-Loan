@@ -115,7 +115,8 @@
 
             <mat-label>Canal de venta</mat-label>
 
-            <mat-select [(ngModel)]="filtros.canal" (selectionChange)="aplicarFiltros()">
+            <mat-select [(ngModel)]="filtros.canal"
+    (selectionChange)="aplicarFiltros()">
 
                 <mat-option value="">
                     TODOS LOS CANALES
@@ -150,7 +151,8 @@
 
             <mat-label>Tipo de operación</mat-label>
 
-            <mat-select [(ngModel)]="filtros.tipo" (selectionChange)="aplicarFiltros()">
+            <mat-select [(ngModel)]="filtros.tipo"
+    (selectionChange)="cambiarTipoOperacion()">
 
                 <mat-option value="">
                     TODOS
@@ -185,7 +187,7 @@
                     TODOS LOS ESTADOS
                 </mat-option>
 
-                @for(e of estados; track e) {
+                @for(e of estadosDisponibles; track e) {
 
                 <mat-option [value]="e">
 
@@ -267,7 +269,26 @@
 
     </div>
 
+    <div class="seleccion-barra">
 
+        <span>
+            {{ seleccionados.size }}
+            ventas seleccionadas en esta página
+        </span>
+
+        <button mat-flat-button class="primary boton-ver" type="button" [disabled]="
+            cargando ||
+            popupArticulosVisible ||
+            !seleccionados.size
+        " (click)="abrirArticulos()">
+
+            <mat-icon>visibility</mat-icon>
+
+            Ver ({{ seleccionados.size }})
+
+        </button>
+
+    </div>
     <!-- MENSAJE DE ERROR -->
 
     @if(error) {
@@ -306,7 +327,17 @@
 
                 <tr>
 
-                    <th>N.º</th>
+                    <th class="celda-check">
+
+                        <input type="checkbox" aria-label="Seleccionar todas las ventas" [checked]="todosSeleccionados"
+                            [indeterminate]="
+            seleccionados.size > 0 &&
+            !todosSeleccionados
+        " [disabled]="cargando || !ventas.length" (change)="seleccionarTodos(
+            $any($event.target).checked
+        )">
+
+                    </th>
 
                     <th>Canal / Tipo</th>
 
@@ -346,13 +377,16 @@
 
                     <!-- NUMERO -->
 
-                    <td>
+                    <!-- SELECCION -->
 
-                        <strong>
+                    <td class="celda-check">
 
-                            #{{ numero(v) }}
-
-                        </strong>
+                        <input type="checkbox" [attr.aria-label]="
+            'Seleccionar venta ' + numero(v)
+        " [checked]="seleccionados.has(v.id)" [disabled]="cargando || popupArticulosVisible" (change)="seleccionarVenta(
+            v,
+            $any($event.target).checked
+        )">
 
                     </td>
 
@@ -653,3 +687,129 @@
     }
 
 </section>
+
+
+<!-- ==========================================
+     POPUP DE ARTICULOS SELECCIONADOS
+========================================== -->
+
+@if(popupArticulosVisible) {
+
+<div class="popup-articulos-backdrop" (keydown.escape)="cerrarArticulos()">
+
+    <section class="popup-articulos" role="dialog" aria-modal="true" aria-labelledby="titulo-articulos" cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true">
+
+        <div class="popup-articulos-icono">
+
+            <mat-icon>inventory_2</mat-icon>
+
+        </div>
+
+        <h2 id="titulo-articulos">
+            Artículos de las ventas
+        </h2>
+
+        <p class="popup-articulos-descripcion">
+
+            {{ seleccionados.size }}
+            ventas seleccionadas
+
+        </p>
+
+        @if(cargandoArticulos) {
+
+        <div class="estado-carga">
+
+            Consultando artículos...
+
+        </div>
+
+        } @else if(errorArticulos) {
+
+        <div class="mensaje-error">
+
+            {{ errorArticulos }}
+
+        </div>
+
+        } @else {
+
+        <div class="popup-articulos-tabla">
+
+            <table class="tabla-articulos">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Artículo</th>
+
+                        <th class="text-right">
+                            Precio de venta
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @for(
+                    item of articulosSeleccionados;
+                    track $index
+                    ) {
+
+                    <tr>
+
+                        <td>
+                            {{ item.nombre }}
+                        </td>
+
+                        <td class="precio-articulo">
+
+                            {{ soles(item.precio) }}
+
+                        </td>
+
+                    </tr>
+
+                    } @empty {
+
+                    <tr>
+
+                        <td colspan="2" class="sin-registros">
+
+                            No se encontraron artículos.
+
+                        </td>
+
+                    </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        }
+
+        <div class="popup-articulos-acciones">
+
+            <button mat-flat-button class="primary" type="button" cdkFocusInitial (click)="cerrarArticulos()">
+
+                <mat-icon>close</mat-icon>
+
+                Cerrar
+
+            </button>
+
+        </div>
+
+    </section>
+
+</div>
+
+}

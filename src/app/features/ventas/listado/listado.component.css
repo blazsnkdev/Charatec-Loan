@@ -518,3 +518,200 @@ a[mat-flat-button] {
     }
 
 }
+
+
+/* ==========================================
+   SELECCION DE VENTAS
+========================================== */
+
+.seleccion-barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.seleccion-barra > span {
+    font-size: 12px;
+    color: #777777;
+}
+
+.boton-ver {
+    min-width: 125px;
+    height: 40px;
+    border-radius: 0 !important;
+    font-family: inherit;
+    transition: box-shadow .18s ease;
+}
+
+.boton-ver:hover:not(:disabled) {
+    box-shadow: 0 4px 12px rgba(200, 16, 46, .22);
+}
+
+.boton-ver:disabled {
+    background: #e5e5e5 !important;
+    color: #999999 !important;
+    box-shadow: none !important;
+}
+
+.ventas-table th.celda-check,
+.ventas-table td.celda-check {
+    width: 40px;
+    min-width: 40px;
+    text-align: center;
+}
+
+.celda-check input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #c8102e;
+    cursor: pointer;
+    vertical-align: middle;
+    margin: 0;
+}
+
+.celda-check input:disabled {
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   POPUP DE ARTICULOS
+========================================== */
+
+.popup-articulos-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    background: rgba(0, 0, 0, .45);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.popup-articulos {
+    box-sizing: border-box;
+    width: 680px;
+    max-width: 100%;
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #dedede;
+    border-radius: 0;
+    padding: 28px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, .18);
+    font-family: 'Questrial', sans-serif;
+}
+
+.popup-articulos-icono {
+    display: flex;
+    justify-content: center;
+    color: #c8102e;
+    margin-bottom: 14px;
+}
+
+.popup-articulos-icono mat-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 42px;
+}
+
+.popup-articulos h2 {
+    font-size: 21px;
+    font-weight: 700;
+    text-align: center;
+    color: #222222;
+    margin: 0 0 8px;
+}
+
+.popup-articulos-descripcion {
+    color: #777777;
+    font-size: 12px;
+    text-align: center;
+    margin: 0 0 22px;
+}
+
+.popup-articulos-tabla {
+    max-height: 55vh;
+    overflow: auto;
+    border: 1px solid #dedede;
+}
+
+.tabla-articulos {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tabla-articulos thead {
+    background: #252525;
+    color: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.tabla-articulos th {
+    padding: 13px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.tabla-articulos th.text-right {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.tabla-articulos td {
+    padding: 14px 13px;
+    border-bottom: 1px solid #e7e7e7;
+    font-size: 13px;
+    color: #333333;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.tabla-articulos tbody tr:nth-child(even) {
+    background: #fafafa;
+}
+
+.tabla-articulos tbody tr:hover {
+    background: #f2f2f2;
+}
+
+.tabla-articulos .precio-articulo {
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+    width: 135px;
+}
+
+.popup-articulos-acciones {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 22px;
+}
+
+.popup-articulos-acciones button {
+    min-width: 110px;
+    border-radius: 0 !important;
+    height: 40px;
+}
+
+@media (max-width: 650px) {
+
+    .popup-articulos {
+        padding: 18px;
+    }
+
+    .tabla-articulos td {
+        font-size: 12px;
+        padding: 10px;
+    }
+
+}

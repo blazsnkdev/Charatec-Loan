@@ -245,7 +245,154 @@ export class VentasService {
 
     }
 
+// ==========================================
+// CONSULTAR ARTICULOS POR UNIDAD
+// ==========================================
 
+async listarArticulosSeleccionados(
+
+    ids: string[]
+
+): Promise<{
+    nombre: string;
+    precio: number;
+}[]> {
+
+    const seleccion = [
+        ...new Set(ids.filter(id => !!id))
+    ];
+
+    if (!seleccion.length) {
+        return [];
+    }
+
+    if (seleccion.length > 100) {
+
+        throw new Error(
+            'Selecciona como máximo 100 ventas.'
+        );
+
+    }
+
+    const registros: {
+        venta_id: string;
+        nombre: string;
+        cantidad: number;
+        precio: number;
+        posicion: number;
+    }[] = [];
+
+    const limite = 500;
+
+    let inicio = 0;
+
+    // CONSULTAR ARTICULOS SELECCIONADOS
+
+    while (true) {
+
+        const { data, error } = await this.c
+
+            .from('venta_items')
+
+            .select(`
+                venta_id,
+                nombre,
+                cantidad,
+                precio,
+                posicion
+            `)
+
+            .in('venta_id', seleccion)
+
+            .order('venta_id', {
+                ascending: true
+            })
+
+            .order('posicion', {
+                ascending: true
+            })
+
+            .order('id', {
+                ascending: true
+            })
+
+            .range(
+                inicio,
+                inicio + limite - 1
+            );
+
+        if (error) throw error;
+
+        if (!data?.length) break;
+
+        registros.push(...data);
+
+        inicio += data.length;
+
+    }
+
+    // CONSERVAR EL ORDEN DEL LISTADO DE VENTAS
+
+    const orden = new Map(
+        seleccion.map((id, i) => [id, i])
+    );
+
+    registros.sort((a, b) =>
+
+        (orden.get(a.venta_id) ?? 0) -
+        (orden.get(b.venta_id) ?? 0) ||
+
+        (a.posicion ?? 0) -
+        (b.posicion ?? 0)
+
+    );
+
+    // DESGLOSAR CADA ARTICULO POR UNIDAD
+
+    const articulos: {
+        nombre: string;
+        precio: number;
+    }[] = [];
+
+    for (const item of registros) {
+
+        const cantidad = Number(item.cantidad);
+
+        const precio = Number(item.precio);
+
+        if (
+
+            !Number.isInteger(cantidad) ||
+            cantidad < 1 ||
+            item.precio == null ||
+            !Number.isFinite(precio) ||
+            precio < 0
+
+        ) {
+
+            throw new Error(
+                'Se encontraron datos de artículos inválidos.'
+            );
+
+        }
+
+        for (let unidad = 0; unidad < cantidad; unidad++) {
+
+            articulos.push({
+
+                nombre: item.nombre,
+
+                precio: precio
+
+            });
+
+        }
+
+    }
+
+    return articulos;
+
+}
     // ==========================================
     // CONSULTAR DETALLE DE VENTA
     // ==========================================

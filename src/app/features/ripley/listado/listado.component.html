@@ -396,6 +396,12 @@
                     Marcar como facturado ({{ seleccionadosFacturables.length }})
                 }
             </button>
+            <button mat-stroked-button class="boton-modificar-series" type="button"
+                [disabled]="ocupado || !seleccionadosModificables.length"
+                (click)="abrirModificarSeries()">
+                <mat-icon>edit</mat-icon>
+                Modificar ({{ seleccionadosModificables.length }})
+            </button>
             <button mat-flat-button class="boton-eliminar-pedidos" type="button"
                 [disabled]="ocupado || !seleccionadosEliminables.length"
                 (click)="abrirEliminar()">
@@ -973,6 +979,57 @@
                 [disabled]="facturando" (click)="ejecutarFacturacionConfirmada()">
                 @if(facturando) { <mat-spinner diameter="18" /> Procesando... }
                 @else { <mat-icon>receipt_long</mat-icon> Confirmar facturación ({{ facturacion.pedidos.length }}) }
+            </button>
+        </div>
+    </div>
+</div>
+}
+
+<!-- MODIFICACION DE SERIES -->
+@if(modificacionSeries; as m) {
+<div class="popup-backdrop">
+    <div class="popup-card popup-entrega popup-modificar-series" role="dialog" aria-modal="true"
+        aria-labelledby="titulo-modificar-series" cdkTrapFocus [cdkTrapFocusAutoCapture]="true"
+        (keydown.escape)="cerrarModificarSeries()">
+        <div class="popup-entrega-cabecera">
+            <h2 id="titulo-modificar-series">Modificar número de serie</h2>
+            <button mat-icon-button type="button" aria-label="Cerrar" [disabled]="modificandoSeries"
+                (click)="cerrarModificarSeries()"><mat-icon>close</mat-icon></button>
+        </div>
+        <p class="popup-mensaje">Producto {{ m.indice + 1 }} de {{ m.items.length }}</p>
+        <div class="serie-progreso" role="progressbar" [attr.aria-valuenow]="m.indice + 1"
+            aria-valuemin="0" [attr.aria-valuemax]="m.items.length">
+            <div [style.width.%]="(m.indice + 1) * 100 / m.items.length"></div>
+        </div>
+        @if(m.items[m.indice]; as actual) {
+            <div class="popup-informacion popup-entrega-datos">
+                <div class="popup-dato"><small>EMPRESA</small><strong>{{ actual.pedido.empresa }}</strong></div>
+                <div class="popup-dato"><small>NÚMERO DE PEDIDO</small><strong>{{ actual.pedido.numero_pedido }}</strong></div>
+                <div class="popup-dato popup-entrega-articulo"><small>ARTÍCULO</small><strong>{{ actual.pedido.articulo }}</strong></div>
+                <div class="popup-dato"><small>SERIE ACTUAL</small><strong>{{ actual.pedido.serie }}</strong></div>
+                <div class="popup-dato"><small>ESTADO</small><strong>{{ actual.pedido.estado }}</strong></div>
+            </div>
+            <mat-form-field appearance="outline" class="campo-modificar-serie">
+                <mat-label>Número de serie</mat-label>
+                <input matInput cdkFocusInitial type="text" autocomplete="off" maxlength="100"
+                    [(ngModel)]="actual.serie" [disabled]="modificandoSeries" required>
+                <mat-hint align="end">{{ actual.serie.trim().length }} / 100</mat-hint>
+            </mat-form-field>
+        }
+        <p class="popup-entrega-aviso">Solo se modificará la serie. El estado y las fechas del pedido se conservarán.</p>
+        @if(errorModificacion) {
+            <div class="mensaje-error" role="alert"><mat-icon>error_outline</mat-icon><span>{{ errorModificacion }}</span></div>
+        }
+        <div class="popup-acciones-eliminar popup-entrega-acciones">
+            <button mat-stroked-button type="button" [disabled]="modificandoSeries" (click)="cerrarModificarSeries()">Cancelar</button>
+            @if(m.indice > 0) {
+                <button mat-stroked-button type="button" [disabled]="modificandoSeries" (click)="anteriorSerie()">Anterior</button>
+            }
+            <button mat-flat-button class="primary" type="button" [disabled]="modificandoSeries || !m.items[m.indice].serie.trim()"
+                (click)="siguienteSerie()">
+                @if(modificandoSeries) { <mat-spinner diameter="18" /> Guardando... }
+                @else if(m.indice < m.items.length - 1) { <mat-icon>arrow_forward</mat-icon> Siguiente }
+                @else { <mat-icon>save</mat-icon> Guardar cambios }
             </button>
         </div>
     </div>

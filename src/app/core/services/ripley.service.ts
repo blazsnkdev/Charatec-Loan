@@ -579,6 +579,30 @@ export class RipleyService {
     // REGISTRAR SERIE Y CONFIRMAR ENTREGA
     // ==========================================
 
+    async modificarSeries(
+        empresa: string,
+        cambios: { id: string; serie_anterior: string; serie: string }[]
+    ): Promise<number> {
+        this.validarEmpresa(empresa);
+        if (!cambios.length || cambios.length > 100) {
+            throw new Error('Selecciona entre 1 y 100 registros.');
+        }
+        const items = cambios.map(c => ({
+            id: c.id,
+            serie_anterior: c.serie_anterior,
+            serie: normalizarSerie(c.serie)
+        }));
+        if (items.some(c => !serieValida(c.serie))) {
+            throw new Error('Revisa los números de serie.');
+        }
+        const { data, error } = await this.c.rpc('modificar_series_ripley', {
+            p_empresa: empresa,
+            p_cambios: items
+        });
+        if (error) throw error;
+        return Number(data ?? 0);
+    }
+
     async registrarEntrega(
 
         empresa: string,

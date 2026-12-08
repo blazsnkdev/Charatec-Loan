@@ -1818,3 +1818,11 @@
 .facturacion-tabla td { padding: 10px; border-bottom: 1px solid #dedede; color: #222; overflow-wrap: anywhere; }
 .facturacion-tabla tr:nth-child(even) { background: #f6f6f6; }
 .facturacion-tabla th:last-child, .facturacion-tabla td:last-child { text-align: right; white-space: nowrap; }
+
+/* MODIFICACION INDEPENDIENTE DE SERIES */
+.boton-modificar-series { border-radius: 0 !important; }
+.popup-modificar-series .campo-modificar-serie { width: 100%; }
+.popup-modificar-series .popup-dato strong { overflow-wrap: anywhere; }
+.popup-modificar-series .popup-entrega-acciones { flex-wrap: wrap; }
+.serie-progreso { height: 4px; background: #dedede; margin: 0 0 16px; }
+.serie-progreso > div { height: 100%; background: var(--marketplace-rojo); }
