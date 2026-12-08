@@ -40,12 +40,10 @@ export class RegistroRipleyComponent {
     pedido: RegistroManualRipleyInput = {
         empresa: 'CHARATEC',
         canal: 'RIPLEY',
-        cliente_nombre: '',
-        cliente_tipo_documento: 'DNI',
-        cliente_documento: '',
         numero_pedido: '',
         fecha_compra: fechaActualPeru(),
-        fecha_envio: null,
+tiempo_envio_prometido: null,
+fecha_envio: null,
         estado_marketplace: 'Pendiente',
         observaciones: '',
         productos: [this.productoVacio()]
@@ -56,15 +54,7 @@ export class RegistroRipleyComponent {
     }
 
 
-    cambiarTipoDocumento(): void {
-        this.pedido.cliente_documento = '';
-    }
 
-    normalizarDocumento(valor: string): void {
-        this.pedido.cliente_documento = this.pedido.cliente_tipo_documento === 'DNI'
-            ? valor.replace(/[^0-9]/g, '').slice(0, 8)
-            : valor.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
-    }
 
     private productoVacio(): ProductoManualRipleyInput {
         return { sku: '', articulo: '', cantidad: 1, precio_unitario: null };
@@ -119,12 +109,18 @@ export class RegistroRipleyComponent {
         const p = this.pedido;
         if (p.empresa !== 'CHARATEC' || p.canal !== 'RIPLEY') return 'Selecciona una empresa válida.';
         if (!/^[A-Z0-9][A-Z0-9-]{0,99}$/.test(p.numero_pedido.trim().replace(/^#\s*/, '').toUpperCase())) return 'Ingresa un número de pedido válido.';
-        if (!p.cliente_nombre.trim() || p.cliente_nombre.trim().length > 200) return 'Ingresa el nombre completo del cliente.';
-        if (!['DNI', 'CE'].includes(p.cliente_tipo_documento)) return 'Selecciona el tipo de documento.';
-        if (p.cliente_tipo_documento === 'DNI' && !/^\d{8}$/.test(p.cliente_documento)) return 'El DNI debe tener 8 dígitos.';
-        if (p.cliente_tipo_documento === 'CE' && !/^[A-Z0-9]{1,20}$/.test(p.cliente_documento)) return 'Ingresa un Carné de Extranjería válido.';
+        
         if (!this.estados.includes(p.estado_marketplace)) return 'Selecciona un estado válido.';
         if (!this.fechaValida(p.fecha_compra) || p.fecha_compra > this.hoy) return 'Revisa la fecha de venta.';
+        if (
+    p.tiempo_envio_prometido &&
+    (
+        !this.fechaValida(p.tiempo_envio_prometido) ||
+        p.tiempo_envio_prometido < p.fecha_compra
+    )
+) {
+    return 'Revisa la fecha límite de despacho.';
+}
         if (p.fecha_envio && (!this.fechaValida(p.fecha_envio) || p.fecha_envio < p.fecha_compra || p.fecha_envio > this.hoy)) return 'Revisa la fecha real de envío.';
         if (p.estado_marketplace === 'Enviado' && !p.fecha_envio) return 'Ingresa la fecha real de envío.';
         if (p.estado_marketplace === 'Pendiente' && p.fecha_envio) return 'Selecciona Enviado si ya se realizó el despacho.';
@@ -144,25 +140,56 @@ export class RegistroRipleyComponent {
         return '';
     }
 
-    // Abrir popup; todavía no se escribe en Supabase.
-    registrar(): void {
-        if (this.bloqueado) return;
-        this.error = this.validarPedido();
-        this.mensajeExito = '';
-        if (this.error) return;
-        this.errorPopup = '';
-        this.pedidoConfirmacion = {
-            ...this.pedido,
-            cliente_nombre: this.pedido.cliente_nombre.trim().replace(/\s+/g, ' ').toUpperCase(),
-            cliente_documento: this.pedido.cliente_documento.trim().toUpperCase(),
-            numero_pedido: this.pedido.numero_pedido.trim().replace(/^#\s*/, '').toUpperCase(),
-            fecha_envio: this.pedido.fecha_envio || null,
-            productos: this.pedido.productos.map(p => ({ ...p, sku: p.sku.trim(), articulo: p.articulo.trim(),
-                cantidad: Number(p.cantidad), precio_unitario: p.precio_unitario === null ? null : Number(p.precio_unitario) }))
-        };
-        this.popupRegistroVisible = true;
-    }
 
+    registrar(): void {
+
+    if (this.bloqueado) return;
+
+    this.error = this.validarPedido();
+
+    this.mensajeExito = '';
+
+    if (this.error) return;
+
+    this.errorPopup = '';
+
+    this.pedidoConfirmacion = {
+
+        ...this.pedido,
+
+        numero_pedido: this.pedido.numero_pedido
+            .trim()
+            .replace(/^#\s*/, '')
+            .toUpperCase(),
+
+        tiempo_envio_prometido:
+            this.pedido.tiempo_envio_prometido || null,
+
+        fecha_envio:
+            this.pedido.fecha_envio || null,
+
+        productos: this.pedido.productos.map(p => ({
+
+            ...p,
+
+            sku: p.sku.trim(),
+
+            articulo: p.articulo.trim(),
+
+            cantidad: Number(p.cantidad),
+
+            precio_unitario:
+                p.precio_unitario === null
+                    ? null
+                    : Number(p.precio_unitario)
+
+        }))
+
+    };
+
+    this.popupRegistroVisible = true;
+
+}
     cerrarConfirmacion(): void {
         if (this.guardando) return;
         this.popupRegistroVisible = false;

@@ -482,12 +482,6 @@ export interface RegistroManualRipleyInput {
 
     canal: 'RIPLEY';
 
-    cliente_nombre: string;
-
-    cliente_tipo_documento: TipoDocumentoRipley;
-
-    cliente_documento: string;
-
     numero_pedido: string;
 
     fecha_compra: string;

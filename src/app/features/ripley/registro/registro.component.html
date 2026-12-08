@@ -62,42 +62,12 @@
     </section>
 
 
-    <!-- DATOS DEL CLIENTE -->
-    <section class="island">
-        <h2 class="section-title">02 / DATOS DEL CLIENTE</h2>
-        <mat-form-field appearance="outline" class="campo-completo">
-            <mat-label>Nombre completo</mat-label>
-            <input matInput name="clienteNombre" [(ngModel)]="pedido.cliente_nombre"
-                maxlength="200" autocomplete="off" [disabled]="bloqueado" required>
-        </mat-form-field>
-        <div class="form-grid">
-            <mat-form-field appearance="outline">
-                <mat-label>Tipo de documento</mat-label>
-                <mat-select name="clienteTipoDocumento" [(ngModel)]="pedido.cliente_tipo_documento"
-                    (selectionChange)="cambiarTipoDocumento()" [disabled]="bloqueado" required>
-                    <mat-option value="DNI">DNI</mat-option>
-                    <mat-option value="CE">Carné de extranjería (CE)</mat-option>
-                </mat-select>
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-                <mat-label>Número de documento</mat-label>
-                <input matInput type="text" name="clienteDocumento" [(ngModel)]="pedido.cliente_documento"
-                    (ngModelChange)="normalizarDocumento($event)"
-                    [attr.inputmode]="pedido.cliente_tipo_documento === 'DNI' ? 'numeric' : 'text'"
-                    [maxlength]="pedido.cliente_tipo_documento === 'DNI' ? 8 : 20"
-                    [pattern]="pedido.cliente_tipo_documento === 'DNI' ? '[0-9]{8}' : '[A-Z0-9]{1,20}'"
-                    autocomplete="off" [disabled]="bloqueado" required>
-                <mat-error>Revisa el número de documento.</mat-error>
-            </mat-form-field>
-        </div>
-    </section>
-
     <!-- DATOS DEL PEDIDO -->
 
     <section class="island">
 
         <h2 class="section-title">
-            03 / DATOS DEL PEDIDO
+            02 / DATOS DEL PEDIDO
         </h2>
 
         <div class="form-grid">
@@ -197,7 +167,7 @@
         <div class="section-head">
 
             <h2 class="section-title">
-                04 / PRODUCTOS
+                03 / PRODUCTOS
             </h2>
 
             <button
@@ -366,13 +336,10 @@
 
     </section>
 
-
-    <!-- OBSERVACIONES -->
-
     <section class="island">
 
         <h2 class="section-title">
-            05 / OBSERVACIONES
+            04 / OBSERVACIONES
         </h2>
 
         <mat-form-field
@@ -483,8 +450,6 @@
                 <div class="popup-dato"><small>EMPRESA</small><strong>{{ resumenPedido.empresa }}</strong></div>
                 <div class="popup-dato"><small>NÚMERO DE PEDIDO</small><strong>{{ resumenPedido.numero_pedido }}</strong></div>
                 <div class="popup-dato"><small>PLATAFORMA</small><strong>RIPLEY PE</strong></div>
-                <div class="popup-dato"><small>CLIENTE</small><strong>{{ resumenPedido.cliente_nombre }}</strong></div>
-                <div class="popup-dato"><small>DOCUMENTO</small><strong>{{ resumenPedido.cliente_tipo_documento }}: {{ resumenPedido.cliente_documento }}</strong></div>
                 <div class="popup-totales">
                     <div class="popup-dato"><small>UNIDADES</small><strong>{{ unidadesConfirmacion }}</strong></div>
                     <div class="popup-dato popup-total"><small>TOTAL DEL PEDIDO</small><strong>{{ formatoPrecio(totalConfirmacion) }}</strong></div>

@@ -193,90 +193,27 @@ export class RipleyService {
     // REGISTRO MANUAL RIPLEY
     // ==========================================
 
-    async registrarManual(
+async registrarManual(
 
-        pedido: RegistroManualRipleyInput
+    pedido: RegistroManualRipleyInput
 
-    ): Promise<number> {
+): Promise<number> {
 
-        this.validarEmpresa(pedido.empresa);
+    this.validarEmpresa(pedido.empresa);
 
-        if (pedido.canal !== this.canal) {
+    if (pedido.canal !== this.canal) {
 
-            throw new Error('Canal inválido.');
+        throw new Error('Canal inválido.');
 
-        }
+    }
 
+    // DATOS DEL PEDIDO
 
-        // DATOS DEL CLIENTE
-
-        const clienteNombre =
-            (pedido.cliente_nombre || '')
-                .trim()
-                .replace(/\s+/g, ' ')
-                .toUpperCase();
-
-        const tipoDocumento =
-            pedido.cliente_tipo_documento;
-
-        const documento =
-            (pedido.cliente_documento || '')
-                .trim()
-                .toUpperCase();
-
-
-        if (
-            !clienteNombre ||
-            clienteNombre.length > 200
-        ) {
-
-            throw new Error(
-                'Ingresa el nombre completo del cliente.'
-            );
-
-        }
-
-
-        if (!['DNI', 'CE'].includes(tipoDocumento)) {
-
-            throw new Error(
-                'Selecciona el tipo de documento.'
-            );
-
-        }
-
-
-        if (
-            tipoDocumento === 'DNI' &&
-            !/^\d{8}$/.test(documento)
-        ) {
-
-            throw new Error(
-                'El DNI debe contener 8 dígitos.'
-            );
-
-        }
-
-
-        if (
-            tipoDocumento === 'CE' &&
-            !/^[A-Z0-9]{1,20}$/.test(documento)
-        ) {
-
-            throw new Error(
-                'Ingresa un Carné de Extranjería válido.'
-            );
-
-        }
-
-
-        // DATOS DEL PEDIDO
-
-        const numeroPedido =
-            pedido.numero_pedido
-                .trim()
-                .replace(/^#\s*/, '')
-                .toUpperCase();
+    const numeroPedido =
+        pedido.numero_pedido
+            .trim()
+            .replace(/^#\s*/, '')
+            .toUpperCase();
 
         const estadoMarketplace =
             pedido.estado_marketplace.trim();
@@ -541,12 +478,6 @@ export class RipleyService {
                     empresa: this.empresa,
 
                     canal: this.canal,
-
-                    cliente_nombre: clienteNombre,
-
-                    cliente_tipo_documento: tipoDocumento,
-
-                    cliente_documento: documento,
 
                     numero_pedido: numeroPedido,
 
