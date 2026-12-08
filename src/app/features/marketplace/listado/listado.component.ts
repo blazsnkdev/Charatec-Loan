@@ -22,7 +22,6 @@ import * as XLSX from 'xlsx';
 import {
     EMPRESAS_MARKETPLACE,
     ESTADOS_MARKETPLACE,
-    FiltrosMarketplace,
     PedidoMarketplace,
     normalizarSerie,
     serieValida,
@@ -33,7 +32,8 @@ import {
     fechaActualPeru
 } from '../../../core/models/reporte.model';
 import {
-  MarketplaceService
+  MarketplaceService,
+  FiltrosSellerMarketplace
 } from '../../../core/services/marketplace.service';
 
 
@@ -149,8 +149,16 @@ readonly anios = Array.from(
   // ==========================================
   // FILTROS
   // ==========================================
-filtros: FiltrosMarketplace =
-    filtrosInicialesMarketplace('CHARATEC');
+filtros: FiltrosSellerMarketplace =
+    this.filtrosInicialesSeller('CHARATEC');
+
+  private filtrosInicialesSeller(empresa: string): FiltrosSellerMarketplace {
+    return {
+      ...filtrosInicialesMarketplace(empresa),
+      fecha: 'TODOS',
+      ordenCompra: 'DESC'
+    };
+  }
 
 
   // ==========================================
@@ -470,7 +478,7 @@ async ejecutarEntregaConfirmada(): Promise<void> {
     if (this.ocupado || this.filtros.empresa === empresa) return;
 
 this.filtros =
-    filtrosInicialesMarketplace(empresa);
+    this.filtrosInicialesSeller(empresa);
 
     this.pagina = 0;
 
@@ -633,7 +641,7 @@ limpiarFiltros(): void {
     if (this.ocupado) return;
 
     this.filtros =
-        filtrosInicialesMarketplace(
+        this.filtrosInicialesSeller(
             this.filtros.empresa
         );
 
@@ -863,7 +871,7 @@ nuevoRegistro(): void {
 
 
       // ACTUALIZAR FILTROS
-this.filtros = filtrosInicialesMarketplace(empresa);
+this.filtros = this.filtrosInicialesSeller(empresa);
 
 
       this.pagina = 0;

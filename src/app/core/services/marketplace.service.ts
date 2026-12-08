@@ -31,6 +31,11 @@ import {
 
 } from '../models/marketplace.model';
 
+// Filtro adicional exclusivo de Seller Center (Saga Falabella).
+export type FiltrosSellerMarketplace = FiltrosMarketplace & {
+    ordenCompra?: 'ASC' | 'DESC';
+};
+
 @Injectable({
 
     providedIn: 'root'
@@ -62,7 +67,7 @@ export class MarketplaceService {
 
     async listar(
 
-        filtros: FiltrosMarketplace,
+        filtros: FiltrosSellerMarketplace,
 
         pagina: number,
 
@@ -134,7 +139,7 @@ export class MarketplaceService {
 
         const { data, error } = await this.c.rpc(
 
-            'listar_pedidos_marketplace',
+            'listar_pedidos_marketplace_orden',
 
             {
 
@@ -156,7 +161,9 @@ export class MarketplaceService {
 
                 p_pagina: pagina,
 
-                p_limite: limite
+                p_limite: limite,
+
+                p_orden_compra: filtros.ordenCompra ?? 'DESC'
 
             }
 
@@ -841,7 +848,7 @@ async eliminarPedidos(
 
     async listarCompleto(
 
-        filtros: FiltrosMarketplace
+        filtros: FiltrosSellerMarketplace
 
     ): Promise<PedidoMarketplace[]> {
 
