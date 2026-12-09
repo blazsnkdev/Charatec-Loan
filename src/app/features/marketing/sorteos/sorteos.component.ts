@@ -1475,9 +1475,6 @@ export class SorteosComponent implements OnInit, OnDestroy {
 
   }
 
-  // ==========================================
-  // CONTROL DE ERRORES
-  // ==========================================
 
   private obtenerMensajeError(
     error: unknown
