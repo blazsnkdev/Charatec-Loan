@@ -90,7 +90,15 @@ private readonly destroyRef = inject(DestroyRef);
         'CANCELADO'
     ] as const;
 
-    get estadosDisponibles() {
+ get estadosDisponibles() {
+
+    if (this.filtros.tipo === 'VENTA') {
+
+        return this.estados.filter(
+            estado => estado === 'ENTREGADO'
+        );
+
+    }
 
     if (this.filtros.tipo === 'SEPARACION') {
 
@@ -292,7 +300,7 @@ const resultado = await this.servicio.listar(
 
     true,
 
-    'fecha_venta_asc'
+    'fecha_venta_desc'
 
 );
 
@@ -352,10 +360,19 @@ const resultado = await this.servicio.listar(
 
 cambiarTipoOperacion(): void {
 
-    if (
-        this.filtros.tipo === 'SEPARACION' &&
-        this.filtros.estado === 'ENTREGADO'
-    ) {
+    if (this.filtros.tipo === 'VENTA') {
+
+        this.filtros.estado = 'ENTREGADO';
+
+    } else if (this.filtros.tipo === 'SEPARACION') {
+
+        if (this.filtros.estado === 'ENTREGADO') {
+
+            this.filtros.estado = '';
+
+        }
+
+    } else {
 
         this.filtros.estado = '';
 

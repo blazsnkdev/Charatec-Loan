@@ -177,29 +177,36 @@
 
         <!-- ESTADO DE ENTREGA -->
 
-        <mat-form-field appearance="outline">
+<mat-form-field appearance="outline">
 
-            <mat-label>Estado de entrega</mat-label>
+    <mat-label>Estado de entrega</mat-label>
 
-            <mat-select [(ngModel)]="filtros.estado" (selectionChange)="aplicarFiltros()">
+    <mat-select
+        [(ngModel)]="filtros.estado"
+        [disabled]="filtros.tipo === 'VENTA'"
+        (selectionChange)="aplicarFiltros()">
 
-                <mat-option value="">
-                    TODOS LOS ESTADOS
-                </mat-option>
+        @if (filtros.tipo !== 'VENTA') {
 
-                @for(e of estadosDisponibles; track e) {
+            <mat-option value="">
+                TODOS LOS ESTADOS
+            </mat-option>
 
-                <mat-option [value]="e">
+        }
 
-                    {{ e }}
+        @for (estado of estadosDisponibles; track estado) {
 
-                </mat-option>
+            <mat-option [value]="estado">
 
-                }
+                {{ estado }}
 
-            </mat-select>
+            </mat-option>
 
-        </mat-form-field>
+        }
+
+    </mat-select>
+
+</mat-form-field>
 
 
         <!-- BUSCADOR -->

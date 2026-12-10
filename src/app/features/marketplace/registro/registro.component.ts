@@ -31,7 +31,7 @@ export class RegistroMarketplaceComponent {
     private readonly route = inject(ActivatedRoute);
 
     readonly empresas = EMPRESAS_MARKETPLACE;
-    readonly estados = ['Pendiente', 'Enviado', 'Entregado', 'Cancelado'];
+    readonly estados = ['Pendiente'];
     guardando = false;
     error = '';
     mensajeExito = '';

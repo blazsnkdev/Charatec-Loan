@@ -100,28 +100,16 @@
                     required>
 
             </mat-form-field>
+<mat-form-field appearance="outline">
 
-            <mat-form-field appearance="outline">
+    <mat-label>Estado Marketplace</mat-label>
 
-                <mat-label>Estado Marketplace</mat-label>
+    <input
+        matInput
+        value="Pendiente"
+        readonly>
 
-                <mat-select
-                    name="estadoMarketplace"
-                    [(ngModel)]="pedido.estado_marketplace"
-                    [disabled]="bloqueado"
-                    required>
-
-                    @for(estado of estados; track estado) {
-
-                        <mat-option [value]="estado">
-                            {{ estado }}
-                        </mat-option>
-
-                    }
-
-                </mat-select>
-
-            </mat-form-field>
+</mat-form-field>
 
             <mat-form-field appearance="outline">
 

@@ -85,7 +85,7 @@ export class VentasService {
 
         excluirFalabella: boolean = false,
 
-        orden: 'numero_desc' | 'fecha_venta_asc' = 'numero_desc'
+        orden: 'numero_desc' | 'fecha_venta_asc' | 'fecha_venta_desc'
 
     ): Promise<{
         registros: Venta[];

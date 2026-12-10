@@ -27,7 +27,7 @@ export class RegistroRipleyComponent {
     private readonly servicio = inject(RipleyService);
     private readonly router = inject(Router);
 
-    readonly estados = ['Pendiente', 'Enviado', 'Cancelado'];
+    readonly estados = ['Pendiente'];
     readonly hoy = fechaActualPeru();
     guardando = false;
     error = '';

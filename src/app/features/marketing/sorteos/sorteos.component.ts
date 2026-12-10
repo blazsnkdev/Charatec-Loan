@@ -1133,7 +1133,6 @@ export class SorteosComponent implements OnInit, OnDestroy {
         1
       );
 
-      // Aceleración y desaceleración gradual.
 
       const suavizado =
         progreso * progreso *
@@ -1188,9 +1187,6 @@ export class SorteosComponent implements OnInit, OnDestroy {
 
   }
 
-  // ==========================================
-  // CONFETI
-  // ==========================================
 
   lanzarConfeti(): void {
 
@@ -1236,9 +1232,6 @@ export class SorteosComponent implements OnInit, OnDestroy {
 
   }
 
-  // ==========================================
-  // PANTALLA COMPLETA
-  // ==========================================
 
   async pantallaCompleta(): Promise<void> {
 
@@ -1271,9 +1264,6 @@ export class SorteosComponent implements OnInit, OnDestroy {
 
   }
 
-  // ==========================================
-  // LIMPIAR RULETA
-  // ==========================================
 
   async limpiarRuleta(): Promise<void> {
 
@@ -1340,10 +1330,6 @@ export class SorteosComponent implements OnInit, OnDestroy {
     }
 
   }
-
-  // ==========================================
-  // ELIMINAR SORTEO
-  // ==========================================
 
   async eliminarSorteo(): Promise<void> {
 

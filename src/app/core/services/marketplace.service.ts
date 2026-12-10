@@ -344,8 +344,7 @@ export class MarketplaceService {
         const numeroPedido =
             pedido.numero_pedido.trim();
 
-        const estadoMarketplace =
-            pedido.estado_marketplace.trim();
+const estadoMarketplace = 'Pendiente';
 
         const observaciones =
             pedido.observaciones?.trim() || '';
@@ -365,18 +364,7 @@ export class MarketplaceService {
         }
 
 
-        // VALIDAR ESTADO MARKETPLACE
-
-        if (
-            !estadoMarketplace ||
-            estadoMarketplace.length > 100
-        ) {
-
-            throw new Error(
-                'Selecciona un estado de Marketplace válido.'
-            );
-
-        }
+    
 
 
         // VALIDAR FECHAS
