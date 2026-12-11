@@ -1,4 +1,4 @@
-import { Component, inject, signal,DestroyRef  } from '@angular/core';
+import { Component, inject, signal, DestroyRef } from '@angular/core';
 import {
     LoadingOverlayComponent
 } from '../../shared/component/loading-overlay/loading-overlay.component';
@@ -42,63 +42,63 @@ export class MainLayoutComponent {
     private readonly a = inject(AuthService);
 
     private readonly r = inject(Router);
-private readonly loading = inject(LoadingService);
+    private readonly loading = inject(LoadingService);
 
-private readonly destroyRef = inject(DestroyRef);
+    private readonly destroyRef = inject(DestroyRef);
 
-private readonly navegaciones =
-    new Map<number, () => void>();
+    private readonly navegaciones =
+        new Map<number, () => void>();
 
     readonly mostrarAccesoRestringido = signal(false);
 
     readonly moduloRestringido = signal('');
-// ==========================================
-// LOADING GLOBAL - CAMBIO DE INTERFACES
-// ==========================================
+    // ==========================================
+    // LOADING GLOBAL - CAMBIO DE INTERFACES
+    // ==========================================
 
-constructor() {
+    constructor() {
 
-    this.r.events
+        this.r.events
 
-        .pipe(takeUntilDestroyed(this.destroyRef))
+            .pipe(takeUntilDestroyed(this.destroyRef))
 
-        .subscribe(evento => {
+            .subscribe(evento => {
 
-            if (evento instanceof NavigationStart) {
+                if (evento instanceof NavigationStart) {
 
-                this.navegaciones.set(
-                    evento.id,
-                    this.loading.iniciar()
-                );
+                    this.navegaciones.set(
+                        evento.id,
+                        this.loading.iniciar()
+                    );
 
-            }
+                }
 
-            if (
-                evento instanceof NavigationEnd ||
-                evento instanceof NavigationCancel ||
-                evento instanceof NavigationError ||
-                evento instanceof NavigationSkipped
-            ) {
+                if (
+                    evento instanceof NavigationEnd ||
+                    evento instanceof NavigationCancel ||
+                    evento instanceof NavigationError ||
+                    evento instanceof NavigationSkipped
+                ) {
 
-                this.navegaciones.get(evento.id)?.();
+                    this.navegaciones.get(evento.id)?.();
 
-                this.navegaciones.delete(evento.id);
+                    this.navegaciones.delete(evento.id);
 
-            }
+                }
+
+            });
+
+        this.destroyRef.onDestroy(() => {
+
+            this.navegaciones.forEach(
+                finalizar => finalizar()
+            );
+
+            this.navegaciones.clear();
 
         });
 
-    this.destroyRef.onDestroy(() => {
-
-        this.navegaciones.forEach(
-            finalizar => finalizar()
-        );
-
-        this.navegaciones.clear();
-
-    });
-
-}
+    }
     get esMarketing(): boolean {
 
         return this.a.esMarketing();
@@ -192,7 +192,25 @@ constructor() {
         });
 
     }
+    // ==========================================
+    // MODULO DE CALENDARIO ACTIVO
+    // ==========================================
 
+    get calendarioActivo(): boolean {
+
+        return this.r.isActive('/calendario', {
+
+            paths: 'subset',
+
+            queryParams: 'ignored',
+
+            fragment: 'ignored',
+
+            matrixParams: 'ignored'
+
+        });
+
+    }
 
     // ==========================================
     // MODULO DE ADMINISTRACION ACTIVO

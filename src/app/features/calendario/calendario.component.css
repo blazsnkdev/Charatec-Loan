@@ -1,0 +1,1589 @@
+/* ==========================================
+   CONFIGURACION GENERAL
+========================================== */
+
+:host {
+
+    display: block;
+
+    font-family: 'Questrial', sans-serif;
+
+}
+
+h2,
+h3 {
+
+    margin-top: 0;
+
+}
+
+button,
+a[mat-flat-button],
+a[mat-stroked-button] {
+
+    border-radius: 0 !important;
+
+    font-family: inherit;
+
+}
+
+.primary:not(:disabled) {
+
+    background: #c8102e !important;
+
+    color: #ffffff !important;
+
+}
+
+button.primary:disabled {
+
+    background: #e5e5e5 !important;
+
+    color: #999999 !important;
+
+    box-shadow: none !important;
+
+}
+
+.island {
+
+    background: #ffffff;
+
+    border: 1px solid #dddddd;
+
+    padding: 22px;
+
+    margin-bottom: 20px;
+
+}
+
+.section-head {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 16px;
+
+}
+
+.section-head h2 {
+
+    margin: 0;
+
+    font-size: 20px;
+
+}
+
+.section-description {
+
+    font-size: 12px;
+
+    color: #777777;
+
+    margin: 6px 0 15px;
+
+}
+
+
+/* ==========================================
+   INDICADORES SUPERIORES
+========================================== */
+
+.indicadores-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 14px;
+
+    margin-bottom: 20px;
+
+}
+
+.indicador {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+    padding: 20px;
+
+    min-width: 0;
+
+    border: 1px solid #dddddd;
+
+    background: #ffffff;
+
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .03);
+
+}
+
+.indicador-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 10px;
+
+}
+
+.indicador-header span {
+
+    font-size: 11px;
+
+    color: #666666;
+
+    letter-spacing: .5px;
+
+}
+
+.indicador-header mat-icon {
+
+    font-size: 22px;
+
+    width: 22px;
+
+    height: 22px;
+
+}
+
+.indicador strong {
+
+    font-size: 30px;
+
+    font-weight: 700;
+
+}
+
+.indicador small {
+
+    font-size: 11px;
+
+    color: #888888;
+
+}
+
+.color-vencido {
+
+    color: #c8102e !important;
+
+}
+
+.color-hoy {
+
+    color: #b77900 !important;
+
+}
+
+.color-proximo {
+
+    color: #2563eb !important;
+
+}
+
+.color-completado {
+
+    color: #15803d !important;
+
+}
+
+
+/* ==========================================
+   FILTROS
+========================================== */
+
+.filtros-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 0 14px;
+
+    margin-top: 18px;
+
+}
+
+.filtros-grid mat-form-field {
+
+    width: 100%;
+
+    min-width: 0;
+
+}
+
+.canales-contenedor {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 14px;
+
+    flex-wrap: wrap;
+
+    padding: 10px 0;
+
+    border-top: 1px solid #eeeeee;
+
+}
+
+.canales-opciones {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 8px 18px;
+
+}
+
+.canal-etiqueta {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    font-size: 12px;
+
+}
+
+.canal-color {
+
+    display: inline-block;
+
+    width: 10px;
+
+    height: 10px;
+
+    flex-shrink: 0;
+
+}
+
+.opciones-adicionales {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    padding-top: 10px;
+
+    border-top: 1px solid #eeeeee;
+
+}
+
+.contador-eventos {
+
+    font-size: 12px;
+
+    color: #777777;
+
+}
+
+:host ::ng-deep .mat-mdc-checkbox {
+
+    --mdc-checkbox-selected-icon-color: #c8102e;
+
+    --mdc-checkbox-selected-hover-icon-color: #c8102e;
+
+    --mdc-checkbox-selected-focus-icon-color: #c8102e;
+
+    --mdc-checkbox-selected-pressed-icon-color: #c8102e;
+
+}
+
+
+/* ==========================================
+   CALENDARIO PRINCIPAL
+========================================== */
+
+.calendario-island {
+
+    padding: 22px;
+
+}
+
+.fecha-actual {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    font-size: 13px;
+
+    color: #555555;
+
+    white-space: nowrap;
+
+}
+
+.fecha-actual mat-icon {
+
+    color: #c8102e;
+
+    font-size: 20px;
+
+    width: 20px;
+
+    height: 20px;
+
+}
+
+.calendario-scroll {
+
+    width: 100%;
+
+    overflow-x: auto;
+
+    padding-top: 14px;
+
+}
+
+full-calendar {
+
+    display: block;
+
+    min-width: 750px;
+
+}
+
+
+/* ==========================================
+   FULLCALENDAR - CONFIGURACION GENERAL
+========================================== */
+
+:host ::ng-deep .fc {
+
+    font-family: 'Questrial', sans-serif;
+
+    font-size: 12px;
+
+    --fc-border-color: #dddddd;
+
+    --fc-page-bg-color: #ffffff;
+
+    --fc-neutral-bg-color: #f7f7f7;
+
+    --fc-today-bg-color: transparent;
+
+    --fc-list-event-hover-bg-color: #f7f7f7;
+
+    --fc-button-bg-color: #ffffff;
+
+    --fc-button-text-color: #333333;
+
+    --fc-button-border-color: #cccccc;
+
+    --fc-button-hover-bg-color: #f1f1f1;
+
+    --fc-button-hover-border-color: #aaaaaa;
+
+    --fc-button-active-bg-color: #c8102e;
+
+    --fc-button-active-border-color: #c8102e;
+
+}
+
+
+/* ==========================================
+   FULLCALENDAR - BARRA SUPERIOR
+========================================== */
+
+:host ::ng-deep .fc .fc-toolbar {
+
+    gap: 12px;
+
+    flex-wrap: wrap;
+
+    margin-bottom: 20px;
+
+}
+
+:host ::ng-deep .fc .fc-toolbar-title {
+
+    font-size: 23px;
+
+    font-weight: 700;
+
+    color: #222222;
+
+    text-transform: capitalize;
+
+}
+
+:host ::ng-deep .fc .fc-button {
+
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
+
+    font-family: inherit;
+
+    font-size: 12px;
+
+    padding: 9px 14px;
+
+    min-height: 36px;
+
+}
+
+:host ::ng-deep .fc .fc-button-primary {
+
+    color: #333333;
+
+    background: #ffffff;
+
+    border-color: #cccccc;
+
+}
+
+:host ::ng-deep .fc .fc-button-primary:hover {
+
+    color: #222222;
+
+    background: #eeeeee;
+
+    border-color: #aaaaaa;
+
+}
+
+:host ::ng-deep .fc .fc-button-primary.fc-button-active {
+
+    background: #c8102e !important;
+
+    color: #ffffff !important;
+
+    border-color: #c8102e !important;
+
+}
+
+:host ::ng-deep .fc .fc-button-primary:disabled {
+
+    background: #eeeeee !important;
+
+    color: #999999 !important;
+
+    border-color: #dddddd !important;
+
+    opacity: 1;
+
+}
+
+:host ::ng-deep .fc .fc-button-group {
+
+    gap: 3px;
+
+}
+
+
+/* ==========================================
+   FULLCALENDAR - DIAS DE LA SEMANA
+========================================== */
+
+:host ::ng-deep .fc .fc-col-header-cell {
+
+    background: #252525;
+
+}
+
+:host ::ng-deep .fc .fc-col-header-cell-cushion {
+
+    display: block;
+
+    padding: 13px 5px;
+
+    color: #ffffff;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    text-transform: uppercase;
+
+    text-decoration: none;
+
+}
+
+:host ::ng-deep .fc .fc-daygrid-day-frame {
+
+    min-height: 115px;
+
+}
+
+:host ::ng-deep .fc .fc-daygrid-day-number {
+
+    font-size: 12px;
+
+    padding: 8px 10px;
+
+    color: #333333;
+
+    text-decoration: none;
+
+}
+
+:host ::ng-deep .fc .fc-day-other {
+
+    background: #f8f8f8;
+
+}
+
+:host ::ng-deep .fc .fc-daygrid-day {
+
+    cursor: pointer;
+
+}
+
+:host ::ng-deep .fc .fc-daygrid-day:hover {
+
+    background: #fafafa;
+
+}
+
+
+/* ==========================================
+   DIA ACTUAL - PERU
+========================================== */
+
+:host ::ng-deep .fc .dia-actual-peru {
+
+    background: #fff1f3 !important;
+
+}
+
+:host ::ng-deep .fc .dia-actual-peru
+.fc-daygrid-day-number {
+
+    background: #c8102e;
+
+    color: #ffffff;
+
+    font-weight: 700;
+
+    margin: 4px;
+
+    padding: 5px 9px;
+
+    border-radius: 50%;
+
+}
+
+
+/* ==========================================
+   FULLCALENDAR - EVENTOS
+========================================== */
+
+:host ::ng-deep .fc .fc-event {
+
+    cursor: pointer;
+
+    border-radius: 0 !important;
+
+    font-size: 10px;
+
+    transition: filter .15s ease;
+
+}
+
+:host ::ng-deep .fc .fc-event:hover {
+
+    filter: brightness(.92);
+
+}
+
+:host ::ng-deep .fc .fc-event-main {
+
+    padding: 4px 5px;
+
+}
+
+:host ::ng-deep .fc .fc-event-title {
+
+    font-weight: 600;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+}
+
+:host ::ng-deep .fc .fc-daygrid-event {
+
+    margin-top: 3px;
+
+    margin-bottom: 2px;
+
+}
+
+:host ::ng-deep .fc .fc-daygrid-more-link {
+
+    color: #555555;
+
+    font-size: 11px;
+
+    padding: 4px 5px;
+
+}
+
+:host ::ng-deep .fc .evento-completado {
+
+    opacity: .72;
+
+}
+
+:host ::ng-deep .fc .evento-vencido {
+
+    box-shadow: inset 4px 0 0 #7f0000;
+
+}
+
+:host ::ng-deep .fc .evento-hoy {
+
+    box-shadow: inset 4px 0 0 #ffcb45;
+
+}
+
+:host ::ng-deep .fc .evento-cancelado {
+
+    opacity: .45;
+
+    text-decoration: line-through;
+
+}
+
+:host ::ng-deep .fc .evento-sin_fecha {
+
+    border-style: dashed !important;
+
+}
+
+
+/* ==========================================
+   FULLCALENDAR - AGENDA Y POPOVER
+========================================== */
+
+:host ::ng-deep .fc .fc-popover {
+
+    border-radius: 0;
+
+    box-shadow: 0 6px 25px rgba(0, 0, 0, .15);
+
+}
+
+:host ::ng-deep .fc .fc-popover-header {
+
+    background: #252525;
+
+    color: #ffffff;
+
+    padding: 10px;
+
+}
+
+:host ::ng-deep .fc .fc-popover-body {
+
+    padding: 8px;
+
+}
+
+:host ::ng-deep .fc .fc-list-day-cushion {
+
+    background: #252525 !important;
+
+}
+
+:host ::ng-deep .fc .fc-list-day-text,
+
+:host ::ng-deep .fc .fc-list-day-side-text {
+
+    color: #ffffff;
+
+    text-decoration: none;
+
+}
+
+:host ::ng-deep .fc .fc-list-event td {
+
+    padding: 14px 10px;
+
+}
+
+
+/* ==========================================
+   LEYENDA DE ESTADOS
+========================================== */
+
+.leyenda-estados {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 15px 24px;
+
+    margin-top: 18px;
+
+}
+
+.leyenda-estados > span {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    font-size: 11px;
+
+    color: #666666;
+
+}
+
+.leyenda-estados mat-icon {
+
+    width: 17px;
+
+    height: 17px;
+
+    font-size: 17px;
+
+}
+
+
+/* ==========================================
+   AGENDA DEL DIA
+========================================== */
+
+.agenda-tabla-contenedor {
+
+    width: 100%;
+
+    overflow-x: auto;
+
+    margin-top: 14px;
+
+}
+
+.agenda-tabla {
+
+    width: 100%;
+
+    min-width: 1050px;
+
+    border-collapse: collapse;
+
+    text-align: left;
+
+}
+
+.agenda-tabla thead {
+
+    background: #252525;
+
+    color: #ffffff;
+
+}
+
+.agenda-tabla th {
+
+    padding: 14px 12px;
+
+    font-size: 12px;
+
+    white-space: nowrap;
+
+    font-weight: 600;
+
+}
+
+.agenda-tabla td {
+
+    padding: 15px 12px;
+
+    font-size: 12px;
+
+    color: #333333;
+
+    vertical-align: middle;
+
+    border-bottom: 1px solid #e7e7e7;
+
+}
+
+.agenda-tabla tbody tr:nth-child(even) {
+
+    background: #fafafa;
+
+}
+
+.agenda-tabla tbody tr:hover {
+
+    background: #f4f4f4;
+
+}
+
+.agenda-tabla td small {
+
+    display: block;
+
+    color: #777777;
+
+    margin-top: 5px;
+
+    font-size: 10px;
+
+}
+
+.agenda-canal {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    white-space: nowrap;
+
+}
+
+.agenda-color {
+
+    width: 9px;
+
+    height: 9px;
+
+    flex-shrink: 0;
+
+}
+
+.articulos-cell {
+
+    min-width: 220px;
+
+    max-width: 350px;
+
+}
+
+.agenda-articulo {
+
+    font-size: 11px;
+
+    line-height: 1.6;
+
+}
+
+.fecha-cell {
+
+    white-space: nowrap;
+
+}
+
+.detalle-btn {
+
+    white-space: nowrap;
+
+    font-size: 11px;
+
+}
+
+.agenda-vacia {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 10px;
+
+    padding: 42px 20px;
+
+    border: 1px dashed #dddddd;
+
+    margin-top: 12px;
+
+    text-align: center;
+
+    color: #666666;
+
+}
+
+.agenda-vacia mat-icon {
+
+    width: 38px;
+
+    height: 38px;
+
+    font-size: 38px;
+
+    color: #aaaaaa;
+
+}
+
+.agenda-vacia strong {
+
+    font-size: 14px;
+
+}
+
+.agenda-vacia small {
+
+    font-size: 12px;
+
+    color: #999999;
+
+}
+
+
+/* ==========================================
+   ESTADOS
+========================================== */
+
+.estado {
+
+    display: inline-block;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    padding: 7px 9px;
+
+    white-space: nowrap;
+
+    background: #eeeeee;
+
+    color: #555555;
+
+}
+
+.estado.vencido {
+
+    background: #fce7e7;
+
+    color: #c8102e;
+
+}
+
+.estado.hoy {
+
+    background: #fff4d8;
+
+    color: #986000;
+
+}
+
+.estado.proximo {
+
+    background: #e9f0ff;
+
+    color: #2563eb;
+
+}
+
+.estado.completado {
+
+    background: #e9f5ed;
+
+    color: #15803d;
+
+}
+
+.estado.cancelado {
+
+    background: #eeeeee;
+
+    color: #777777;
+
+}
+
+.estado.sin_fecha {
+
+    background: #f1f1f1;
+
+    color: #666666;
+
+}
+
+
+/* ==========================================
+   MENSAJES
+========================================== */
+
+.mensaje-error,
+
+.mensaje-carga,
+
+.mensaje-aviso {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 13px;
+
+    margin: 12px 0;
+
+    font-size: 12px;
+
+}
+
+.mensaje-error {
+
+    background: #fef2f2;
+
+    color: #b91c1c;
+
+    border-left: 3px solid #c8102e;
+
+}
+
+.mensaje-carga {
+
+    background: #f1f1f1;
+
+    color: #666666;
+
+}
+
+.mensaje-aviso {
+
+    background: #fff9e8;
+
+    color: #926800;
+
+    border-left: 3px solid #e5b540;
+
+}
+
+.mensaje-carga mat-icon {
+
+    animation: girar-calendario 1s linear infinite;
+
+}
+
+@keyframes girar-calendario {
+
+    from {
+
+        transform: rotate(0deg);
+
+    }
+
+    to {
+
+        transform: rotate(360deg);
+
+    }
+
+}
+
+
+/* ==========================================
+   POPUP DEL CALENDARIO
+========================================== */
+
+.evento-overlay {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 2000;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, .48);
+
+    backdrop-filter: blur(2px);
+
+}
+
+.evento-popup {
+
+    box-sizing: border-box;
+
+    width: 760px;
+
+    max-width: 100%;
+
+    max-height: calc(100dvh - 40px);
+
+    display: flex;
+
+    flex-direction: column;
+
+    background: #ffffff;
+
+    border: 1px solid #dddddd;
+
+    border-radius: 0;
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, .18);
+
+}
+
+.evento-popup-header {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    justify-content: space-between;
+
+    gap: 14px;
+
+    padding: 24px;
+
+    border-bottom: 1px solid #e7e7e7;
+
+}
+
+.evento-popup-header h2 {
+
+    font-size: 22px;
+
+    margin: 12px 0;
+
+}
+
+.popup-canal {
+
+    display: inline-block;
+
+    color: #ffffff;
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+    padding: 7px 12px;
+
+}
+
+.evento-popup-body {
+
+    padding: 24px;
+
+    min-height: 0;
+
+    overflow-y: auto;
+
+}
+
+.evento-popup-body h3 {
+
+    font-size: 15px;
+
+    margin-bottom: 15px;
+
+}
+
+.detalle-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 14px;
+
+    margin-bottom: 25px;
+
+}
+
+.detalle-campo {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 8px;
+
+    padding: 13px;
+
+    border: 1px solid #e0e0e0;
+
+    background: #fafafa;
+
+}
+
+.detalle-campo span {
+
+    font-size: 11px;
+
+    color: #777777;
+
+}
+
+.detalle-campo strong {
+
+    font-size: 13px;
+
+    color: #222222;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* ==========================================
+   POPUP - FECHAS
+========================================== */
+
+.detalle-fechas {
+
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 12px;
+
+    margin-bottom: 24px;
+
+}
+
+.detalle-fecha {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 9px;
+
+    padding: 16px;
+
+    border: 1px solid #dddddd;
+
+}
+
+.detalle-fecha mat-icon {
+
+    color: #c8102e;
+
+}
+
+.detalle-fecha span {
+
+    color: #777777;
+
+    font-size: 11px;
+
+}
+
+.detalle-fecha strong {
+
+    font-size: 16px;
+
+    color: #222222;
+
+}
+
+.fecha-envio-detalle {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 10px;
+
+    background: #f7f7f7;
+
+    padding: 12px;
+
+    margin-bottom: 22px;
+
+    font-size: 12px;
+
+}
+
+
+/* ==========================================
+   POPUP - ARTICULOS
+========================================== */
+
+.articulos-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-bottom: 12px;
+
+}
+
+.articulos-header h3 {
+
+    margin: 0;
+
+}
+
+.articulos-header span {
+
+    font-size: 11px;
+
+    color: #777777;
+
+}
+
+.popup-tabla-contenedor {
+
+    border: 1px solid #dddddd;
+
+    overflow-x: auto;
+
+}
+
+.popup-tabla {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+}
+
+.popup-tabla thead {
+
+    background: #252525;
+
+    color: #ffffff;
+
+}
+
+.popup-tabla th {
+
+    text-align: left;
+
+    font-size: 12px;
+
+    padding: 13px;
+
+}
+
+.popup-tabla td {
+
+    font-size: 12px;
+
+    padding: 14px;
+
+    line-height: 1.5;
+
+    border-bottom: 1px solid #eeeeee;
+
+}
+
+.popup-tabla tbody tr:nth-child(even) {
+
+    background: #fafafa;
+
+}
+
+.text-center {
+
+    text-align: center !important;
+
+}
+
+.evento-popup-footer {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    padding: 20px 24px;
+
+    border-top: 1px solid #e7e7e7;
+
+}
+
+.evento-popup-footer button,
+
+.evento-popup-footer a {
+
+    min-width: 110px;
+
+    height: 40px;
+
+}
+
+
+/* ==========================================
+   RESPONSIVE - TABLET
+========================================== */
+
+@media (max-width: 1100px) {
+
+    .indicadores-grid {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+    .filtros-grid {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+    .canales-contenedor {
+
+        align-items: flex-start;
+
+    }
+
+}
+
+
+/* ==========================================
+   RESPONSIVE - CELULAR
+========================================== */
+
+@media (max-width: 650px) {
+
+    .island {
+
+        padding: 14px;
+
+    }
+
+    .indicadores-grid {
+
+        gap: 8px;
+
+    }
+
+    .indicador {
+
+        padding: 14px;
+
+    }
+
+    .indicador strong {
+
+        font-size: 24px;
+
+    }
+
+    .indicador-header span {
+
+        font-size: 10px;
+
+    }
+
+    .indicador-header mat-icon {
+
+        display: none;
+
+    }
+
+    .filtros-grid {
+
+        grid-template-columns: minmax(0, 1fr);
+
+    }
+
+    .section-head {
+
+        flex-wrap: wrap;
+
+    }
+
+    .canales-opciones {
+
+        gap: 2px;
+
+    }
+
+    .detalle-grid {
+
+        grid-template-columns: minmax(0, 1fr);
+
+    }
+
+    .detalle-fechas {
+
+        grid-template-columns: minmax(0, 1fr);
+
+    }
+
+    .evento-popup-header,
+
+    .evento-popup-body,
+
+    .evento-popup-footer {
+
+        padding: 16px;
+
+    }
+
+    .evento-popup-header h2 {
+
+        font-size: 18px;
+
+    }
+
+    .evento-overlay {
+
+        padding: 10px;
+
+    }
+
+    .evento-popup {
+
+        max-height: calc(100dvh - 20px);
+
+    }
+
+    .leyenda-estados {
+
+        gap: 12px;
+
+    }
+
+}

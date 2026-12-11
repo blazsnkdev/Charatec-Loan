@@ -142,7 +142,7 @@ export class LoginComponent {
             // OPERADOR NORMAL
 
             await this.r.navigateByUrl(
-                '/ventas'
+                '/calendario'
             );
 
         } catch (e) {

@@ -173,9 +173,7 @@
             </mat-select>
 
         </mat-form-field>
-
-
-        <!-- ESTADO DE ENTREGA -->
+<!-- ESTADO DE ENTREGA -->
 
 <mat-form-field appearance="outline">
 
@@ -183,16 +181,13 @@
 
     <mat-select
         [(ngModel)]="filtros.estado"
-        [disabled]="filtros.tipo === 'VENTA'"
         (selectionChange)="aplicarFiltros()">
 
-        @if (filtros.tipo !== 'VENTA') {
+        <mat-option value="">
 
-            <mat-option value="">
-                TODOS LOS ESTADOS
-            </mat-option>
+            TODOS LOS ESTADOS
 
-        }
+        </mat-option>
 
         @for (estado of estadosDisponibles; track estado) {
 
@@ -208,7 +203,6 @@
 
 </mat-form-field>
 
-
         <!-- BUSCADOR -->
 
         <mat-form-field appearance="outline">
@@ -220,11 +214,33 @@
 
         </mat-form-field>
 
+<!-- TIPO DE FECHA -->
 
+<mat-form-field appearance="outline">
+
+    <mat-label>Tipo de fecha</mat-label>
+
+    <mat-select
+        [ngModel]="filtros.tipoFecha"
+        (selectionChange)="cambiarTipoFecha($event.value)">
+
+        @for(tipo of tiposFecha; track tipo.valor) {
+
+            <mat-option [value]="tipo.valor">
+
+                {{ tipo.nombre }}
+
+            </mat-option>
+
+        }
+
+    </mat-select>
+
+</mat-form-field>
         <!-- PERIODO DE VENTA -->
 
         <mat-form-field appearance="outline">
-            <mat-label>Período de venta</mat-label>
+            <mat-label>Periodo de consulta</mat-label>
             <mat-select [ngModel]="periodoVenta"
                 (selectionChange)="cambiarPeriodoVenta($event.value)">
                 <mat-option value="TODAS">TODAS LAS FECHAS</mat-option>
@@ -382,7 +398,7 @@
 
                     <th>Fecha de venta</th>
 
-                    <th>Fecha de entrega</th>
+                    <th>Fecha de entrega real</th>
 
                     <th class="text-right">
                         Total
@@ -506,7 +522,7 @@
 
                     <td class="fecha-cell">
 
-                        {{ fecha(v.fecha_entrega) }}
+                        {{ fechaEntregaReal(v.fecha_entregado) }}
 
                         @if(entregaVencida(v)) {
 

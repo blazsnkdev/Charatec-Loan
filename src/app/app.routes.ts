@@ -1,4 +1,3 @@
-
 import { Routes } from '@angular/router';
 
 import { authGuard } from './core/guards/auth.guard';
@@ -57,11 +56,17 @@ export const routes: Routes = [
             // ==================================
             // RUTA PRINCIPAL
             // ==================================
-
             {
                 path: '',
                 pathMatch: 'full',
-                redirectTo: 'ventas'
+                redirectTo: 'calendario'
+            },
+
+            {
+                path: 'calendario',
+                loadComponent: () =>
+                    import('./features/calendario/calendario.component')
+                        .then(m => m.CalendarioComponent)
             },
 
 
@@ -164,22 +169,22 @@ export const routes: Routes = [
                         .then(m => m.DetalleComponent)
             },
 
-// ==================================
-// MODULO DE MARKETING
-// ==================================
+            // ==================================
+            // MODULO DE MARKETING
+            // ==================================
 
-{
-    path: 'marketing',
-    pathMatch: 'full',
-    redirectTo: 'marketing/sorteos'
-},
+            {
+                path: 'marketing',
+                pathMatch: 'full',
+                redirectTo: 'marketing/sorteos'
+            },
 
-{
-    path: 'marketing/sorteos',
-    loadComponent: () =>
-        import('./features/marketing/sorteos/sorteos.component')
-            .then(m => m.SorteosComponent)
-},
+            {
+                path: 'marketing/sorteos',
+                loadComponent: () =>
+                    import('./features/marketing/sorteos/sorteos.component')
+                        .then(m => m.SorteosComponent)
+            },
             // ==================================
             // MODULO DE ADMINISTRACION
             // ==================================

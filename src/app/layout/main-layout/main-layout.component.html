@@ -18,7 +18,32 @@
 
         <div class="nav-links">
 
+<!-- MENU DE CALENDARIO -->
 
+@if (esMarketing) {
+
+    <button
+        mat-button
+        class="nav-ventas"
+        (click)="abrirAccesoRestringido('Calendario')">
+
+        Calendario
+
+    </button>
+
+} @else {
+
+    <button
+        mat-button
+        class="nav-ventas"
+        [class.nav-ventas-active]="calendarioActivo"
+        routerLink="/calendario">
+
+        Calendario
+
+    </button>
+
+}
             <!-- MENU DE MOVIMIENTOS -->
 
             @if (esMarketing) {

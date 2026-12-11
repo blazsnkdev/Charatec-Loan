@@ -20,6 +20,11 @@ import {
 // FILTROS DE VENTAS
 // ==========================================
 
+export type TipoFechaVenta =
+    'VENTA' |
+    'PROGRAMADA' |
+    'REAL';
+
 export interface FiltrosVentas {
 
     canal?: CanalVenta | '';
@@ -34,8 +39,9 @@ export interface FiltrosVentas {
 
     buscar?: string;
 
-}
+    tipoFecha?: TipoFechaVenta;
 
+}
 
 @Injectable({
     providedIn: 'root'
@@ -144,26 +150,95 @@ export class VentasService {
         }
 
 
-        // FILTRO POR FECHA INICIAL
+        // ==========================================
+        // FILTRO POR TIPO DE FECHA
+        // ==========================================
+
+        const tipoFecha = filtros.tipoFecha ?? 'VENTA';
+
+        const campoFecha =
+            tipoFecha === 'PROGRAMADA'
+                ? 'fecha_entrega'
+                : tipoFecha === 'REAL'
+                    ? 'fecha_entregado'
+                    : 'fecha_venta';
+
+
+        // ENTREGA REAL: SOLO EQUIPOS ENTREGADOS
+
+        if (tipoFecha === 'REAL') {
+
+            query = query
+
+                .eq('estado_entrega', 'ENTREGADO')
+
+                .not('fecha_entregado', 'is', null);
+
+        }
+
+
+        // FECHA INICIAL
 
         if (filtros.desde) {
 
             query = query.gte(
-                'fecha_venta',
-                filtros.desde
+
+                campoFecha,
+
+                tipoFecha === 'REAL'
+
+                    ? `${filtros.desde}T00:00:00-05:00`
+
+                    : filtros.desde
+
             );
 
         }
 
 
-        // FILTRO POR FECHA FINAL
+        // FECHA FINAL
 
         if (filtros.hasta) {
 
-            query = query.lte(
-                'fecha_venta',
-                filtros.hasta
-            );
+            if (tipoFecha === 'REAL') {
+
+                const siguiente = new Date(
+
+                    `${filtros.hasta}T00:00:00Z`
+
+                );
+
+                siguiente.setUTCDate(
+
+                    siguiente.getUTCDate() + 1
+
+                );
+
+                const fechaSiguiente = siguiente
+
+                    .toISOString()
+
+                    .slice(0, 10);
+
+                query = query.lt(
+
+                    campoFecha,
+
+                    `${fechaSiguiente}T00:00:00-05:00`
+
+                );
+
+            } else {
+
+                query = query.lte(
+
+                    campoFecha,
+
+                    filtros.hasta
+
+                );
+
+            }
 
         }
 
@@ -224,15 +299,74 @@ export class VentasService {
             inicio + tamano - 1;
 
 
-        // Ordenar en el servidor antes de paginar.
-        // El orden anterior se conserva para otros consumidores del servicio.
+        // ==========================================
+        // ORDENAMIENTO ANTES DE PAGINAR
+        // ==========================================
+
         if (orden === 'fecha_venta_asc') {
+
             query = query
-                .order('fecha_venta', { ascending: true })
-                .order('numero', { ascending: true })
-                .order('id', { ascending: true });
+
+                .order(campoFecha, {
+
+                    ascending: true,
+
+                    nullsFirst: false
+
+                })
+
+                .order('numero', {
+
+                    ascending: true
+
+                })
+
+                .order('id', {
+
+                    ascending: true
+
+                });
+
+        } else if (orden === 'fecha_venta_desc') {
+
+            query = query
+
+                .order(campoFecha, {
+
+                    ascending: false,
+
+                    nullsFirst: false
+
+                })
+
+                .order('numero', {
+
+                    ascending: false
+
+                })
+
+                .order('id', {
+
+                    ascending: false
+
+                });
+
         } else {
-            query = query.order('numero', { ascending: false });
+
+            query = query
+
+                .order('numero', {
+
+                    ascending: false
+
+                })
+
+                .order('id', {
+
+                    ascending: false
+
+                });
+
         }
 
         const { data, error, count } = await query.range(inicio, fin);
@@ -251,56 +385,56 @@ export class VentasService {
 
     }
 
-// ==========================================
-// CONSULTAR ARTICULOS POR UNIDAD
-// ==========================================
+    // ==========================================
+    // CONSULTAR ARTICULOS POR UNIDAD
+    // ==========================================
 
-async listarArticulosSeleccionados(
+    async listarArticulosSeleccionados(
 
-    ids: string[]
+        ids: string[]
 
-): Promise<{
-    nombre: string;
-    precio: number;
-}[]> {
-
-    const seleccion = [
-        ...new Set(ids.filter(id => !!id))
-    ];
-
-    if (!seleccion.length) {
-        return [];
-    }
-
-    if (seleccion.length > 100) {
-
-        throw new Error(
-            'Selecciona como máximo 100 ventas.'
-        );
-
-    }
-
-    const registros: {
-        venta_id: string;
+    ): Promise<{
         nombre: string;
-        cantidad: number;
         precio: number;
-        posicion: number;
-    }[] = [];
+    }[]> {
 
-    const limite = 500;
+        const seleccion = [
+            ...new Set(ids.filter(id => !!id))
+        ];
 
-    let inicio = 0;
+        if (!seleccion.length) {
+            return [];
+        }
 
-    // CONSULTAR ARTICULOS SELECCIONADOS
+        if (seleccion.length > 100) {
 
-    while (true) {
+            throw new Error(
+                'Selecciona como máximo 100 ventas.'
+            );
 
-        const { data, error } = await this.c
+        }
 
-            .from('venta_items')
+        const registros: {
+            venta_id: string;
+            nombre: string;
+            cantidad: number;
+            precio: number;
+            posicion: number;
+        }[] = [];
 
-            .select(`
+        const limite = 500;
+
+        let inicio = 0;
+
+        // CONSULTAR ARTICULOS SELECCIONADOS
+
+        while (true) {
+
+            const { data, error } = await this.c
+
+                .from('venta_items')
+
+                .select(`
                 venta_id,
                 nombre,
                 cantidad,
@@ -308,97 +442,97 @@ async listarArticulosSeleccionados(
                 posicion
             `)
 
-            .in('venta_id', seleccion)
+                .in('venta_id', seleccion)
 
-            .order('venta_id', {
-                ascending: true
-            })
+                .order('venta_id', {
+                    ascending: true
+                })
 
-            .order('posicion', {
-                ascending: true
-            })
+                .order('posicion', {
+                    ascending: true
+                })
 
-            .order('id', {
-                ascending: true
-            })
+                .order('id', {
+                    ascending: true
+                })
 
-            .range(
-                inicio,
-                inicio + limite - 1
-            );
+                .range(
+                    inicio,
+                    inicio + limite - 1
+                );
 
-        if (error) throw error;
+            if (error) throw error;
 
-        if (!data?.length) break;
+            if (!data?.length) break;
 
-        registros.push(...data);
+            registros.push(...data);
 
-        inicio += data.length;
-
-    }
-
-    // CONSERVAR EL ORDEN DEL LISTADO DE VENTAS
-
-    const orden = new Map(
-        seleccion.map((id, i) => [id, i])
-    );
-
-    registros.sort((a, b) =>
-
-        (orden.get(a.venta_id) ?? 0) -
-        (orden.get(b.venta_id) ?? 0) ||
-
-        (a.posicion ?? 0) -
-        (b.posicion ?? 0)
-
-    );
-
-    // DESGLOSAR CADA ARTICULO POR UNIDAD
-
-    const articulos: {
-        nombre: string;
-        precio: number;
-    }[] = [];
-
-    for (const item of registros) {
-
-        const cantidad = Number(item.cantidad);
-
-        const precio = Number(item.precio);
-
-        if (
-
-            !Number.isInteger(cantidad) ||
-            cantidad < 1 ||
-            item.precio == null ||
-            !Number.isFinite(precio) ||
-            precio < 0
-
-        ) {
-
-            throw new Error(
-                'Se encontraron datos de artículos inválidos.'
-            );
+            inicio += data.length;
 
         }
 
-        for (let unidad = 0; unidad < cantidad; unidad++) {
+        // CONSERVAR EL ORDEN DEL LISTADO DE VENTAS
 
-            articulos.push({
+        const orden = new Map(
+            seleccion.map((id, i) => [id, i])
+        );
 
-                nombre: item.nombre,
+        registros.sort((a, b) =>
 
-                precio: precio
+            (orden.get(a.venta_id) ?? 0) -
+            (orden.get(b.venta_id) ?? 0) ||
 
-            });
+            (a.posicion ?? 0) -
+            (b.posicion ?? 0)
+
+        );
+
+        // DESGLOSAR CADA ARTICULO POR UNIDAD
+
+        const articulos: {
+            nombre: string;
+            precio: number;
+        }[] = [];
+
+        for (const item of registros) {
+
+            const cantidad = Number(item.cantidad);
+
+            const precio = Number(item.precio);
+
+            if (
+
+                !Number.isInteger(cantidad) ||
+                cantidad < 1 ||
+                item.precio == null ||
+                !Number.isFinite(precio) ||
+                precio < 0
+
+            ) {
+
+                throw new Error(
+                    'Se encontraron datos de artículos inválidos.'
+                );
+
+            }
+
+            for (let unidad = 0; unidad < cantidad; unidad++) {
+
+                articulos.push({
+
+                    nombre: item.nombre,
+
+                    precio: precio
+
+                });
+
+            }
 
         }
 
+        return articulos;
+
     }
-
-    return articulos;
-
-}
     // ==========================================
     // CONSULTAR DETALLE DE VENTA
     // ==========================================
@@ -557,7 +691,7 @@ async listarArticulosSeleccionados(
 
                     p_agencia_otra:
                         cierre?.metodo_entrega === 'AGENCIA' &&
-                        cierre?.agencia_envio === 'OTROS'
+                            cierre?.agencia_envio === 'OTROS'
                             ? cierre.agencia_otra.trim() || null
                             : null,
 
@@ -626,7 +760,7 @@ async listarArticulosSeleccionados(
 
                     p_agencia_otra:
                         cierre?.metodo_entrega === 'AGENCIA' &&
-                        cierre?.agencia_envio === 'OTROS'
+                            cierre?.agencia_envio === 'OTROS'
                             ? cierre.agencia_otra.trim() || null
                             : null,
 

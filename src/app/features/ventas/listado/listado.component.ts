@@ -35,7 +35,8 @@ import {
 
 import {
     VentasService,
-    FiltrosVentas
+    FiltrosVentas,
+    TipoFechaVenta
 } from '../../../core/services/ventas.service';
 
 
@@ -90,28 +91,11 @@ private readonly destroyRef = inject(DestroyRef);
         'CANCELADO'
     ] as const;
 
- get estadosDisponibles() {
-
-    if (this.filtros.tipo === 'VENTA') {
-
-        return this.estados.filter(
-            estado => estado === 'ENTREGADO'
-        );
-
-    }
-
-    if (this.filtros.tipo === 'SEPARACION') {
-
-        return this.estados.filter(
-            estado => estado !== 'ENTREGADO'
-        );
-
-    }
+get estadosDisponibles() {
 
     return this.estados;
 
 }
-
     readonly tamanosPagina = [
         10, 15, 25, 50, 100
     ];
@@ -176,7 +160,30 @@ private solicitudArticulos = 0;
     mesVenta = Number(hoyPeru().slice(5, 7));
 
     anioVenta = Number(hoyPeru().slice(0, 4));
+readonly tiposFecha: {
 
+    valor: TipoFechaVenta;
+
+    nombre: string;
+
+}[] = [
+
+    {
+        valor: 'VENTA',
+        nombre: 'FECHA DE VENTA'
+    },
+
+    {
+        valor: 'PROGRAMADA',
+        nombre: 'FECHA PROGRAMADA'
+    },
+
+    {
+        valor: 'REAL',
+        nombre: 'FECHA DE ENTREGA REAL'
+    }
+
+];
     readonly mesesVenta = [
         'ENERO', 'FEBRERO', 'MARZO', 'ABRIL',
         'MAYO', 'JUNIO', 'JULIO', 'AGOSTO',
@@ -188,21 +195,23 @@ private solicitudArticulos = 0;
         (_, i) => Number(hoyPeru().slice(0, 4)) - i
     );
 
-    filtros: FiltrosVentas = {
+filtros: FiltrosVentas = {
 
-        canal: '',
+    canal: '',
 
-        tipo: '',
+    tipo: '',
 
-        estado: '',
+    estado: '',
 
-        desde: '',
+    tipoFecha: 'VENTA',
 
-        hasta: '',
+    desde: '',
 
-        buscar: ''
+    hasta: '',
 
-    };
+    buscar: ''
+
+};
 
 
     // ==========================================
@@ -357,26 +366,9 @@ const resultado = await this.servicio.listar(
         }
 
     }
-
 cambiarTipoOperacion(): void {
 
-    if (this.filtros.tipo === 'VENTA') {
-
-        this.filtros.estado = 'ENTREGADO';
-
-    } else if (this.filtros.tipo === 'SEPARACION') {
-
-        if (this.filtros.estado === 'ENTREGADO') {
-
-            this.filtros.estado = '';
-
-        }
-
-    } else {
-
-        this.filtros.estado = '';
-
-    }
+    this.filtros.estado = '';
 
     this.aplicarFiltros();
 
@@ -472,35 +464,37 @@ cambiarTipoOperacion(): void {
         );
 
     }
+limpiarFiltros(): void {
 
+    this.periodoVenta = 'TODAS';
 
-    limpiarFiltros(): void {
+    const hoy = hoyPeru();
 
-        this.periodoVenta = 'TODAS';
-        const hoy = hoyPeru();
-        this.mesVenta = Number(hoy.slice(5, 7));
-        this.anioVenta = Number(hoy.slice(0, 4));
+    this.mesVenta = Number(hoy.slice(5, 7));
 
-        this.filtros = {
+    this.anioVenta = Number(hoy.slice(0, 4));
 
-            canal: '',
+    this.filtros = {
 
-            tipo: '',
+        canal: '',
 
-            estado: '',
+        tipo: '',
 
-            desde: '',
+        estado: '',
 
-            hasta: '',
+        tipoFecha: 'VENTA',
 
-            buscar: ''
+        desde: '',
 
-        };
+        hasta: '',
 
-        this.aplicarFiltros();
+        buscar: ''
 
-    }
+    };
 
+    this.aplicarFiltros();
+
+}
 
     // ==========================================
     // INDICADORES DE LA PAGINA ACTUAL
@@ -646,6 +640,52 @@ cambiarTipoOperacion(): void {
         void this.cargar();
 
     }
+    // ==========================================
+// CAMBIAR TIPO DE FECHA
+// ==========================================
+
+cambiarTipoFecha(tipo: TipoFechaVenta): void {
+
+    this.filtros.tipoFecha = tipo;
+
+    this.aplicarFiltros();
+
+}
+// ==========================================
+// FORMATO FECHA DE ENTREGA REAL
+// ==========================================
+
+fechaEntregaReal(valor: string | null): string {
+
+    if (!valor) return '—';
+
+    const fecha = new Date(valor);
+
+    if (!Number.isFinite(fecha.getTime())) {
+
+        return '—';
+
+    }
+
+    return new Intl.DateTimeFormat(
+
+        'es-PE',
+
+        {
+
+            timeZone: 'America/Lima',
+
+            day: '2-digit',
+
+            month: '2-digit',
+
+            year: 'numeric'
+
+        }
+
+    ).format(fecha);
+
+}
 
 // ==========================================
 // SELECCION DE VENTAS
