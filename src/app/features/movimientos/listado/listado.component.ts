@@ -91,6 +91,17 @@ export class ListadoComponent implements OnInit, OnDestroy {
         { valor: 'RECIBIDO', nombre: 'RECIBIDO' }
 
     ];
+    readonly estadosPago = [
+
+    { valor: '', nombre: 'TODOS' },
+
+    { valor: 'PENDIENTE', nombre: 'PENDIENTE' },
+
+    { valor: 'PAGADO', nombre: 'PAGADO' },
+
+    { valor: 'NO APLICA', nombre: 'NO APLICA' }
+
+];
 
 
     // ==========================================
@@ -118,16 +129,17 @@ export class ListadoComponent implements OnInit, OnDestroy {
     private buscadorTimer?: ReturnType<typeof setTimeout>;
 
 
-    // ==========================================
-    // INDICADORES GENERALES
-    // ==========================================
+// ==========================================
+// INDICADORES GENERALES
+// ==========================================
 
-    documentosRegistrados = 0;
+documentosRegistrados = 0;
 
-    pendientes = 0;
+pendientes = 0;
 
-    recibidos = 0;
+pagadas = 0;
 
+recibidos = 0;
 
     // ==========================================
     // PAGINACION
@@ -205,6 +217,383 @@ export class ListadoComponent implements OnInit, OnDestroy {
     // ==========================================
     // CICLO DE VIDA
     // ==========================================
+// ==========================================
+// SELECCION MULTIPLE DE MOVIMIENTOS
+// ==========================================
+
+seleccionados = new Set<string>();
+
+modalPago = false;
+
+confirmandoPago = false;
+
+mensajePago = '';
+
+
+// ==========================================
+// VALIDAR MOVIMIENTOS SELECCIONABLES
+// ==========================================
+
+puedeSeleccionar(m: Movimiento): boolean {
+
+    return (
+
+        m.tipo === 'VENTA' &&
+
+        !!m.recibido_at &&
+
+        m.estado_pago === 'PENDIENTE'
+
+    );
+
+}
+
+
+// ==========================================
+// MOVIMIENTOS ELEGIBLES
+// ==========================================
+
+get seleccionables(): Movimiento[] {
+
+    return this.rows.filter(m =>
+
+        this.puedeSeleccionar(m)
+
+    );
+
+}
+
+
+// ==========================================
+// MOVIMIENTOS SELECCIONADOS
+// ==========================================
+
+get movimientosSeleccionados(): Movimiento[] {
+
+    return this.rows.filter(m =>
+
+        this.seleccionados.has(m.id) &&
+
+        this.puedeSeleccionar(m)
+
+    );
+
+}
+
+
+get cantidadSeleccionados(): number {
+
+    return this.movimientosSeleccionados.length;
+
+}
+
+
+// ==========================================
+// SELECCION GENERAL
+// ==========================================
+
+get todosSeleccionados(): boolean {
+
+    return (
+
+        this.seleccionables.length > 0 &&
+
+        this.seleccionables.every(m =>
+
+            this.seleccionados.has(m.id)
+
+        )
+
+    );
+
+}
+
+
+get seleccionParcial(): boolean {
+
+    return (
+
+        this.cantidadSeleccionados > 0 &&
+
+        !this.todosSeleccionados
+
+    );
+
+}
+
+
+// ==========================================
+// SELECCION INDIVIDUAL
+// ==========================================
+
+seleccionarMovimiento(
+
+    m: Movimiento,
+
+    event: Event
+
+): void {
+
+    if (
+
+        this.busy ||
+
+        this.confirmandoPago ||
+
+        this.modalPago ||
+
+        !this.puedeSeleccionar(m)
+
+    ) return;
+
+    const checked =
+
+        (event.target as HTMLInputElement).checked;
+
+    if (checked) {
+
+        this.seleccionados.add(m.id);
+
+    } else {
+
+        this.seleccionados.delete(m.id);
+
+    }
+
+}
+
+
+// ==========================================
+// SELECCIONAR TODA LA PAGINA
+// ==========================================
+
+seleccionarTodos(event: Event): void {
+
+    if (
+
+        this.busy ||
+
+        this.confirmandoPago ||
+
+        this.modalPago
+
+    ) return;
+
+    const checked =
+
+        (event.target as HTMLInputElement).checked;
+
+    this.seleccionados.clear();
+
+    if (checked) {
+
+        this.seleccionables.forEach(m =>
+
+            this.seleccionados.add(m.id)
+
+        );
+
+    }
+
+}
+
+
+// ==========================================
+// LIMPIAR SELECCION
+// ==========================================
+
+limpiarSeleccion(): void {
+
+    if (
+
+        this.confirmandoPago ||
+
+        this.modalPago
+
+    ) return;
+
+    this.seleccionados.clear();
+
+}
+
+
+// ==========================================
+// TOTAL SELECCIONADO EN DOLARES
+// ==========================================
+
+get totalSeleccionadoUSD(): number {
+
+    return this.movimientosSeleccionados
+
+        .filter(m => m.moneda === 'USD')
+
+        .reduce(
+
+            (suma, m) => suma +
+
+                Math.round(total(m) * 100),
+
+            0
+
+        ) / 100;
+
+}
+
+
+// ==========================================
+// TOTAL SELECCIONADO EN SOLES
+// ==========================================
+
+get totalSeleccionadoPEN(): number {
+
+    return this.movimientosSeleccionados
+
+        .filter(m => m.moneda === 'PEN')
+
+        .reduce(
+
+            (suma, m) => suma +
+
+                Math.round(total(m) * 100),
+
+            0
+
+        ) / 100;
+
+}
+
+
+get totalSinMoneda(): number {
+
+    return this.movimientosSeleccionados
+
+        .filter(m => !m.moneda)
+
+        .reduce(
+
+            (suma, m) => suma +
+
+                Math.round(total(m) * 100),
+
+            0
+
+        ) / 100;
+
+}
+
+
+get haySinMoneda(): boolean {
+
+    return this.movimientosSeleccionados
+
+        .some(m => !m.moneda);
+
+}
+
+
+// ==========================================
+// ABRIR MODAL DE CONFIRMACION
+// ==========================================
+
+abrirModalPago(): void {
+
+    if (
+
+        this.busy ||
+
+        this.confirmandoPago ||
+
+        !this.cantidadSeleccionados
+
+    ) return;
+
+    clearTimeout(this.buscadorTimer);
+
+    this.error = '';
+
+    this.mensajePago = '';
+
+    this.modalPago = true;
+
+}
+
+
+// ==========================================
+// CERRAR MODAL
+// ==========================================
+
+cerrarModalPago(): void {
+
+    if (this.confirmandoPago) return;
+
+    this.modalPago = false;
+
+}
+
+
+// ==========================================
+// CONFIRMAR PAGO MULTIPLE
+// ==========================================
+
+async confirmarPago(): Promise<void> {
+
+    if (
+
+        this.confirmandoPago ||
+
+        this.busy ||
+
+        !this.modalPago ||
+
+        !this.cantidadSeleccionados
+
+    ) return;
+
+    const ids = this.movimientosSeleccionados
+
+        .map(m => m.id);
+
+    this.confirmandoPago = true;
+
+    this.error = '';
+
+    this.mensajePago = '';
+
+    try {
+
+        const cantidad =
+
+            await this.s.confirmarPago(ids);
+
+        this.seleccionados.clear();
+
+        this.modalPago = false;
+
+        this.mensajePago =
+
+            `${cantidad} movimiento(s) marcado(s) como PAGADO correctamente.`;
+
+    } catch (e) {
+
+        this.error =
+
+            (e as Error).message ||
+
+            'No fue posible confirmar el pago.';
+
+        return;
+
+    } finally {
+
+        this.confirmandoPago = false;
+
+        this.cd.markForCheck();
+
+    }
+
+    await this.actualizar();
+
+}
 
     ngOnInit(): void {
 
@@ -223,71 +612,94 @@ ngOnDestroy(): void {
 }
 
 
-    // ==========================================
-    // OBTENER INDICADORES
-    // ==========================================
+async cargarIndicadores(): Promise<void> {
 
-    async cargarIndicadores(): Promise<void> {
+    const base = {
 
-        const base = {
+        ...filtrosInicialesMovimiento(),
 
-            ...filtrosInicialesMovimiento(),
+        estado: '' as const,
 
-            estado: '' as const
+        estadoPago: '' as const
 
-        };
+    };
 
-        const [
+    const [
 
-            todos,
+        todos,
 
-            pendientes,
+        pendientes,
 
-            recibidos
+        pagadas,
 
-        ] = await Promise.all([
+        recibidos
 
-            this.s.listarFiltrado({
+    ] = await Promise.all([
 
-                ...base,
+        // TOTAL REGISTRADOS
 
-                estado: ''
+        this.s.listarFiltrado({
 
-            }, 0, 10),
+            ...base
 
-            this.s.listarFiltrado({
+        }, 0, 10),
 
-                ...base,
 
-                estado: 'PENDIENTE'
+        // VENTAS PENDIENTES DE PAGO
 
-            }, 0, 10),
+        this.s.listarFiltrado({
 
-            this.s.listarFiltrado({
+            ...base,
 
-                ...base,
+            tipo: 'VENTA',
 
-                estado: 'RECIBIDO'
+            estadoPago: 'PENDIENTE'
 
-            }, 0, 10)
+        }, 0, 10),
 
-        ]);
 
-        if (this.destruido) return;
+        // VENTAS PAGADAS
 
-        this.documentosRegistrados = todos.total;
+        this.s.listarFiltrado({
 
-        this.pendientes = pendientes.total;
+            ...base,
 
-        this.recibidos = recibidos.total;
+            tipo: 'VENTA',
 
-        this.cd.markForCheck();
+            estadoPago: 'PAGADO'
 
-    }
+        }, 0, 10),
+
+
+        // MOVIMIENTOS RECEPCIONADOS
+
+        this.s.listarFiltrado({
+
+            ...base,
+
+            estado: 'RECIBIDO'
+
+        }, 0, 10)
+
+    ]);
+
+    if (this.destruido) return;
+
+    this.documentosRegistrados = todos.total;
+
+    this.pendientes = pendientes.total;
+
+    this.pagadas = pagadas.total;
+
+    this.recibidos = recibidos.total;
+
+    this.cd.markForCheck();
+
+}
 
 
 async aplicarFiltros(): Promise<void> {
-
+if (this.modalPago || this.confirmandoPago) return;
     clearTimeout(this.buscadorTimer);
 
     this.page = 1;
@@ -297,7 +709,7 @@ async aplicarFiltros(): Promise<void> {
 }
 
 buscar(valor: string): void {
-
+if (this.modalPago || this.confirmandoPago) return;
     this.filtros.buscar = valor;
 
     clearTimeout(this.buscadorTimer);
@@ -311,7 +723,7 @@ buscar(valor: string): void {
 }
 
 async limpiarFiltros(): Promise<void> {
-
+if (this.modalPago || this.confirmandoPago) return;
     clearTimeout(this.buscadorTimer);
 
     this.filtros = filtrosInicialesMovimiento();
@@ -328,9 +740,19 @@ async limpiarFiltros(): Promise<void> {
 
     async cargar(): Promise<void> {
 
-        if (this.destruido) return;
+if (
 
-        const idConsulta = ++this.consultaId;
+    this.destruido ||
+
+    this.confirmandoPago ||
+
+    this.modalPago
+
+) return;
+
+this.seleccionados.clear();
+
+const idConsulta = ++this.consultaId;
 
         this.busy = true;
 
@@ -441,7 +863,7 @@ async limpiarFiltros(): Promise<void> {
     // ==========================================
 
     async actualizar(): Promise<void> {
-
+if (this.modalPago || this.confirmandoPago) return;
         if (this.busy || this.destruido) return;
 
         try {
@@ -480,7 +902,7 @@ async limpiarFiltros(): Promise<void> {
         valor: number
 
     ): Promise<void> {
-
+if (this.modalPago || this.confirmandoPago) return;
         if (this.busy) return;
 
         const cantidad = Number(valor);
@@ -505,7 +927,7 @@ async limpiarFiltros(): Promise<void> {
     // ==========================================
 
     async anterior(): Promise<void> {
-
+if (this.modalPago || this.confirmandoPago) return;
         if (this.busy || this.page <= 1) return;
 
         this.page--;
@@ -520,7 +942,7 @@ async limpiarFiltros(): Promise<void> {
     // ==========================================
 
     async siguiente(): Promise<void> {
-
+if (this.modalPago || this.confirmandoPago) return;
         if (
 
             this.busy ||

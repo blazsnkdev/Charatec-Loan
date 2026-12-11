@@ -86,7 +86,14 @@ export interface MovimientoInput {
 
 }
 
+export type EstadoPago =
+    'PENDIENTE' |
+    'PAGADO' |
+    'NO APLICA';
 
+export type FiltroEstadoPago =
+    '' |
+    EstadoPago;
 // ==========================================
 // MOVIMIENTO REGISTRADO
 // ==========================================
@@ -113,6 +120,11 @@ export interface Movimiento
     vence_at: string;
 
     moneda: Moneda | null;
+    estado_pago?: EstadoPago;
+
+fecha_pago?: string | null;
+
+pagado_por?: string | null;
 
 }
 
@@ -184,7 +196,6 @@ export const moneda = (
 export type EstadoMovimiento =
     '' | 'PENDIENTE' | 'RECIBIDO';
 
-
 export interface FiltrosMovimiento {
 
     buscar: string;
@@ -197,12 +208,13 @@ export interface FiltrosMovimiento {
 
     estado: EstadoMovimiento;
 
+    estadoPago: FiltroEstadoPago;
+
     desde: string;
 
     hasta: string;
 
 }
-
 
 // ==========================================
 // RESULTADO PAGINADO
@@ -215,11 +227,6 @@ export interface ResultadoMovimientos {
     total: number;
 
 }
-
-
-// ==========================================
-// FILTROS INICIALES
-// ==========================================
 
 export function filtrosInicialesMovimiento(): FiltrosMovimiento {
 
@@ -234,6 +241,8 @@ export function filtrosInicialesMovimiento(): FiltrosMovimiento {
         tipo: '',
 
         estado: 'RECIBIDO',
+
+        estadoPago: '',
 
         desde: '',
 

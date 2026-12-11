@@ -178,10 +178,10 @@ a[mat-flat-button] {
     font-size: 10px;
 }
 
-.tabla-movimientos th:nth-child(4),
 .tabla-movimientos th:nth-child(5),
-.tabla-movimientos td:nth-child(4),
-.tabla-movimientos td:nth-child(5) {
+.tabla-movimientos th:nth-child(6),
+.tabla-movimientos td:nth-child(5),
+.tabla-movimientos td:nth-child(6) {
     white-space: nowrap;
 }
 
@@ -377,4 +377,512 @@ a[mat-flat-button] {
 
 .filtros-island .filtros-grid {
     margin-top: 0;
+}
+
+
+/* ==========================================
+   CUATRO INDICADORES SUPERIORES
+========================================== */
+
+.metrics {
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 14px;
+
+}
+
+.metrics .metric-pendiente {
+
+    color: #d97706;
+
+}
+
+.metrics .metric-pagado {
+
+    color: #15803d;
+
+}
+
+
+/* ==========================================
+   BARRA DE CONFIRMACION DE PAGOS
+========================================== */
+
+.barra-pagos {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    padding: 15px 0;
+
+    border-top: 1px solid #eeeeee;
+
+}
+
+.informacion-seleccion {
+
+    font-size: 12px;
+
+    color: #666666;
+
+}
+
+.informacion-seleccion strong {
+
+    color: #c8102e;
+
+    font-size: 15px;
+
+}
+
+.acciones-pago {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+}
+
+
+/* ==========================================
+   CHECKBOX DE SELECCION
+========================================== */
+
+.col-seleccion {
+
+    width: 45px;
+
+    min-width: 45px;
+
+    text-align: center;
+
+}
+
+.check-movimiento {
+
+    width: 17px;
+
+    height: 17px;
+
+    margin: 0;
+
+    vertical-align: middle;
+
+    accent-color: #c8102e;
+
+    cursor: pointer;
+
+}
+
+.check-movimiento:disabled {
+
+    opacity: .35;
+
+    cursor: not-allowed;
+
+}
+
+.tabla-movimientos {
+
+    min-width: 1250px;
+
+}
+
+.tabla-movimientos tbody tr.fila-seleccionada {
+
+    background: #fff1f3;
+
+}
+
+
+/* ==========================================
+   ESTADOS DE PAGO
+========================================== */
+
+.estado-movimiento.pago-pendiente {
+
+    background: #fff4df;
+
+    color: #b45309;
+
+}
+
+.estado-movimiento.pago-confirmado {
+
+    background: #e9f5ed;
+
+    color: #19733b;
+
+}
+
+.estado-movimiento.pago-no-aplica {
+
+    background: #f1f1f1;
+
+    color: #777777;
+
+}
+
+
+/* ==========================================
+   MENSAJE DE PAGO EXITOSO
+========================================== */
+
+.mensaje-pago-exitoso {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 14px;
+
+    margin: 10px 0;
+
+    background: #e9f5ed;
+
+    border-left: 3px solid #15803d;
+
+    color: #15803d;
+
+    font-size: 13px;
+
+}
+
+
+/* ==========================================
+   MODAL DE CONFIRMACION
+========================================== */
+
+.pago-overlay {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 2000;
+
+    background: rgba(0, 0, 0, .48);
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 20px;
+
+}
+
+.pago-modal {
+
+    width: 100%;
+
+    max-width: 780px;
+
+    max-height: 90vh;
+
+    display: flex;
+
+    flex-direction: column;
+
+    background: #ffffff;
+
+    border: 1px solid #dddddd;
+
+    border-radius: 0;
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, .20);
+
+}
+
+.pago-modal-header {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 15px;
+
+    padding: 22px;
+
+    border-bottom: 1px solid #dddddd;
+
+}
+
+.pago-modal-header h2 {
+
+    margin: 0 0 6px;
+
+    color: #171717;
+
+    font-size: 22px;
+
+}
+
+.pago-modal-header p {
+
+    margin: 0;
+
+    color: #777777;
+
+    font-size: 12px;
+
+}
+
+.pago-modal-body {
+
+    padding: 22px;
+
+    overflow-y: auto;
+
+}
+
+.pago-table-wrap {
+
+    width: 100%;
+
+    overflow-x: auto;
+
+}
+
+
+/* ==========================================
+   TABLA DEL POPUP
+========================================== */
+
+.pago-table {
+
+    width: 100%;
+
+    min-width: 450px;
+
+    border-collapse: collapse;
+
+    text-align: left;
+
+}
+
+.pago-table th {
+
+    padding: 13px;
+
+    background: #252525;
+
+    color: #ffffff;
+
+    font-size: 12px;
+
+}
+
+.pago-table td {
+
+    padding: 15px 13px;
+
+    border-bottom: 1px solid #e7e7e7;
+
+    font-size: 12px;
+
+    vertical-align: middle;
+
+}
+
+.pago-table td small {
+
+    display: block;
+
+    margin-top: 5px;
+
+    color: #777777;
+
+    font-size: 11px;
+
+}
+
+.pago-table .align-right {
+
+    text-align: right;
+
+}
+
+
+/* ==========================================
+   TOTALES DEL PAGO
+========================================== */
+
+.pago-totales {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+
+    margin-top: 20px;
+
+}
+
+.pago-total {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+    padding: 18px;
+
+    background: #f8f8f8;
+
+    border: 1px solid #dddddd;
+
+}
+
+.pago-total span {
+
+    font-size: 11px;
+
+    color: #666666;
+
+}
+
+.pago-total strong {
+
+    font-size: 25px;
+
+    color: #c8102e;
+
+}
+
+
+/* ==========================================
+   AVISO DE CONFIRMACION
+========================================== */
+
+.pago-aviso {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin-top: 18px;
+
+    padding: 14px;
+
+    background: #f5f5f5;
+
+    color: #555555;
+
+    font-size: 12px;
+
+    line-height: 1.6;
+
+}
+
+.pago-aviso mat-icon {
+
+    flex-shrink: 0;
+
+}
+
+.pago-modal-footer {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    padding: 18px 22px;
+
+    border-top: 1px solid #dddddd;
+
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1100px) {
+
+    .metrics {
+
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .metrics {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+    .barra-pagos {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+
+    }
+
+    .pago-overlay {
+
+        padding: 10px;
+
+    }
+
+    .pago-modal-body,
+
+    .pago-modal-header,
+
+    .pago-modal-footer {
+
+        padding: 14px;
+
+    }
+
+    .pago-total {
+
+        padding: 12px;
+
+    }
+
+    .pago-total strong {
+
+        font-size: 19px;
+
+    }
+
+}
+
+@media (max-width: 380px) {
+
+    .pago-totales {
+
+        grid-template-columns: 1fr;
+
+    }
+
 }

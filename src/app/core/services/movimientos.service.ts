@@ -45,8 +45,11 @@ export class MovimientosService {
                     recibido_at,
                     recibido_por,
                     vence_at,
-                    incluye_igv,
-                    moneda
+incluye_igv,
+moneda,
+estado_pago,
+fecha_pago,
+pagado_por
                 `)
                 .order('numero', { ascending: false })
                 .range(offset, offset + 99);
@@ -147,8 +150,11 @@ export class MovimientosService {
                 recibido_at,
                 recibido_por,
                 vence_at,
-                incluye_igv,
-                moneda
+incluye_igv,
+moneda,
+estado_pago,
+fecha_pago,
+pagado_por
             `, {
                 count: 'exact'
             });
@@ -212,7 +218,21 @@ export class MovimientosService {
 
         }
 
+// ==========================================
+// FILTRO POR ESTADO DE PAGO
+// ==========================================
 
+if (filtros.estadoPago) {
+
+    query = query.eq(
+
+        'estado_pago',
+
+        filtros.estadoPago
+
+    );
+
+}
         // FECHA INICIAL - HORARIO PERU
 
         if (filtros.desde) {
@@ -484,5 +504,58 @@ export class MovimientosService {
         return `${location.origin}/recepcion/${token}`;
 
     }
+    // ==========================================
+// CONFIRMAR PAGO DE MOVIMIENTOS
+// ==========================================
+
+async confirmarPago(ids: string[]): Promise<number> {
+
+    if (
+
+        !Array.isArray(ids) ||
+
+        ids.length < 1 ||
+
+        ids.length > 100
+
+    ) {
+
+        throw new Error(
+            'Selecciona entre 1 y 100 movimientos.'
+        );
+
+    }
+
+    if (new Set(ids).size !== ids.length) {
+
+        throw new Error(
+            'Existen movimientos duplicados.'
+        );
+
+    }
+
+    const { data, error } = await this.c
+
+        .rpc('confirmar_pago_movimientos', {
+
+            p_ids: ids
+
+        });
+
+    if (error) throw error;
+
+    const cantidad = Number(data);
+
+    if (cantidad !== ids.length) {
+
+        throw new Error(
+            'No se pudo confirmar el resultado del pago.'
+        );
+
+    }
+
+    return cantidad;
+
+}
 
 }

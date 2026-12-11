@@ -31,38 +31,68 @@
 </div>
 
 
-<!-- ==========================================
-     INDICADORES GENERALES
-========================================== -->
-
 <div class="metrics">
 
+    <!-- PENDIENTES DE PAGO -->
+
     <div class="island">
 
-        <small>DOCUMENTOS REGISTRADOS</small>
+        <small>PENDIENTES</small>
 
-        <strong>{{ documentosRegistrados }}</strong>
+        <strong class="metric-pendiente">
+
+            {{ pendientes }}
+
+        </strong>
 
     </div>
 
+
+    <!-- VENTAS PAGADAS -->
+
     <div class="island">
 
-        <small>PENDIENTES DE RECEPCIÓN</small>
+        <small>PAGADAS</small>
 
-        <strong>{{ pendientes }}</strong>
+        <strong class="metric-pagado">
+
+            {{ pagadas }}
+
+        </strong>
 
     </div>
 
+
+    <!-- MOVIMIENTOS RECEPCIONADOS -->
+
     <div class="island">
 
-        <small>RECEPCIONES CONFIRMADAS</small>
+        <small>RECEPCIONADAS</small>
 
-        <strong>{{ recibidos }}</strong>
+        <strong>
+
+            {{ recibidos }}
+
+        </strong>
+
+    </div>
+
+
+    <!-- TOTAL REGISTRADOS -->
+
+    <div class="island">
+
+        <small>REGISTRADOS</small>
+
+        <strong>
+
+            {{ documentosRegistrados }}
+
+        </strong>
 
     </div>
 
 </div>
-
 <!-- ==========================================
      FILTROS DE BUSQUEDA
 ========================================== -->
@@ -126,16 +156,56 @@
     </mat-form-field>
 
     <!-- ESTADO -->
-    <mat-form-field appearance="outline">
-        <mat-label>Estado</mat-label>
-        <mat-select
-            [(ngModel)]="filtros.estado"
-            (selectionChange)="aplicarFiltros()">
-            @for(e of estados; track e.valor) {
-                <mat-option [value]="e.valor">{{ e.nombre }}</mat-option>
-            }
-        </mat-select>
-    </mat-form-field>
+<!-- ESTADO DE RECEPCION -->
+
+<mat-form-field appearance="outline">
+
+    <mat-label>Estado de recepción</mat-label>
+
+    <mat-select
+        [(ngModel)]="filtros.estado"
+        (selectionChange)="aplicarFiltros()"
+        [disabled]="modalPago || confirmandoPago">
+
+        @for(e of estados; track e.valor) {
+
+            <mat-option [value]="e.valor">
+
+                {{ e.nombre }}
+
+            </mat-option>
+
+        }
+
+    </mat-select>
+
+</mat-form-field>
+
+
+<!-- ESTADO DE PAGO -->
+
+<mat-form-field appearance="outline">
+
+    <mat-label>Estado de pago</mat-label>
+
+    <mat-select
+        [(ngModel)]="filtros.estadoPago"
+        (selectionChange)="aplicarFiltros()"
+        [disabled]="modalPago || confirmandoPago">
+
+        @for(e of estadosPago; track e.valor) {
+
+            <mat-option [value]="e.valor">
+
+                {{ e.nombre }}
+
+            </mat-option>
+
+        }
+
+    </mat-select>
+
+</mat-form-field>
 
     <!-- FECHA DESDE -->
     <mat-form-field appearance="outline">
@@ -206,7 +276,84 @@
 
     </div>
 
+<!-- ==========================================
+     ACCIONES DE PAGO MULTIPLE
+=========================================== -->
 
+<div class="barra-pagos">
+
+    <div class="informacion-seleccion">
+
+        <strong>
+
+            {{ cantidadSeleccionados }}
+
+        </strong>
+
+        movimientos seleccionados
+
+    </div>
+
+    <div class="acciones-pago">
+
+        <button
+
+            mat-stroked-button
+
+            type="button"
+
+            [disabled]="
+                busy ||
+                confirmandoPago ||
+                !cantidadSeleccionados
+            "
+
+            (click)="limpiarSeleccion()">
+
+            <mat-icon>clear</mat-icon>
+
+            Limpiar selección
+
+        </button>
+
+        <button
+
+            mat-flat-button
+
+            class="primary"
+
+            type="button"
+
+            [disabled]="
+                busy ||
+                confirmandoPago ||
+                !cantidadSeleccionados
+            "
+
+            (click)="abrirModalPago()">
+
+            <mat-icon>payments</mat-icon>
+
+            Confirmar pago
+
+        </button>
+
+    </div>
+
+</div>
+
+
+@if(mensajePago) {
+
+    <div class="mensaje-pago-exitoso" role="status">
+
+        <mat-icon>check_circle</mat-icon>
+
+        {{ mensajePago }}
+
+    </div>
+
+}
     <!-- MENSAJE DE ERROR -->
 
     @if(error) {
@@ -225,189 +372,279 @@
     <div class="table-wrap">
 
         <table class="tabla-movimientos">
+<thead>
 
-            <thead>
+    <tr>
 
-                <tr>
+        <th class="col-seleccion">
 
-                    <th>N.º / Tipo</th>
+            <input
 
-                    <th>Emisor</th>
+                type="checkbox"
 
-                    <th>Receptor</th>
+                class="check-movimiento"
 
-                    <th>Fecha de registro</th>
+                [checked]="todosSeleccionados"
 
-                    <th>Fecha de recepción</th>
+                [indeterminate]="seleccionParcial"
 
-                    <th class="align-right">Total</th>
+                [disabled]="
+                    busy ||
+                    confirmandoPago ||
+                    !seleccionables.length
+                "
 
-                    <th>Estado</th>
+                (change)="seleccionarTodos($event)"
 
-                    <th>Acciones</th>
+                aria-label="Seleccionar todas las ventas pendientes de la página">
 
-                </tr>
+        </th>
 
-            </thead>
+        <th>N.º / Tipo</th>
 
+        <th>Emisor</th>
 
-            <tbody>
+        <th>Receptor</th>
 
-                @if(busy) {
+        <th>Fecha de registro</th>
 
-                    <tr>
+        <th>Fecha de recepción</th>
 
-                        <td colspan="8" class="sin-registros">
+        <th class="align-right">Total</th>
 
-                            Consultando movimientos...
+        <th>Recepción</th>
 
-                        </td>
+        <th>Pago</th>
 
-                    </tr>
+        <th>Acciones</th>
 
-                } @else {
+    </tr>
 
-                    @for(m of visibles; track m.id) {
+</thead>
 
-                        <tr>
 
-                            <!-- NUMERO Y TIPO -->
+<tbody>
 
-                            <td>
+    @if(busy) {
 
-                                <strong class="numero-movimiento">
+        <tr>
 
-                                    #{{ numero(m.numero) }}
+            <td colspan="10" class="sin-registros">
 
-                                </strong>
+                Consultando movimientos...
 
-                                <small class="texto-secundario">
+            </td>
 
-                                    {{ m.tipo === 'PRESTAMO'
-                                        ? 'PRÉSTAMO'
-                                        : m.tipo }}
+        </tr>
 
-                                </small>
+    } @else {
 
-                            </td>
+        @for(m of visibles; track m.id) {
 
+            <tr [class.fila-seleccionada]="seleccionados.has(m.id)">
 
-                            <!-- EMISOR -->
+                <!-- SELECCION INDIVIDUAL -->
 
-                            <td>
+                <td class="col-seleccion">
 
-                                {{ m.emisor }}
+                    <input
+                        type="checkbox"
+                        class="check-movimiento"
 
-                            </td>
+                        [checked]="seleccionados.has(m.id)"
 
+                        [disabled]="
+                            busy ||
+                            modalPago ||
+                            confirmandoPago ||
+                            !puedeSeleccionar(m)
+                        "
 
-                            <!-- RECEPTOR -->
+                        (change)="seleccionarMovimiento(m, $event)"
 
-                            <td>
+                        [attr.aria-label]="
+                            'Seleccionar movimiento ' + numero(m.numero)
+                        ">
 
-                                {{ m.receptor }}
+                </td>
 
-                            </td>
 
+                <!-- NUMERO Y TIPO -->
 
-                            <!-- FECHA DE REGISTRO -->
+                <td>
 
-                            <td>
+                    <strong class="numero-movimiento">
 
-                                {{ fecha(m.creado_at) }}
+                        #{{ numero(m.numero) }}
 
-                            </td>
+                    </strong>
 
+                    <small class="texto-secundario">
 
-                            <!-- FECHA DE RECEPCION -->
+                        {{ m.tipo === 'PRESTAMO'
+                            ? 'PRÉSTAMO'
+                            : m.tipo }}
 
-                            <td>
+                    </small>
 
-                                {{ fecha(m.recibido_at) }}
+                </td>
 
-                            </td>
 
+                <!-- EMISOR -->
 
-                            <!-- TOTAL -->
+                <td>
 
-                            <td class="align-right">
+                    {{ m.emisor }}
 
-                                <strong class="importe-movimiento">
+                </td>
 
-                                    {{ moneda(total(m), m.moneda) }}
 
-                                </strong>
+                <!-- RECEPTOR -->
 
-                                <small class="texto-secundario">
+                <td>
 
-                                    {{ m.incluye_igv
-                                        ? 'Incl. IGV'
-                                        : 'Sin IGV' }}
+                    {{ m.receptor }}
 
-                                </small>
+                </td>
 
-                            </td>
 
+                <!-- FECHA DE REGISTRO -->
 
-                            <!-- ESTADO -->
+                <td>
 
-                            <td>
+                    {{ fecha(m.creado_at) }}
 
-                                <span
-                                    class="estado-movimiento"
-                                    [class.estado-recibido]="
-                                        !!m.recibido_at
-                                    "
-                                    [class.estado-pendiente]="
-                                        !m.recibido_at
-                                    ">
+                </td>
 
-                                    {{ m.recibido_at
-                                        ? 'RECIBIDO'
-                                        : 'PENDIENTE' }}
 
-                                </span>
+                <!-- FECHA DE RECEPCION -->
 
-                            </td>
+                <td>
 
+                    {{ fecha(m.recibido_at) }}
 
-                            <!-- ACCIONES -->
+                </td>
 
-                            <td>
 
-                                <a
-                                    mat-stroked-button
-                                    class="detalle-button"
-                                    [routerLink]="[
-                                        '/movimientos',
-                                        m.id
-                                    ]">
+                <!-- TOTAL -->
 
-                                    Ver detalle
+                <td class="align-right">
 
-                                </a>
+                    <strong class="importe-movimiento">
 
-                            </td>
+                        {{ moneda(total(m), m.moneda) }}
 
-                        </tr>
+                    </strong>
 
-                    } @empty {
+                    <small class="texto-secundario">
 
-                        <tr>
+                        {{ m.incluye_igv
+                            ? 'Incl. IGV'
+                            : 'Sin IGV' }}
 
-                            <td colspan="8" class="sin-registros">
+                    </small>
 
-                                No se encontraron movimientos.
+                </td>
 
-                            </td>
 
-                        </tr>
+                <!-- ESTADO DE RECEPCION -->
+
+                <td>
+
+                    <span
+                        class="estado-movimiento"
+
+                        [class.estado-recibido]="
+                            !!m.recibido_at
+                        "
+
+                        [class.estado-pendiente]="
+                            !m.recibido_at
+                        ">
+
+                        {{ m.recibido_at
+                            ? 'RECIBIDO'
+                            : 'PENDIENTE' }}
+
+                    </span>
+
+                </td>
+
+
+                <!-- ESTADO DE PAGO -->
+
+                <td>
+
+                    <span
+                        class="estado-movimiento"
+
+                        [class.pago-pendiente]="
+                            m.estado_pago === 'PENDIENTE'
+                        "
+
+                        [class.pago-confirmado]="
+                            m.estado_pago === 'PAGADO'
+                        "
+
+                        [class.pago-no-aplica]="
+                            m.estado_pago === 'NO APLICA'
+                        ">
+
+                        {{ m.estado_pago || '—' }}
+
+                    </span>
+
+                    @if(m.fecha_pago) {
+
+                        <small class="texto-secundario">
+
+                            {{ fecha(m.fecha_pago) }}
+
+                        </small>
 
                     }
 
-                }
+                </td>
 
-            </tbody>
+
+                <!-- ACCIONES -->
+
+                <td>
+
+                    <a
+                        mat-stroked-button
+                        class="detalle-button"
+
+                        [routerLink]="[
+                            '/movimientos',
+                            m.id
+                        ]">
+
+                        Ver detalle
+
+                    </a>
+
+                </td>
+
+            </tr>
+
+        } @empty {
+
+            <tr>
+
+                <td colspan="10" class="sin-registros">
+
+                    No se encontraron movimientos.
+
+                </td>
+
+            </tr>
+
+        }
+
+    }
+
+</tbody>
 
         </table>
 
@@ -511,3 +748,292 @@
     </div>
 
 </section>
+
+<!-- ==========================================
+     MODAL DE CONFIRMACION MULTIPLE DE PAGOS
+=========================================== -->
+
+@if(modalPago) {
+
+    <div class="pago-overlay">
+
+        <section
+
+            class="pago-modal"
+
+            role="dialog"
+
+            aria-modal="true"
+
+            aria-labelledby="titulo-confirmar-pago">
+
+            <!-- ENCABEZADO -->
+
+            <div class="pago-modal-header">
+
+                <div>
+
+                    <h2 id="titulo-confirmar-pago">
+
+                        Confirmar pago
+
+                    </h2>
+
+                    <p>
+
+                        {{ cantidadSeleccionados }}
+                        movimientos seleccionados.
+
+                    </p>
+
+                </div>
+
+                <button
+
+                    mat-icon-button
+
+                    type="button"
+
+                    aria-label="Cerrar"
+
+                    [disabled]="confirmandoPago"
+
+                    (click)="cerrarModalPago()">
+
+                    <mat-icon>close</mat-icon>
+
+                </button>
+
+            </div>
+
+
+            <!-- CONTENIDO -->
+
+            <div class="pago-modal-body">
+
+                @if(error) {
+
+                    <div class="mensaje-error" role="alert">
+
+                        {{ error }}
+
+                    </div>
+
+                }
+
+                <div class="pago-table-wrap">
+
+                    <table class="pago-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Documento</th>
+
+                                <th>Receptor / Equipos</th>
+
+                                <th class="align-right">
+
+                                    Importe
+
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @for(
+
+                                m of movimientosSeleccionados;
+
+                                track m.id
+
+                            ) {
+
+                                <tr>
+
+                                    <td>
+
+                                        <strong>
+
+                                            #{{ numero(m.numero) }}
+
+                                        </strong>
+
+                                    </td>
+
+                                    <td>
+
+                                        <strong>
+
+                                            {{ m.receptor }}
+
+                                        </strong>
+
+                                        @for(
+
+                                            item of m.items;
+
+                                            track $index
+
+                                        ) {
+
+                                            <small>
+
+                                                {{ item.cantidad }} ×
+
+                                                {{ item.nombre }}
+
+                                            </small>
+
+                                        }
+
+                                    </td>
+
+                                    <td class="align-right">
+
+                                        <strong>
+
+                                            {{ moneda(total(m), m.moneda) }}
+
+                                        </strong>
+
+                                        <small>
+
+                                            {{ m.incluye_igv
+                                                ? 'Incl. IGV'
+                                                : 'Sin IGV' }}
+
+                                        </small>
+
+                                    </td>
+
+                                </tr>
+
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- TOTALES -->
+
+                <div class="pago-totales">
+
+                    <div class="pago-total">
+
+                        <span>TOTAL DÓLARES</span>
+
+                        <strong>
+
+                            {{ moneda(totalSeleccionadoUSD, 'USD') }}
+
+                        </strong>
+
+                    </div>
+
+                    <div class="pago-total">
+
+                        <span>TOTAL SOLES</span>
+
+                        <strong>
+
+                            {{ moneda(totalSeleccionadoPEN, 'PEN') }}
+
+                        </strong>
+
+                    </div>
+
+                    @if(haySinMoneda) {
+
+                        <div class="pago-total">
+
+                            <span>SIN MONEDA REGISTRADA</span>
+
+                            <strong>
+
+                                {{ moneda(totalSinMoneda) }}
+
+                            </strong>
+
+                        </div>
+
+                    }
+
+                </div>
+
+
+                <div class="pago-aviso">
+
+                    <mat-icon>info_outline</mat-icon>
+
+                    <span>
+
+                        Al confirmar, todos los movimientos
+                        seleccionados cambiarán su estado de
+                        pago a PAGADO. Verifica que hayas
+                        recibido los importes correspondientes.
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- BOTONES -->
+
+            <div class="pago-modal-footer">
+
+                <button
+
+                    mat-stroked-button
+
+                    type="button"
+
+                    [disabled]="confirmandoPago"
+
+                    (click)="cerrarModalPago()">
+
+                    Cancelar
+
+                </button>
+
+                <button
+
+                    mat-flat-button
+
+                    class="primary"
+
+                    type="button"
+
+                    [disabled]="
+                        confirmandoPago ||
+                        !cantidadSeleccionados
+                    "
+
+                    (click)="confirmarPago()">
+
+                    <mat-icon>check_circle</mat-icon>
+
+                    {{ confirmandoPago
+
+                        ? 'Confirmando...'
+
+                        : 'Confirmar pago' }}
+
+                </button>
+
+            </div>
+
+        </section>
+
+    </div>
+
+}
