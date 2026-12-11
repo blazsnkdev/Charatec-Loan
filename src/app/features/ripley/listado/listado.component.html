@@ -225,13 +225,9 @@
 
     </div>
 
-    <!-- ==========================================
-     FILTROS POR FECHA DE COMPRA
-========================================== -->
 
     <div class="filtros-compra-grid">
 
-        <!-- PERIODO DE COMPRA -->
 
         <mat-form-field appearance="outline">
 
@@ -327,6 +323,30 @@
         </mat-form-field>
 
         }
+        <!-- ORDEN POR FECHA DE COMPRA -->
+
+<mat-form-field appearance="outline">
+
+    <mat-label>Orden de compra</mat-label>
+
+    <mat-select
+        [(ngModel)]="filtros.ordenCompra"
+        (selectionChange)="aplicarFiltros()"
+        [disabled]="ocupado">
+
+        <mat-option value="DESC">
+            DESCENDENTE
+        </mat-option>
+
+        <mat-option value="ASC">
+            ASCENDENTE
+        </mat-option>
+
+    </mat-select>
+
+</mat-form-field>
+
+
 
     </div>
 

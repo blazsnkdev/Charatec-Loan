@@ -109,36 +109,38 @@ export class MercadoLibreService {
 
         }
 
+const { data, error } = await this.c.rpc(
 
-        const { data, error } = await this.c.rpc(
+    'listar_pedidos_mercadolibre_orden',
 
-            'listar_pedidos_mercadolibre',
+    {
 
-            {
+        p_empresa: this.empresa,
 
-                p_empresa: this.empresa,
+        p_estado: filtros.estado || 'TODOS',
 
-                p_estado: filtros.estado || 'TODOS',
+        p_periodo_envio: filtros.fecha || 'TODOS',
 
-                p_periodo_envio: filtros.fecha || 'TODOS',
+        p_buscar: (filtros.buscar || '')
+            .trim()
+            .slice(0, 100),
 
-                p_buscar: (filtros.buscar || '')
-                    .trim()
-                    .slice(0, 100),
+        p_compra_desde:
+            rangoCompra.desde || null,
 
-                p_compra_desde:
-                    rangoCompra.desde || null,
+        p_compra_hasta:
+            rangoCompra.hasta || null,
 
-                p_compra_hasta:
-                    rangoCompra.hasta || null,
+        p_pagina: pagina,
 
-                p_pagina: pagina,
+        p_limite: limite,
 
-                p_limite: limite
+        p_orden_compra:
+            filtros.ordenCompra ?? 'DESC'
 
-            }
+    }
 
-        );
+);
 
         if (error) throw error;
 

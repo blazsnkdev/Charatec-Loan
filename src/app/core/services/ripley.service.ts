@@ -105,37 +105,29 @@ export class RipleyService {
 
         }
 
+const { data, error } = await this.c.rpc(
 
-        const { data, error } = await this.c.rpc(
+    'listar_pedidos_ripley_orden',
 
-            'listar_pedidos_ripley',
+    {
 
-            {
+        p_empresa: this.empresa,
+        p_estado: filtros.estado || 'TODOS',
+        p_periodo_envio: filtros.fecha || 'TODOS',
+        p_buscar: (filtros.buscar || '')
+            .trim()
+            .slice(0, 100),
+        p_compra_desde:
+            rangoCompra.desde || null,
+        p_compra_hasta:
+            rangoCompra.hasta || null,
+        p_pagina: pagina,
+        p_limite: limite,
+        p_orden_compra:
+            filtros.ordenCompra ?? 'DESC'
+    }
 
-                p_empresa: this.empresa,
-
-                p_estado: filtros.estado || 'TODOS',
-
-                p_periodo_envio: filtros.fecha || 'TODOS',
-
-                p_buscar: (filtros.buscar || '')
-                    .trim()
-                    .slice(0, 100),
-
-                p_compra_desde:
-                    rangoCompra.desde || null,
-
-                p_compra_hasta:
-                    rangoCompra.hasta || null,
-
-                p_pagina: pagina,
-
-                p_limite: limite
-
-            }
-
-        );
-
+);
         if (error) throw error;
 
         const resultado =

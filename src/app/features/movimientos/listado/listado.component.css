@@ -437,7 +437,7 @@ a[mat-flat-button] {
 
 .informacion-seleccion strong {
 
-    color: #c8102e;
+    color: #777;
 
     font-size: 15px;
 
@@ -885,4 +885,72 @@ a[mat-flat-button] {
 
     }
 
+}
+
+/* ==========================================
+   BOTON CONFIRMAR PAGO
+========================================== */
+
+.boton-confirmar-pago {
+    background: #c8102e !important;
+    color: #ffffff !important;
+    border-radius: 0 !important;
+    font-family: inherit;
+    transition: background-color .2s ease;
+}
+
+
+/* BOTON DESACTIVADO */
+
+.boton-confirmar-pago:disabled {
+    background: #e2e2e2 !important;
+    color: #999999 !important;
+    box-shadow: none !important;
+    cursor: not-allowed !important;
+}
+
+.boton-confirmar-pago:disabled mat-icon {
+    color: #999999 !important;
+}
+
+/* ==========================================
+   BOTON CONFIRMAR PAGO - ACTIVADO
+========================================== */
+
+.acciones-pago button.boton-confirmar-pago:not(:disabled) {
+    background-color: #c8102e !important;
+    color: #ffffff !important;
+    border-radius: 0 !important;
+    cursor: pointer;
+}
+
+
+/* ==========================================
+   BOTON CONFIRMAR PAGO - DESACTIVADO
+========================================== */
+
+.acciones-pago button.boton-confirmar-pago:disabled,
+.acciones-pago button.boton-confirmar-pago.mat-mdc-button-disabled {
+    background-color: #e0e0e0 !important;
+    color: #999999 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    cursor: not-allowed !important;
+    opacity: 1 !important;
+}
+
+.acciones-pago button.boton-confirmar-pago:disabled mat-icon {
+    color: #999999 !important;
+}
+
+
+/* ==========================================
+   LIMPIAR SELECCION - DESACTIVADO
+========================================== */
+
+.acciones-pago button[mat-stroked-button]:disabled {
+    background-color: #e0e0e0 !important;
+    color: #999999 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
 }

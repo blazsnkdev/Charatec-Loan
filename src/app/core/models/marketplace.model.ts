@@ -181,7 +181,8 @@ eliminado_por: string | null;
 motivo_eliminacion: string | null;
 
 }
-
+export type OrdenCompraMarketplace =
+    'ASC' | 'DESC';
 
 export interface FiltrosMarketplace {
 
@@ -203,8 +204,9 @@ export interface FiltrosMarketplace {
 
     anio: number;
 
-}
+    ordenCompra?: OrdenCompraMarketplace;
 
+}
 
 // ==========================================
 // RESULTADO PAGINADO
@@ -454,7 +456,9 @@ export const filtrosInicialesMercadoLibre =
 
         ...filtrosInicialesMarketplace('CHARATEC'),
 
-        fecha: 'TODOS'
+        fecha: 'TODOS',
+
+        ordenCompra: 'DESC'
 
     });
 
@@ -501,12 +505,13 @@ export interface RegistroManualRipleyInput {
 // ==========================================
 // FILTROS INICIALES RIPLEY
 // ==========================================
-
 export const filtrosInicialesRipley =
     (): FiltrosMarketplace => ({
 
         ...filtrosInicialesMarketplace('CHARATEC'),
 
-        fecha: 'TODOS'
+        fecha: 'TODOS',
+
+        ordenCompra: 'DESC'
 
     });
