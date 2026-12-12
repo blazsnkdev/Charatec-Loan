@@ -1,3 +1,4 @@
+<div [attr.inert]="popupAmpliacionVisible ? '' : null">
 <!-- ==========================================
      ENCABEZADO
 ========================================== -->
@@ -320,18 +321,54 @@
 
     </div>
 
-    <div class="seleccion-barra">
+<!-- ==========================================
+     BARRA DE SELECCION
+========================================== -->
 
-        <span>
-            {{ seleccionados.size }}
-            ventas seleccionadas en esta página
-        </span>
+<div class="seleccion-barra">
 
-        <button mat-flat-button class="primary boton-ver" type="button" [disabled]="
-            cargando ||
-            popupArticulosVisible ||
-            !seleccionados.size
-        " (click)="abrirArticulos()">
+    <span>
+
+        {{ seleccionados.size }}
+
+        ventas seleccionadas en esta página
+
+    </span>
+
+
+    <div class="seleccion-acciones">
+
+
+        <!-- AMPLIAR FECHA DE ENTREGA -->
+
+        <button
+            mat-flat-button
+            class="boton-ampliar"
+            type="button"
+            [disabled]="!puedeAmpliarEntrega"
+            (click)="abrirAmpliacionEntrega()">
+
+            <mat-icon>event_repeat</mat-icon>
+
+            Ampliar entrega ({{ seleccionados.size }})
+
+        </button>
+
+
+        <!-- VER ARTICULOS -->
+
+        <button
+            mat-flat-button
+            class="primary boton-ver"
+            type="button"
+            [disabled]="
+                cargando ||
+                popupArticulosVisible ||
+                popupAmpliacionVisible ||
+                guardandoAmpliacion ||
+                !seleccionados.size
+            "
+            (click)="abrirArticulos()">
 
             <mat-icon>visibility</mat-icon>
 
@@ -339,7 +376,53 @@
 
         </button>
 
+
     </div>
+
+</div>
+
+
+<!-- VALIDACION DE SELECCION -->
+
+@if (
+
+    seleccionados.size > 0 &&
+
+    !puedeAmpliarEntrega &&
+
+    !popupArticulosVisible &&
+
+    !popupAmpliacionVisible &&
+
+    !cargando
+
+) {
+
+    <div class="aviso-ampliacion">
+
+        <mat-icon>info_outline</mat-icon>
+
+        Solo puedes ampliar la fecha de entrega
+        de separaciones pendientes.
+
+    </div>
+
+}
+
+
+<!-- CONFIRMACION DE ACTUALIZACION -->
+
+@if (mensajeAmpliacion) {
+
+    <div class="mensaje-ampliacion-exito" role="status">
+
+        <mat-icon>check_circle</mat-icon>
+
+        {{ mensajeAmpliacion }}
+
+    </div>
+
+}
     <!-- MENSAJE DE ERROR -->
 
     @if(error) {
@@ -862,5 +945,270 @@
     </section>
 
 </div>
+
+}
+
+</div>
+@if (popupAmpliacionVisible) {
+
+    <div
+        class="ampliacion-overlay"
+        (keydown.escape)="cerrarAmpliacionEntrega()">
+
+        <section
+            class="ampliacion-popup"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-ampliacion"
+            cdkTrapFocus
+            [cdkTrapFocusAutoCapture]="true">
+
+
+            <!-- ENCABEZADO -->
+
+            <div class="ampliacion-header">
+
+                <div class="ampliacion-icono">
+
+                    <mat-icon>event_repeat</mat-icon>
+
+                </div>
+
+                <h2 id="titulo-ampliacion">
+
+                    Ampliar fecha de entrega
+
+                </h2>
+
+                <p>
+
+                    {{ separacionesAmpliar.length }}
+
+                    separaciones seleccionadas
+
+                </p>
+
+            </div>
+
+
+            <!-- CONTENIDO -->
+
+            <div class="ampliacion-body">
+
+
+                <!-- ERROR -->
+
+                @if (errorAmpliacion) {
+
+                    <div
+                        class="mensaje-error"
+                        role="alert">
+
+                        {{ errorAmpliacion }}
+
+                    </div>
+
+                }
+
+
+                <!-- TABLA DE SEPARACIONES -->
+
+                <div class="ampliacion-tabla-contenedor">
+
+                    <table class="ampliacion-tabla">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Cliente / Registro</th>
+
+                                <th>Fecha programada</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @for (
+
+                                venta of separacionesAmpliar;
+
+                                track venta.id
+
+                            ) {
+
+                                <tr>
+
+                                    <td>
+
+                                        <strong>
+
+                                            {{ venta.nombres }}
+
+                                            {{ venta.apellidos }}
+
+                                        </strong>
+
+                                        <small>
+
+                                            #{{ numero(venta) }}
+
+                                            · {{ venta.canal }}
+
+                                        </small>
+
+                                    </td>
+
+                                    <td class="fecha-cell">
+
+                                        <strong>
+
+                                            {{ fecha(venta.fecha_entrega) }}
+
+                                        </strong>
+
+                                        @if (entregaVencida(venta)) {
+
+                                            <small class="plazo-vencido">
+
+                                                PLAZO VENCIDO
+
+                                            </small>
+
+                                        }
+
+                                    </td>
+
+                                </tr>
+
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- NUEVA FECHA -->
+
+                <div class="ampliacion-campo">
+
+                    <mat-form-field appearance="outline">
+
+                        <mat-label>
+
+                            Nueva fecha de entrega
+
+                        </mat-label>
+
+                        <input
+                            matInput
+                            type="date"
+                            [(ngModel)]="nuevaFechaEntrega"
+                            [min]="fechaMinimaAmpliacion"
+                            [disabled]="guardandoAmpliacion"
+                            (ngModelChange)="errorAmpliacion = ''"
+                            cdkFocusInitial
+                            required>
+
+                    </mat-form-field>
+
+
+                    <small>
+
+                        Fecha mínima permitida:
+
+                        <strong>
+
+                            {{ fecha(fechaMinimaAmpliacion) }}
+
+                        </strong>
+
+                    </small>
+
+
+                    @if (
+
+                        nuevaFechaEntrega &&
+
+                        !fechaAmpliacionValida
+
+                    ) {
+
+                        <small class="plazo-vencido">
+
+                            Selecciona una fecha igual o posterior
+                            a la fecha mínima permitida.
+
+                        </small>
+
+                    }
+
+                </div>
+
+
+                <!-- AVISO -->
+
+                <div class="ampliacion-aviso">
+
+                    <mat-icon>info_outline</mat-icon>
+
+                    <span>
+
+                        Se actualizará únicamente la fecha
+                        programada de entrega de las
+                        separaciones seleccionadas.
+
+                        Los pagos, productos y estados
+                        permanecerán sin cambios.
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- BOTONES -->
+
+            <div class="ampliacion-footer">
+
+                <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="guardandoAmpliacion"
+                    (click)="cerrarAmpliacionEntrega()">
+
+                    Cancelar
+
+                </button>
+
+
+                <button
+                    mat-flat-button
+                    class="boton-ampliar"
+                    type="button"
+                    [disabled]="
+                        guardandoAmpliacion ||
+                        !fechaAmpliacionValida
+                    "
+                    (click)="confirmarAmpliacionEntrega()">
+
+                    <mat-icon>save</mat-icon>
+
+                    {{ guardandoAmpliacion
+                        ? 'Guardando...'
+                        : 'Guardar cambios' }}
+
+                </button>
+
+            </div>
+
+        </section>
+
+    </div>
 
 }

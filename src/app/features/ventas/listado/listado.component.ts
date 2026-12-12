@@ -126,7 +126,21 @@ get estadosDisponibles() {
 // ==========================================
 
 seleccionados = new Set<string>();
+// ==========================================
+// AMPLIACION DE FECHA DE ENTREGA
+// ==========================================
 
+popupAmpliacionVisible = false;
+
+guardandoAmpliacion = false;
+
+nuevaFechaEntrega = '';
+
+errorAmpliacion = '';
+
+mensajeAmpliacion = '';
+
+separacionesAmpliar: Venta[] = [];
 popupArticulosVisible = false;
 
 cargandoArticulos = false;
@@ -269,6 +283,17 @@ ngOnInit(): void {
     // ==========================================
 
 async cargar(): Promise<void> {
+
+    if (
+
+        this.destruido ||
+
+        this.popupAmpliacionVisible ||
+
+        this.guardandoAmpliacion
+
+    ) return;
+
 
     this.seleccionados.clear();
 
@@ -688,6 +713,309 @@ fechaEntregaReal(valor: string | null): string {
 }
 
 // ==========================================
+// AMPLIAR FECHA PROGRAMADA DE ENTREGA
+// ==========================================
+
+get ventasSeleccionadas(): Venta[] {
+
+    return this.ventas.filter(
+
+        v => this.seleccionados.has(v.id)
+
+    );
+
+}
+
+
+// ==========================================
+// VALIDAR SEPARACION PENDIENTE
+// ==========================================
+
+puedeAmpliarVenta(v: Venta): boolean {
+
+    return (
+
+        (
+            v.canal === 'TIKTOK' ||
+            v.canal === 'PAGINA WEB'
+        ) &&
+
+        v.tipo === 'SEPARACION' &&
+
+        v.estado_entrega === 'PENDIENTE' &&
+
+        !v.fecha_entregado
+
+    );
+
+}
+
+
+// ==========================================
+// HABILITAR BOTON DE AMPLIACION
+// ==========================================
+
+get puedeAmpliarEntrega(): boolean {
+
+    const seleccion = this.ventasSeleccionadas;
+
+    return (
+
+        !this.cargando &&
+
+        !this.popupArticulosVisible &&
+
+        !this.popupAmpliacionVisible &&
+
+        !this.guardandoAmpliacion &&
+
+        seleccion.length > 0 &&
+
+        seleccion.length === this.seleccionados.size &&
+
+        seleccion.every(
+            v => this.puedeAmpliarVenta(v)
+        )
+
+    );
+
+}
+
+
+// ==========================================
+// CALCULAR FECHA MINIMA PERMITIDA
+// ==========================================
+
+get fechaMinimaAmpliacion(): string {
+
+    let minima = hoyPeru();
+
+    for (const venta of this.separacionesAmpliar) {
+
+        const fecha = new Date(
+
+            `${venta.fecha_entrega}T00:00:00Z`
+
+        );
+
+        fecha.setUTCDate(
+
+            fecha.getUTCDate() + 1
+
+        );
+
+        const siguiente = fecha
+
+            .toISOString()
+
+            .slice(0, 10);
+
+
+        if (siguiente > minima) {
+
+            minima = siguiente;
+
+        }
+
+    }
+
+    return minima;
+
+}
+
+
+// ==========================================
+// VALIDAR NUEVA FECHA
+// ==========================================
+
+get fechaAmpliacionValida(): boolean {
+
+    return (
+
+        this.separacionesAmpliar.length > 0 &&
+
+        /^\d{4}-\d{2}-\d{2}$/.test(
+            this.nuevaFechaEntrega
+        ) &&
+
+        this.nuevaFechaEntrega >=
+            this.fechaMinimaAmpliacion
+
+    );
+
+}
+
+
+// ==========================================
+// ABRIR POPUP
+// ==========================================
+
+abrirAmpliacionEntrega(): void {
+
+    if (!this.puedeAmpliarEntrega) return;
+
+
+    clearTimeout(this.temporizadorBusqueda);
+
+
+    this.separacionesAmpliar =
+
+        this.ventasSeleccionadas.map(v => ({
+
+            ...v
+
+        }));
+
+
+    this.errorAmpliacion = '';
+
+    this.mensajeAmpliacion = '';
+
+    this.nuevaFechaEntrega = '';
+
+    this.popupAmpliacionVisible = true;
+
+}
+
+
+// ==========================================
+// CERRAR POPUP
+// ==========================================
+
+cerrarAmpliacionEntrega(): void {
+
+    if (this.guardandoAmpliacion) return;
+
+
+    this.popupAmpliacionVisible = false;
+
+    this.nuevaFechaEntrega = '';
+
+    this.errorAmpliacion = '';
+
+    this.separacionesAmpliar = [];
+
+}
+
+
+// ==========================================
+// GUARDAR NUEVA FECHA DE ENTREGA
+// ==========================================
+
+async confirmarAmpliacionEntrega(): Promise<void> {
+
+    if (
+
+        !this.popupAmpliacionVisible ||
+
+        this.guardandoAmpliacion ||
+
+        !this.fechaAmpliacionValida ||
+
+        this.destruido
+
+    ) {
+
+        return;
+
+    }
+
+
+    if (
+
+        !this.separacionesAmpliar.every(
+
+            v => this.puedeAmpliarVenta(v)
+
+        )
+
+    ) {
+
+        this.errorAmpliacion =
+
+            'Solo se pueden ampliar separaciones pendientes.';
+
+        return;
+
+    }
+
+
+    const cambios = this.separacionesAmpliar.map(v => ({
+
+        id: v.id,
+
+        fecha_anterior: v.fecha_entrega
+
+    }));
+
+
+    const nuevaFecha = this.nuevaFechaEntrega;
+
+
+    this.guardandoAmpliacion = true;
+
+    this.errorAmpliacion = '';
+
+
+    try {
+
+        const cantidad =
+
+            await this.servicio.ampliarFechaEntrega(
+
+                cambios,
+
+                nuevaFecha
+
+            );
+
+
+        if (this.destruido) return;
+
+
+        this.guardandoAmpliacion = false;
+
+        this.cerrarAmpliacionEntrega();
+
+        this.seleccionados.clear();
+
+
+        this.mensajeAmpliacion =
+
+            `${cantidad} separación(es) actualizada(s) correctamente. ` +
+
+            `Nueva fecha de entrega: ${this.fecha(nuevaFecha)}.`;
+
+
+        await this.cargar();
+
+
+    } catch (e) {
+
+        if (this.destruido) return;
+
+
+        this.errorAmpliacion =
+
+            (e as { message?: string })?.message ||
+
+            'No fue posible ampliar la fecha de entrega.';
+
+
+    } finally {
+
+        if (!this.destruido) {
+
+            this.guardandoAmpliacion = false;
+
+            this.cdr.markForCheck();
+
+        }
+
+    }
+
+}
+// ==========================================
 // SELECCION DE VENTAS
 // ==========================================
 
@@ -702,7 +1030,17 @@ get todosSeleccionados(): boolean {
 
 seleccionarVenta(v: Venta, checked: boolean): void {
 
-    if (this.cargando || this.popupArticulosVisible) return;
+    if (
+
+    this.cargando ||
+
+    this.popupArticulosVisible ||
+
+    this.popupAmpliacionVisible ||
+
+    this.guardandoAmpliacion
+
+) return;
 
     if (checked) {
 
@@ -718,7 +1056,17 @@ seleccionarVenta(v: Venta, checked: boolean): void {
 
 seleccionarTodos(checked: boolean): void {
 
-    if (this.cargando || this.popupArticulosVisible) return;
+    if (
+
+    this.cargando ||
+
+    this.popupArticulosVisible ||
+
+    this.popupAmpliacionVisible ||
+
+    this.guardandoAmpliacion
+
+) return;
 
     this.seleccionados.clear();
 
@@ -741,11 +1089,19 @@ seleccionarTodos(checked: boolean): void {
 
 async abrirArticulos(): Promise<void> {
 
-    if (
-        this.cargando ||
-        this.popupArticulosVisible ||
-        !this.seleccionados.size
-    ) return;
+if (
+
+    this.cargando ||
+
+    this.popupArticulosVisible ||
+
+    this.popupAmpliacionVisible ||
+
+    this.guardandoAmpliacion ||
+
+    !this.seleccionados.size
+
+) return;
 
     const ids = this.ventas
         .filter(v => this.seleccionados.has(v.id))

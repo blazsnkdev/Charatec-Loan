@@ -715,3 +715,557 @@ a[mat-flat-button] {
     }
 
 }
+/* ==========================================
+   ACCIONES DE SELECCION
+========================================== */
+
+.seleccion-acciones {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    flex-wrap: wrap;
+
+}
+
+
+/* ==========================================
+   BOTON AMPLIAR ENTREGA
+========================================== */
+
+button.boton-ampliar {
+
+    min-width: 175px;
+
+    height: 40px;
+
+    border-radius: 0 !important;
+
+    font-family: inherit;
+
+    transition:
+
+        background-color .18s ease,
+
+        box-shadow .18s ease;
+
+}
+
+
+button.boton-ampliar:not(:disabled) {
+
+    background: #c8102e !important;
+
+    color: #ffffff !important;
+
+    cursor: pointer;
+
+}
+
+
+button.boton-ampliar:hover:not(:disabled) {
+
+    background: #a90e27 !important;
+
+    box-shadow: 0 4px 12px rgba(200, 16, 46, .22);
+
+}
+
+
+button.boton-ampliar:disabled,
+
+button.boton-ampliar.mat-mdc-button-disabled {
+
+    background: #e5e5e5 !important;
+
+    color: #999999 !important;
+
+    box-shadow: none !important;
+
+    cursor: not-allowed !important;
+
+}
+
+
+/* ==========================================
+   AVISO DE SELECCION
+========================================== */
+
+.aviso-ampliacion {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    margin-bottom: 14px;
+
+    padding: 12px;
+
+    background: #fff9e8;
+
+    border-left: 3px solid #d6a536;
+
+    color: #926800;
+
+    font-size: 12px;
+
+}
+
+
+.aviso-ampliacion mat-icon {
+
+    width: 18px;
+
+    height: 18px;
+
+    font-size: 18px;
+
+    flex-shrink: 0;
+
+}
+
+
+/* ==========================================
+   MENSAJE DE EXITO
+========================================== */
+
+.mensaje-ampliacion-exito {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin: 12px 0;
+
+    padding: 14px;
+
+    background: #e9f5ed;
+
+    border-left: 3px solid #19733b;
+
+    color: #19733b;
+
+    font-size: 13px;
+
+}
+
+
+/* ==========================================
+   FONDO DEL POPUP
+========================================== */
+
+.ampliacion-overlay {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 2000;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, .45);
+
+    backdrop-filter: blur(2px);
+
+}
+
+
+/* ==========================================
+   POPUP AMPLIAR ENTREGA
+========================================== */
+
+.ampliacion-popup {
+
+    box-sizing: border-box;
+
+    width: 680px;
+
+    max-width: 100%;
+
+    max-height: calc(100dvh - 40px);
+
+    display: flex;
+
+    flex-direction: column;
+
+    background: #ffffff;
+
+    border: 1px solid #dedede;
+
+    border-radius: 0;
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, .18);
+
+    font-family: 'Questrial', sans-serif;
+
+}
+
+
+/* ==========================================
+   ENCABEZADO DEL POPUP
+========================================== */
+
+.ampliacion-header {
+
+    padding: 25px 24px 20px;
+
+    text-align: center;
+
+    border-bottom: 1px solid #eeeeee;
+
+}
+
+
+.ampliacion-icono {
+
+    display: flex;
+
+    justify-content: center;
+
+    color: #c8102e;
+
+    margin-bottom: 14px;
+
+}
+
+
+.ampliacion-icono mat-icon {
+
+    width: 42px;
+
+    height: 42px;
+
+    font-size: 42px;
+
+}
+
+
+.ampliacion-header h2 {
+
+    font-size: 22px;
+
+    font-weight: 700;
+
+    color: #222222;
+
+    margin: 0 0 8px;
+
+}
+
+
+.ampliacion-header p {
+
+    color: #777777;
+
+    font-size: 12px;
+
+    margin: 0;
+
+}
+
+
+/* ==========================================
+   CONTENIDO DEL POPUP
+========================================== */
+
+.ampliacion-body {
+
+    padding: 24px;
+
+    min-height: 0;
+
+    overflow-y: auto;
+
+}
+
+
+/* ==========================================
+   TABLA DE SEPARACIONES
+========================================== */
+
+.ampliacion-tabla-contenedor {
+
+    max-height: 35vh;
+
+    overflow: auto;
+
+    border: 1px solid #dedede;
+
+}
+
+
+.ampliacion-tabla {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+    text-align: left;
+
+}
+
+
+.ampliacion-tabla thead {
+
+    position: sticky;
+
+    top: 0;
+
+    z-index: 1;
+
+    background: #252525;
+
+    color: #ffffff;
+
+}
+
+
+.ampliacion-tabla th {
+
+    padding: 13px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+}
+
+
+.ampliacion-tabla td {
+
+    padding: 15px 13px;
+
+    font-size: 12px;
+
+    color: #333333;
+
+    border-bottom: 1px solid #e7e7e7;
+
+    vertical-align: middle;
+
+}
+
+
+.ampliacion-tabla tbody tr:nth-child(even) {
+
+    background: #fafafa;
+
+}
+
+
+.ampliacion-tabla td strong {
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+}
+
+
+.ampliacion-tabla td small {
+
+    display: block;
+
+    margin-top: 6px;
+
+    color: #777777;
+
+    font-size: 10px;
+
+}
+
+
+.ampliacion-tabla th:last-child,
+
+.ampliacion-tabla td:last-child {
+
+    width: 155px;
+
+}
+
+
+.plazo-vencido {
+
+    color: #c8102e !important;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+}
+
+
+/* ==========================================
+   CAMPO DE NUEVA FECHA
+========================================== */
+
+.ampliacion-campo {
+
+    display: flex;
+
+    flex-direction: column;
+
+    margin-top: 24px;
+
+    gap: 5px;
+
+}
+
+
+.ampliacion-campo mat-form-field {
+
+    width: 100%;
+
+}
+
+
+.ampliacion-campo > small {
+
+    font-size: 11px;
+
+    color: #777777;
+
+}
+
+
+/* ==========================================
+   AVISO INFORMATIVO
+========================================== */
+
+.ampliacion-aviso {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 10px;
+
+    margin-top: 20px;
+
+    padding: 14px;
+
+    background: #f5f5f5;
+
+    border-left: 3px solid #c8102e;
+
+    color: #666666;
+
+    font-size: 12px;
+
+    line-height: 1.6;
+
+}
+
+
+.ampliacion-aviso mat-icon {
+
+    color: #c8102e;
+
+    font-size: 20px;
+
+    width: 20px;
+
+    height: 20px;
+
+    flex-shrink: 0;
+
+}
+
+
+/* ==========================================
+   BOTONES DEL POPUP
+========================================== */
+
+.ampliacion-footer {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    padding: 20px 24px;
+
+    border-top: 1px solid #e7e7e7;
+
+}
+
+
+.ampliacion-footer button {
+
+    min-width: 120px;
+
+    height: 40px;
+
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 650px) {
+
+    .seleccion-acciones {
+
+        width: 100%;
+
+    }
+
+    .ampliacion-overlay {
+
+        padding: 10px;
+
+    }
+
+    .ampliacion-popup {
+
+        max-height: calc(100dvh - 20px);
+
+    }
+
+    .ampliacion-header,
+
+    .ampliacion-body,
+
+    .ampliacion-footer {
+
+        padding: 16px;
+
+    }
+
+    .ampliacion-header h2 {
+
+        font-size: 19px;
+
+    }
+
+    .ampliacion-tabla th,
+
+    .ampliacion-tabla td {
+
+        padding: 10px;
+
+    }
+
+}

@@ -203,7 +203,7 @@ export class CalendarioComponent
 
     };
 
-    tipoFecha: VistaFechaCalendario = 'PERIODO';
+    tipoFecha: VistaFechaCalendario = 'VENTA';
 
 
     // ==========================================
@@ -672,7 +672,7 @@ export class CalendarioComponent
 
         };
 
-        this.tipoFecha = 'PERIODO';
+        this.tipoFecha = 'VENTA';
 
         this.aplicarFiltros();
 

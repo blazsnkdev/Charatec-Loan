@@ -849,4 +849,82 @@ export class VentasService {
 
     }
 
+    // ==========================================
+// AMPLIAR FECHA PROGRAMADA DE ENTREGA
+// ==========================================
+
+async ampliarFechaEntrega(
+
+    cambios: {
+
+        id: string;
+
+        fecha_anterior: string;
+
+    }[],
+
+    nuevaFecha: string
+
+): Promise<number> {
+
+    if (!cambios.length || cambios.length > 100) {
+
+        throw new Error(
+
+            'Selecciona entre 1 y 100 separaciones.'
+
+        );
+
+    }
+
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(nuevaFecha)) {
+
+        throw new Error(
+
+            'Selecciona una fecha de entrega válida.'
+
+        );
+
+    }
+
+
+    const { data, error } = await this.c.rpc(
+
+        'ampliar_fecha_entrega_ventas',
+
+        {
+
+            p_cambios: cambios,
+
+            p_nueva_fecha: nuevaFecha
+
+        }
+
+    );
+
+
+    if (error) throw error;
+
+
+    if (
+
+        typeof data !== 'number' ||
+
+        data !== cambios.length
+
+    ) {
+
+        throw new Error(
+
+            'No fue posible verificar la actualización. Actualiza el listado.'
+
+        );
+
+    }
+
+
+    return data;
+
+}
 }
