@@ -337,20 +337,17 @@
 
                 </div>
 
+<!-- NOMBRE DEL PRODUCTO -->
 
-                <!-- NOMBRE -->
-
-                <mat-form-field appearance="outline">
-
-                    <mat-label>
-                        Nombre del producto
-                    </mat-label>
-
-                    <input matInput [name]="'producto' + n" [ngModel]="item.nombre" (ngModelChange)="cambiarNombreProducto(item, $event)" maxlength="200" required>
-
-                </mat-form-field>
-
-
+<app-producto-autocomplete
+    etiqueta="Nombre del producto"
+    [name]="'producto' + n"
+    [ngModel]="item.nombre"
+    (ngModelChange)="cambiarNombreProducto(item, $event)"
+    [maxLength]="200"
+    [disabled]="busy"
+    required>
+</app-producto-autocomplete>
                 <!-- CANTIDAD Y PRECIO -->
 
                 <div class="precio-grid">

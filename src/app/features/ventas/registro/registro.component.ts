@@ -6,6 +6,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import {
+    ProductoAutocompleteComponent
+} from '../../../shared/component/producto-autocomplete/producto-autocomplete.component';
 
 import {
     CANALES_VENTA,
@@ -31,7 +34,6 @@ import {
 } from '../../../core/models/venta.model';
 
 import { VentasService } from '../../../core/services/ventas.service';
-
 @Component({
 
     selector: 'app-registro-venta',
@@ -43,7 +45,8 @@ import { VentasService } from '../../../core/services/ventas.service';
         MatFormFieldModule,
         MatInputModule,
         MatSelectModule,
-        MatCheckboxModule
+        MatCheckboxModule,
+        ProductoAutocompleteComponent
     ],
 
     templateUrl: './registro.component.html',

@@ -9,7 +9,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-
+import {
+    ProductoAutocompleteComponent
+} from '../../../shared/component/producto-autocomplete/producto-autocomplete.component';
 import { SignatureComponent } from '../../../shared/component/signature/signature.component';
 
 import {
@@ -25,6 +27,7 @@ import { MovimientosService } from '../../../core/services/movimientos.service';
 
 
 @Component({
+
     imports: [
         FormsModule,
         RouterLink,
@@ -33,13 +36,17 @@ import { MovimientosService } from '../../../core/services/movimientos.service';
         MatInputModule,
         MatSelectModule,
         MatCheckboxModule,
-        SignatureComponent
+        SignatureComponent,
+        ProductoAutocompleteComponent
     ],
 
     templateUrl: './registro.component.html',
 
     styleUrl: './registro.component.css'
+
 })
+
+
 export class RegistroComponent {
 
     // ==========================================

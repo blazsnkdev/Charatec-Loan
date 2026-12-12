@@ -1,4 +1,3 @@
-
 <!-- ==========================================
      CABECERA
 ========================================== -->
@@ -47,15 +46,13 @@
 
                 <mat-label>Tipo de movimiento</mat-label>
 
-                <mat-select
-                    name="tipo"
-                    [(ngModel)]="form.tipo">
+                <mat-select name="tipo" [(ngModel)]="form.tipo">
 
                     @for(t of tipos; track t) {
 
-                        <mat-option [value]="t">
-                            {{ t }}
-                        </mat-option>
+                    <mat-option [value]="t">
+                        {{ t }}
+                    </mat-option>
 
                     }
 
@@ -70,16 +67,13 @@
 
                 <mat-label>Empresa emisora</mat-label>
 
-                <mat-select
-                    name="emisor"
-                    [(ngModel)]="form.emisor"
-                    required>
+                <mat-select name="emisor" [(ngModel)]="form.emisor" required>
 
                     @for(e of emisor; track e) {
 
-                        <mat-option [value]="e">
-                            {{ e }}
-                        </mat-option>
+                    <mat-option [value]="e">
+                        {{ e }}
+                    </mat-option>
 
                     }
 
@@ -94,16 +88,13 @@
 
                 <mat-label>Empresa receptora</mat-label>
 
-                <mat-select
-                    name="receptor"
-                    [(ngModel)]="form.receptor"
-                    required>
+                <mat-select name="receptor" [(ngModel)]="form.receptor" required>
 
                     @for(e of receptor; track e) {
 
-                        <mat-option [value]="e">
-                            {{ e }}
-                        </mat-option>
+                    <mat-option [value]="e">
+                        {{ e }}
+                    </mat-option>
 
                     }
 
@@ -118,12 +109,7 @@
 
                 <mat-label>Responsable de entrega</mat-label>
 
-                <input
-                    matInput
-                    name="responsable"
-                    [(ngModel)]="form.responsable"
-                    maxlength="100"
-                    required>
+                <input matInput name="responsable" [(ngModel)]="form.responsable" maxlength="100" required>
 
             </mat-form-field>
 
@@ -134,17 +120,15 @@
 
                 <mat-label>Moneda</mat-label>
 
-                <mat-select
-                    name="moneda"
-                    [(ngModel)]="monedaSeleccionada">
+                <mat-select name="moneda" [(ngModel)]="monedaSeleccionada">
 
                     @for(m of monedas; track m.valor) {
 
-                        <mat-option [value]="m.valor">
+                    <mat-option [value]="m.valor">
 
-                            {{ m.nombre }}
+                        {{ m.nombre }}
 
-                        </mat-option>
+                    </mat-option>
 
                     }
 
@@ -157,9 +141,7 @@
 
             <div class="igv-container">
 
-                <mat-checkbox
-                    name="incluyeIgv"
-                    [(ngModel)]="incluyeIgv">
+                <mat-checkbox name="incluyeIgv" [(ngModel)]="incluyeIgv">
 
                     Incluye IGV
 
@@ -196,18 +178,14 @@
                     {{ monedaSeleccionada }} ·
 
                     {{ incluyeIgv
-                        ? 'Incluido IGV'
-                        : 'Sin IGV' }}
+                    ? 'Incluido IGV'
+                    : 'Sin IGV' }}
 
                 </p>
 
             </div>
 
-            <button
-                mat-stroked-button
-                type="button"
-                [disabled]="form.items.length >= 50"
-                (click)="agregar()">
+            <button mat-stroked-button type="button" [disabled]="form.items.length >= 50" (click)="agregar()">
 
                 + Agregar equipo
 
@@ -223,137 +201,102 @@
             @for(i of form.items; track i; let n=$index) {
 
 
-                <!-- TARJETA INDIVIDUAL -->
+            <!-- TARJETA INDIVIDUAL -->
 
-                <div class="equipo-card">
-
-
-                    <div class="equipo-header">
-
-                        <b>Equipo {{ n + 1 }}</b>
-
-                        <button
-                            mat-button
-                            type="button"
-                            class="eliminar-btn"
-                            [disabled]="form.items.length === 1"
-                            (click)="eliminar(n)">
-
-                            Eliminar
-
-                        </button>
-
-                    </div>
+            <div class="equipo-card">
 
 
-                    <!-- NOMBRE DEL EQUIPO -->
+                <div class="equipo-header">
 
-                    <mat-form-field
-                        appearance="outline"
-                        class="equipo-nombre">
+                    <b>Equipo {{ n + 1 }}</b>
+
+                    <button mat-button type="button" class="eliminar-btn" [disabled]="form.items.length === 1"
+                        (click)="eliminar(n)">
+
+                        Eliminar
+
+                    </button>
+
+                </div>
+
+
+                <!-- NOMBRE DEL EQUIPO -->
+
+                <app-producto-autocomplete class="equipo-nombre" etiqueta="Nombre del equipo" [name]="'nombre' + n"
+                    [(ngModel)]="i.nombre" [maxLength]="200" required>
+                </app-producto-autocomplete>
+
+                <!-- CANTIDAD Y PRECIO -->
+
+                <div class="equipo-precio-grid">
+
+                    <mat-form-field appearance="outline">
 
                         <mat-label>
-                            Nombre del equipo
+                            Cantidad
                         </mat-label>
 
-                        <input
-                            matInput
-                            [name]="'nombre' + n"
-                            [(ngModel)]="i.nombre"
-                            maxlength="200"
-                            required>
+                        <input matInput type="number" min="1" max="100" [name]="'cantidad' + n" [ngModel]="i.cantidad"
+                            (ngModelChange)="cantidad(i, $event)">
 
                     </mat-form-field>
 
 
-                    <!-- CANTIDAD Y PRECIO -->
+                    <mat-form-field appearance="outline">
 
-                    <div class="equipo-precio-grid">
+                        <mat-label>
 
-                        <mat-form-field appearance="outline">
+                            Precio unitario
 
-                            <mat-label>
-                                Cantidad
-                            </mat-label>
+                            {{ monedaSeleccionada === 'USD'
+                            ? 'US$'
+                            : 'S/' }}
 
-                            <input
-                                matInput
-                                type="number"
-                                min="1"
-                                max="100"
-                                [name]="'cantidad' + n"
-                                [ngModel]="i.cantidad"
-                                (ngModelChange)="cantidad(i, $event)">
+                        </mat-label>
 
-                        </mat-form-field>
+                        <input matInput type="number" min="0" max="1000000" step="0.01" [name]="'precio' + n"
+                            [(ngModel)]="i.precio" required>
 
-
-                        <mat-form-field appearance="outline">
-
-                            <mat-label>
-
-                                Precio unitario
-
-                                {{ monedaSeleccionada === 'USD'
-                                    ? 'US$'
-                                    : 'S/' }}
-
-                            </mat-label>
-
-                            <input
-                                matInput
-                                type="number"
-                                min="0"
-                                max="1000000"
-                                step="0.01"
-                                [name]="'precio' + n"
-                                [(ngModel)]="i.precio"
-                                required>
-
-                        </mat-form-field>
-
-                    </div>
-
-
-                    <!-- NUMEROS DE SERIE -->
-
-                    <div class="series-grid">
-
-                        @for(s of i.series; track $index; let j=$index) {
-
-                            <mat-form-field appearance="outline">
-
-                                <mat-label>
-                                    Serie {{ j + 1 }}
-                                </mat-label>
-
-                                <input
-                                    matInput
-                                    [name]="'serie' + n + '-' + j"
-                                    [(ngModel)]="i.series[j]"
-                                    maxlength="100"
-                                    required>
-
-                            </mat-form-field>
-
-                        }
-
-                    </div>
-
-
-                    <!-- IMPORTE INDIVIDUAL -->
-
-                    <div class="equipo-importe">
-
-                        <span>Importe:</span>
-
-                        <strong>
-                            {{ moneda(importe(i)) }}
-                        </strong>
-
-                    </div>
+                    </mat-form-field>
 
                 </div>
+
+
+                <!-- NUMEROS DE SERIE -->
+
+                <div class="series-grid">
+
+                    @for(s of i.series; track $index; let j=$index) {
+
+                    <mat-form-field appearance="outline">
+
+                        <mat-label>
+                            Serie {{ j + 1 }}
+                        </mat-label>
+
+                        <input matInput [name]="'serie' + n + '-' + j" [(ngModel)]="i.series[j]" maxlength="100"
+                            required>
+
+                    </mat-form-field>
+
+                    }
+
+                </div>
+
+
+                <!-- IMPORTE INDIVIDUAL -->
+
+                <div class="equipo-importe">
+
+                    <span>Importe:</span>
+
+                    <strong>
+                        {{ moneda(importe(i)) }}
+                    </strong>
+
+                </div>
+
+            </div>
 
             }
 
@@ -369,8 +312,8 @@
                 TOTAL
 
                 {{ incluyeIgv
-                    ? 'INCLUIDO IGV'
-                    : 'SIN IGV' }}
+                ? 'INCLUIDO IGV'
+                : 'SIN IGV' }}
 
             </span>
 
@@ -397,12 +340,7 @@
 
             <mat-label>Observaciones</mat-label>
 
-            <textarea
-                matInput
-                name="observaciones"
-                [(ngModel)]="form.observaciones"
-                maxlength="1000"
-                rows="3">
+            <textarea matInput name="observaciones" [(ngModel)]="form.observaciones" maxlength="1000" rows="3">
             </textarea>
 
         </mat-form-field>
@@ -410,30 +348,25 @@
 
         <p>Firma del responsable de entrega</p>
 
-        <app-signature
-            (signed)="form.firma_entrega = $event" />
+        <app-signature (signed)="form.firma_entrega = $event" />
 
 
         @if(error) {
 
-            <p class="error">
-                {{ error }}
-            </p>
+        <p class="error">
+            {{ error }}
+        </p>
 
         }
 
 
         <div class="actions">
 
-            <button
-                mat-flat-button
-                type="submit"
-                class="primary"
-                [disabled]="busy">
+            <button mat-flat-button type="submit" class="primary" [disabled]="busy">
 
                 {{ busy
-                    ? 'Guardando…'
-                    : 'Firmar y generar enlace' }}
+                ? 'Guardando…'
+                : 'Firmar y generar enlace' }}
 
             </button>
 

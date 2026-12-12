@@ -1,0 +1,36 @@
+<mat-form-field appearance="outline">
+
+    <mat-label>
+        {{ etiqueta }}
+    </mat-label>
+
+    <input
+        matInput
+        type="text"
+        autocomplete="off"
+        [value]="valor()"
+[attr.maxlength]="maxLength"
+        [required]="requerido"
+        [disabled]="deshabilitado()"
+        [matAutocomplete]="auto"
+        (input)="escribir($any($event.target).value)"
+        (blur)="marcarTocado()">
+
+    <mat-autocomplete
+        #auto="matAutocomplete"
+        [requireSelection]="false"
+        (optionSelected)="seleccionar($event.option.value)">
+
+        @for(nombre of resultados(); track nombre) {
+
+            <mat-option [value]="nombre">
+
+                {{ nombre }}
+
+            </mat-option>
+
+        }
+
+    </mat-autocomplete>
+
+</mat-form-field>
