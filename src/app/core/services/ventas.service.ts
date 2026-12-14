@@ -849,6 +849,19 @@ export class VentasService {
 
     }
 
+    async confirmarEntregaPendiente(
+        ventaId: string, series: VentaSerieInput[], cierre: CierreVentaInput
+    ): Promise<void> {
+        const { error } = await this.c.rpc('confirmar_entrega_venta_pendiente', {
+            p_venta_id: ventaId,
+            p_series: this.prepararSeries(series),
+            p_metodo_entrega: cierre.metodo_entrega,
+            p_agencia_envio: cierre.agencia_envio || null,
+            p_agencia_otra: cierre.agencia_otra.trim() || null
+        });
+        if (error) throw error;
+    }
+
     // ==========================================
 // AMPLIAR FECHA PROGRAMADA DE ENTREGA
 // ==========================================

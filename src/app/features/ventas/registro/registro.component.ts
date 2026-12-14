@@ -95,6 +95,17 @@ export class RegistroComponent {
     };
 
     private seriesPorProducto = new Map<VentaItem, string[]>();
+    entregarAhora = false;
+
+    get requiereEntrega(): boolean {
+        return this.requiereCierre && this.entregarAhora;
+    }
+
+    cambiarEntregaAhora(valor: boolean): void {
+        if (this.busy) return;
+        this.reiniciarCierre();
+        this.entregarAhora = valor;
+    }
 
     get filasSeries(): { item: VentaItem; posicion: number; unidad: number; serie: string }[] {
         return this.form.items.flatMap((item, indice) =>
@@ -172,6 +183,7 @@ export class RegistroComponent {
 
     }
     private reiniciarCierre(): void {
+        this.entregarAhora = false;
 
         this.seriesPorProducto.clear();
 
@@ -190,7 +202,7 @@ export class RegistroComponent {
     }
     get cierreValido(): boolean {
 
-        if (!this.requiereCierre) return true;
+        if (!this.requiereEntrega) return true;
 
         if (!this.cierre.metodo_entrega) return false;
 
@@ -782,16 +794,18 @@ export class RegistroComponent {
                     ? f.numero_operacion.trim()
                     : '',
 
-                metodo_entrega: this.requiereCierre
+                entregar_ahora: this.requiereEntrega,
+
+                metodo_entrega: this.requiereEntrega
                     ? this.cierre.metodo_entrega
                     : '',
 
-                agencia_envio: this.requiereCierre &&
+                agencia_envio: this.requiereEntrega &&
                     this.cierre.metodo_entrega === 'AGENCIA'
                     ? this.cierre.agencia_envio
                     : '',
 
-                agencia_otra: this.requiereCierre &&
+                agencia_otra: this.requiereEntrega &&
                     this.cierre.metodo_entrega === 'AGENCIA' &&
                     this.cierre.agencia_envio === 'OTROS'
                     ? this.cierre.agencia_otra.trim()
@@ -799,7 +813,7 @@ export class RegistroComponent {
 
                 observaciones_cierre: '',
 
-                series: this.requiereCierre ? this.obtenerSeries() : [],
+                series: this.requiereEntrega ? this.obtenerSeries() : [],
 
                 items: f.items.map(i => ({
 

@@ -569,9 +569,17 @@
                 <h3>Datos de cierre de venta</h3>
                 <p class="section-description">
                     El pago corresponde al 100 % del importe de venta.
-                    Selecciona el método de entrega.
                 </p>
-
+                <div class="fecha-check">
+                    <mat-checkbox name="entregarAhora" [ngModel]="entregarAhora"
+                        (ngModelChange)="cambiarEntregaAhora($event)" [disabled]="busy">
+                        Entregar producto ahora
+                    </mat-checkbox>
+                </div>
+                @if(!requiereEntrega) {
+                    <p class="section-description">La venta se registrará pagada al 100 % y pendiente de entrega.</p>
+                }
+                @if(requiereEntrega) {
                 <div class="form-grid">
                     <mat-form-field appearance="outline">
                         <mat-label>Método de entrega</mat-label>
@@ -665,6 +673,7 @@
                     </div>
                     <p class="series-aviso">{{ errorSeries || 'Todos los números de serie están completos.' }}</p>
                 </div>
+                }
             </div>
         }
 

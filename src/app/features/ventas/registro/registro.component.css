@@ -77,3 +77,22 @@ button, a[mat-stroked-button] { border-radius:0 !important; }
 .series-registradas { min-width: 130px; overflow-wrap: anywhere; }
 .series-registradas span { display: block; color: #171717; line-height: 1.6; }
 .series-aviso { margin: 12px 0 0; }
+
+
+/* CONTROL DE ENTREGA DE VENTA */
+
+.entrega-check {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.entrega-pendiente {
+    padding: 12px 16px;
+    margin: 0;
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    color: #555;
+    font-size: 13px;
+    line-height: 1.6;
+}

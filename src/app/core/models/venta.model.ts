@@ -203,6 +203,8 @@ export interface VentaAbono {
 
 export interface VentaInput {
 
+    entregar_ahora?: boolean;
+
     canal: CanalVenta;
     tipo: TipoVenta;
 

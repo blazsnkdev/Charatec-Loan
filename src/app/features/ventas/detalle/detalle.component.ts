@@ -638,6 +638,24 @@ export class DetalleComponent implements OnInit {
     }
 
 
+    get necesitaMetodoEntrega(): boolean {
+        return this.esTikTok && this.puedeEntregar && !this.venta?.metodo_entrega;
+    }
+
+    get errorMetodoEntrega(): string | null {
+        if (!this.necesitaMetodoEntrega) return null;
+        const metodos: readonly string[] = METODOS_ENTREGA;
+        const agencias: readonly string[] = AGENCIAS_ENVIO;
+        if (!metodos.includes(this.cierre.metodo_entrega)) return 'Selecciona el método de entrega.';
+        if (this.cierre.metodo_entrega === 'AGENCIA') {
+            if (!agencias.includes(this.cierre.agencia_envio)) return 'Selecciona una agencia.';
+            if (this.cierre.agencia_envio === 'OTROS' &&
+                (!this.cierre.agencia_otra.trim() || this.cierre.agencia_otra.trim().length > 150))
+                return 'Ingresa un nombre de agencia válido.';
+        }
+        return null;
+    }
+
     get cierreValido(): boolean {
 
         return this.validarCierre() === null;
@@ -925,6 +943,11 @@ export class DetalleComponent implements OnInit {
 
         ) return;
 
+        if (this.errorMetodoEntrega) {
+            this.error = this.errorMetodoEntrega;
+            return;
+        }
+
         if (!this.seriesCompletas && this.errorSeries) {
             this.error = this.errorSeries;
             return;
@@ -938,10 +961,12 @@ export class DetalleComponent implements OnInit {
 
         try {
 
-            await this.servicio.confirmarEntregaConSeries(
-                this.venta.id,
-                this.seriesCompletas ? [] : this.filasSeries
-            );
+            const series = this.seriesCompletas ? [] : this.filasSeries;
+            if (this.necesitaMetodoEntrega) {
+                await this.servicio.confirmarEntregaPendiente(this.venta.id, series, this.cierre);
+            } else {
+                await this.servicio.confirmarEntregaConSeries(this.venta.id, series);
+            }
 
         } catch (e) {
 
