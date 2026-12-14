@@ -47,15 +47,11 @@
 
                 <mat-select name="canal" [ngModel]="form.canal" (ngModelChange)="cambiarCanal($event)">
 
-                    @for(c of canales; track c) {
-
-                    <mat-option [value]="c" [disabled]="c === 'SAGA FALABELLA'">
-
-                        {{ c }}
-
-                    </mat-option>
-
-                    }
+@for (c of canales; track c) {
+  <mat-option [value]="c">
+    {{ c }}
+  </mat-option>
+}
 
                 </mat-select>
 

@@ -60,7 +60,9 @@ export class RegistroComponent {
     // CONFIGURACION DE SELECTORES
     // ==========================================
 
-    readonly canales = CANALES_VENTA;
+    readonly canales = CANALES_VENTA.filter(
+  canal => canal === 'TIKTOK' || canal === 'PAGINA WEB'
+);
 
     readonly empresas = EMPRESAS_VENTA;
 
