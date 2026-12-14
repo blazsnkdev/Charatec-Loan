@@ -1587,3 +1587,76 @@ full-calendar {
     }
 
 }
+/* ==========================================
+   FILTROS DE CANALES
+========================================== */
+
+.canales-contenedor {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 18px 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.canales-opciones {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    width: auto;
+}
+
+.canal-etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.canal-color {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+}
+
+.canales-opciones mat-checkbox {
+    transform: scale(1.06);
+}
+
+.canales-acciones {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.canales-acciones button {
+    font-size: 14px;
+    white-space: nowrap;
+}
+.canales-contenedor {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    align-items: center;
+    overflow-x: auto;
+}
+
+.canales-opciones {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+}
+
+.canales-acciones {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+}

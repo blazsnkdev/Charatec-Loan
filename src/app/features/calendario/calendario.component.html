@@ -318,38 +318,40 @@
     </div>
 
 
-    <!-- CANALES -->
+<!-- CANALES -->
 
-    <div class="canales-contenedor">
+<div class="canales-contenedor">
 
-        <div class="canales-opciones">
+    <div class="canales-opciones">
 
-            @for (canal of canales; track canal.valor) {
+        @for (canal of canales; track canal.valor) {
 
-                <mat-checkbox
-                    [checked]="canalActivo(canal.valor)"
-                    (change)="cambiarCanal(
-                        canal.valor,
-                        $event.checked
-                    )">
+            <mat-checkbox
+                [checked]="canalActivo(canal.valor)"
+                (change)="cambiarCanal(
+                    canal.valor,
+                    $event.checked
+                )">
 
-                    <span class="canal-etiqueta">
+                <span class="canal-etiqueta">
 
-                        <span
-                            class="canal-color"
-                            [style.background-color]="canal.color">
-
-                        </span>
-
-                        {{ canal.nombre }}
+                    <span
+                        class="canal-color"
+                        [style.background-color]="canal.color">
 
                     </span>
 
-                </mat-checkbox>
+                    {{ canal.nombre }}
 
-            }
+                </span>
 
-        </div>
+            </mat-checkbox>
+
+        }
+
+    </div>
+
+    <div class="canales-acciones">
 
         <button
             mat-button
@@ -360,8 +362,18 @@
 
         </button>
 
+        <button
+            mat-button
+            type="button"
+            (click)="limpiarSeleccionCanales()">
+
+            Limpiar selección
+
+        </button>
+
     </div>
 
+</div>
 
     <!-- CANCELADOS -->
 

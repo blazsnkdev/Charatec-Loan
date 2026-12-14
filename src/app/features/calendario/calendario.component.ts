@@ -650,7 +650,15 @@ export class CalendarioComponent
         this.aplicarFiltros();
 
     }
+limpiarSeleccionCanales(): void {
 
+    for (const canal of this.canales) {
+
+        this.cambiarCanal(canal.valor, false);
+
+    }
+
+}
 
     // ==========================================
     // LIMPIAR FILTROS
