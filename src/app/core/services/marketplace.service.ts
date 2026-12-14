@@ -1013,5 +1013,70 @@ async eliminarPedidos(
         };
 
     }
+// ==========================================
+// SINCRONIZAR PEDIDOS FALABELLA API
+// ==========================================
+
+async sincronizarFalabella(
+    empresa: string
+): Promise<number> {
+
+    this.validarEmpresa(empresa);
+
+    const {
+        data: { session },
+        error: errorSesion
+    } = await this.c.auth.getSession();
+
+    if (errorSesion || !session?.access_token) {
+
+        throw new Error(
+            'No existe una sesión activa.'
+        );
+
+    }
+
+    const { data, error } =
+        await this.c.functions.invoke(
+
+            'sincronizar-falabella',
+
+            {
+
+                headers: {
+
+                    Authorization:
+                        `Bearer ${session.access_token}`
+
+                },
+
+                body: {
+
+                    empresa: empresa
+
+                }
+
+            }
+
+        );
+
+    if (error) throw error;
+
+    if (data?.ok !== true) {
+
+        throw new Error(
+
+            data?.mensaje ||
+            'No se pudo sincronizar con Falabella.'
+
+        );
+
+    }
+
+    return Number(
+        data.registros_guardados ?? 0
+    );
+
+}
 
 }

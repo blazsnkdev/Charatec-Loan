@@ -201,6 +201,11 @@ empresaEliminacion = '';
 idsEliminar: string[] = [];
   seleccionados = new Set<string>();
   cargando = false;
+  sincronizando = false;
+
+mensajeSincronizacion = '';
+
+errorSincronizacion = '';
 
   error = '';
 
@@ -250,15 +255,18 @@ ngOnInit(): void {
         this.route.snapshot.queryParamMap.get('empresa');
 
     if (
+
         empresa === 'CHARATEC' ||
+
         empresa === 'CORPORACION CHARATEC'
+
     ) {
 
         this.filtros.empresa = empresa;
 
     }
 
-    void this.cargar();
+    void this.sincronizarYCargar();
 
 }
 
@@ -469,16 +477,15 @@ async ejecutarEntregaConfirmada(): Promise<void> {
 }
 
 
-  // ==========================================
-  // SELECCIONAR EMPRESA
-  // ==========================================
+seleccionarEmpresa(empresa: string): void {
 
-  seleccionarEmpresa(empresa: string): void {
+    if (
+        this.ocupado ||
+        this.filtros.empresa === empresa
+    ) return;
 
-    if (this.ocupado || this.filtros.empresa === empresa) return;
-
-this.filtros =
-    this.filtrosInicialesSeller(empresa);
+    this.filtros =
+        this.filtrosInicialesSeller(empresa);
 
     this.pagina = 0;
 
@@ -488,15 +495,17 @@ this.filtros =
 
     this.error = '';
 
-
     this.seriesIngresadas = {};
+
     this.mensajeExito = '';
 
-    void this.cargar();
+    this.mensajeSincronizacion = '';
 
-  }
+    this.errorSincronizacion = '';
 
+    void this.sincronizarYCargar();
 
+}
   // ==========================================
   // CONSULTAR PEDIDOS
   // ==========================================
@@ -653,16 +662,13 @@ limpiarFiltros(): void {
   // ==========================================
   // ACTUALIZAR LISTADO
   // ==========================================
-
-  actualizar(): void {
+actualizar(): void {
 
     if (this.ocupado) return;
 
+    void this.sincronizarYCargar();
 
-    void this.cargar();
-
-  }
-
+}
 
   // ==========================================
   // ABRIR SELECTOR DE ARCHIVO
@@ -1383,6 +1389,7 @@ async siguienteSerie(): Promise<void> {
 get ocupado(): boolean {
 
     return (
+        this.sincronizando ||
 
         this.facturando ||
 
@@ -1674,7 +1681,55 @@ cerrarEliminar(): void {
 
 }
 
+// ==========================================
+// SINCRONIZAR Y ACTUALIZAR LISTADO
+// ==========================================
 
+async sincronizarYCargar(): Promise<void> {
+
+    if (this.ocupado) return;
+
+    this.mensajeSincronizacion = '';
+
+    this.errorSincronizacion = '';
+
+    const empresa = this.filtros.empresa;
+
+    this.sincronizando = true;
+
+    try {
+
+        const nuevos =
+            await this.servicio.sincronizarFalabella(
+                empresa
+            );
+
+        this.mensajeSincronizacion = nuevos > 0
+
+            ? `${nuevos} nuevos artículos registrados.`
+
+            : 'Sincronización completada. Sin nuevos pedidos.';
+
+    } catch (e) {
+
+        this.errorSincronizacion =
+            'No se pudo sincronizar con Seller Falabella.';
+
+    } finally {
+
+        try {
+
+            await this.cargar();
+
+        } finally {
+
+            this.sincronizando = false;
+
+        }
+
+    }
+
+}
 // ==========================================
 // VALIDAR MOTIVO
 // ==========================================
