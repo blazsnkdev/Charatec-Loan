@@ -22,7 +22,8 @@ export const TIPOS_VENTA = [
 
 export const TIPOS_DOCUMENTO = [
     'DNI',
-    'CE'
+    'CE',
+    'RUC'
 ] as const;
 
 export const MEDIOS_PAGO = [

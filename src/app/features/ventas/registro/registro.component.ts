@@ -61,8 +61,8 @@ export class RegistroComponent {
     // ==========================================
 
     readonly canales = CANALES_VENTA.filter(
-  canal => canal === 'TIKTOK' || canal === 'PAGINA WEB'
-);
+        canal => canal === 'TIKTOK' || canal === 'PAGINA WEB'
+    );
 
     readonly empresas = EMPRESAS_VENTA;
 
@@ -563,20 +563,13 @@ export class RegistroComponent {
 
     limpiarDocumento(valor: string): void {
 
-        if (this.form.tipo_documento === 'DNI') {
+        const maximo = this.form.tipo_documento === 'RUC'
+            ? 11
+            : 8;
 
-            this.form.documento = valor
-                .replace(/\D/g, '')
-                .slice(0, 8);
-
-        } else {
-
-            this.form.documento = valor
-                .replace(/[^a-zA-Z0-9]/g, '')
-                .toUpperCase()
-                .slice(0, 20);
-
-        }
+        this.form.documento = (valor || '')
+            .replace(/\D/g, '')
+            .slice(0, maximo);
 
     }
 
@@ -585,16 +578,20 @@ export class RegistroComponent {
 
         const valor = this.form.documento.trim();
 
-        if (this.form.tipo_documento === 'DNI') {
+        if (this.form.tipo_documento === 'RUC') {
 
-            return /^\d{8}$/.test(valor);
+            return /^\d{11}$/.test(valor);
 
         }
 
-        return /^[A-Z0-9]{6,20}$/.test(valor);
+        return /^\d{8}$/.test(valor);
 
     }
+    get esRuc(): boolean {
 
+        return this.form.tipo_documento === 'RUC';
+
+    }
 
     // ==========================================
     // VALIDAR CELULAR
@@ -635,12 +632,16 @@ export class RegistroComponent {
 
         }
 
-        if (
-            f.nombres.trim().length < 2 ||
-            f.apellidos.trim().length < 2
-        ) {
+        if (!this.esRuc) {
 
-            return 'Completa los nombres y apellidos del cliente.';
+            if (
+                f.nombres.trim().length < 2 ||
+                f.apellidos.trim().length < 2
+            ) {
+
+                return 'Completa los nombres y apellidos del cliente.';
+
+            }
 
         }
 
@@ -766,7 +767,9 @@ export class RegistroComponent {
 
                 nombres: f.nombres.trim().toUpperCase(),
 
-                apellidos: f.apellidos.trim().toUpperCase(),
+                apellidos: this.esRuc
+                    ? ''
+                    : f.apellidos.trim().toUpperCase(),
 
                 documento: f.documento.trim().toUpperCase(),
 

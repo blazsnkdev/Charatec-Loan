@@ -47,11 +47,11 @@
 
                 <mat-select name="canal" [ngModel]="form.canal" (ngModelChange)="cambiarCanal($event)">
 
-@for (c of canales; track c) {
-  <mat-option [value]="c">
-    {{ c }}
-  </mat-option>
-}
+                    @for (c of canales; track c) {
+                    <mat-option [value]="c">
+                        {{ c }}
+                    </mat-option>
+                    }
 
                 </mat-select>
 
@@ -201,15 +201,17 @@
 
         <div class="form-grid">
 
+            <mat-form-field appearance="outline" [class.campo-completo]="esRuc">
 
-            <mat-form-field appearance="outline">
+                <mat-label>
+                    {{ esRuc ? 'Razón social' : 'Nombres completos' }}
+                </mat-label>
 
-                <mat-label>Nombres completos</mat-label>
-
-                <input matInput name="nombres" [(ngModel)]="form.nombres" maxlength="100" required>
+                <input matInput name="nombres" [(ngModel)]="form.nombres" maxlength="100" [required]="!esRuc">
 
             </mat-form-field>
 
+            @if(!esRuc) {
 
             <mat-form-field appearance="outline">
 
@@ -219,6 +221,7 @@
 
             </mat-form-field>
 
+            }
 
             <mat-form-field appearance="outline">
 
@@ -232,7 +235,7 @@
                     <mat-option [value]="d">
                         {{ d === 'CE'
                         ? 'CARNÉ DE EXTRANJERÍA'
-                        : 'DNI' }}
+                        : d }}
                     </mat-option>
 
                     }
@@ -244,19 +247,15 @@
 
             <mat-form-field appearance="outline">
 
-                <mat-label>Número de documento</mat-label>
+                <mat-label>
+                    {{ esRuc ? 'Número de RUC' : 'Número de documento' }}
+                </mat-label>
 
-                <input matInput name="documento" [ngModel]="form.documento" (ngModelChange)="limpiarDocumento($event)"
-                    [attr.inputmode]="form.tipo_documento === 'DNI'
-                        ? 'numeric'
-                        : 'text'" [maxlength]="form.tipo_documento === 'DNI'
-                        ? 8
-                        : 20" required>
+                <input matInput type="text" name="documento" inputmode="numeric" [ngModel]="form.documento"
+                    (ngModelChange)="limpiarDocumento($event)" [maxlength]="esRuc ? 11 : 8" required>
 
                 <mat-hint>
-                    {{ form.tipo_documento === 'DNI'
-                    ? '8 dígitos'
-                    : 'Número de carné' }}
+                    {{ esRuc ? '11 dígitos' : '8 dígitos' }}
                 </mat-hint>
 
             </mat-form-field>
@@ -333,17 +332,12 @@
 
                 </div>
 
-<!-- NOMBRE DEL PRODUCTO -->
+                <!-- NOMBRE DEL PRODUCTO -->
 
-<app-producto-autocomplete
-    etiqueta="Nombre del producto"
-    [name]="'producto' + n"
-    [ngModel]="item.nombre"
-    (ngModelChange)="cambiarNombreProducto(item, $event)"
-    [maxLength]="200"
-    [disabled]="busy"
-    required>
-</app-producto-autocomplete>
+                <app-producto-autocomplete etiqueta="Nombre del producto" [name]="'producto' + n"
+                    [ngModel]="item.nombre" (ngModelChange)="cambiarNombreProducto(item, $event)" [maxLength]="200"
+                    [disabled]="busy" required>
+                </app-producto-autocomplete>
                 <!-- CANTIDAD Y PRECIO -->
 
                 <div class="precio-grid">
@@ -541,13 +535,14 @@
                     <mat-label>Medio de pago</mat-label>
                     <mat-select name="medio_pago" [(ngModel)]="form.medio_pago" [disabled]="busy" required>
                         @for(m of mediosPago; track m) {
-                            <mat-option [value]="m">{{ m }}</mat-option>
+                        <mat-option [value]="m">{{ m }}</mat-option>
                         }
                     </mat-select>
                 </mat-form-field>
                 <mat-form-field appearance="outline" class="campo-completo">
                     <mat-label>Número de operación</mat-label>
-                    <input matInput name="numero_operacion" [(ngModel)]="form.numero_operacion" maxlength="100" [disabled]="busy">
+                    <input matInput name="numero_operacion" [(ngModel)]="form.numero_operacion" maxlength="100"
+                        [disabled]="busy">
                 </mat-form-field>
             </div>
             <div class="resumen-separacion">
@@ -565,116 +560,102 @@
 
         <!-- DATOS DE CIERRE DE VENTA TIKTOK -->
         @if(requiereCierre) {
-            <div class="cierre-venta-form">
-                <h3>Datos de cierre de venta</h3>
-                <p class="section-description">
-                    El pago corresponde al 100 % del importe de venta.
-                </p>
-                <div class="fecha-check">
-                    <mat-checkbox name="entregarAhora" [ngModel]="entregarAhora"
-                        (ngModelChange)="cambiarEntregaAhora($event)" [disabled]="busy">
-                        Entregar producto ahora
-                    </mat-checkbox>
-                </div>
-                @if(!requiereEntrega) {
-                    <p class="section-description">La venta se registrará pagada al 100 % y pendiente de entrega.</p>
+        <div class="cierre-venta-form">
+            <h3>Datos de cierre de venta</h3>
+            <p class="section-description">
+                El pago corresponde al 100 % del importe de venta.
+            </p>
+            <div class="fecha-check">
+                <mat-checkbox name="entregarAhora" [ngModel]="entregarAhora"
+                    (ngModelChange)="cambiarEntregaAhora($event)" [disabled]="busy">
+                    Entregar producto ahora
+                </mat-checkbox>
+            </div>
+            @if(!requiereEntrega) {
+            <p class="section-description">La venta se registrará pagada al 100 % y pendiente de entrega.</p>
+            }
+            @if(requiereEntrega) {
+            <div class="form-grid">
+                <mat-form-field appearance="outline">
+                    <mat-label>Método de entrega</mat-label>
+                    <mat-select name="metodo_entrega" [ngModel]="cierre.metodo_entrega"
+                        (ngModelChange)="cambiarMetodoEntrega($event)" [disabled]="busy" required>
+                        @for(m of metodosEntrega; track m) {
+                        <mat-option [value]="m">{{ m }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+
+                @if(cierre.metodo_entrega === 'AGENCIA') {
+                <mat-form-field appearance="outline">
+                    <mat-label>Agencia de transporte</mat-label>
+                    <mat-select name="agencia_envio" [ngModel]="cierre.agencia_envio"
+                        (ngModelChange)="cambiarAgenciaEnvio($event)" [disabled]="busy" required>
+                        @for(a of agenciasEnvio; track a) {
+                        <mat-option [value]="a">{{ a }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                } @else {
+                <mat-form-field appearance="outline">
+                    <mat-label>Modalidad de entrega</mat-label>
+                    <mat-select [value]="cierre.metodo_entrega" [disabled]="true">
+                        @if(cierre.metodo_entrega) {
+                        <mat-option [value]="cierre.metodo_entrega">
+                            {{ cierre.metodo_entrega }}
+                        </mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
                 }
-                @if(requiereEntrega) {
-                <div class="form-grid">
-                    <mat-form-field appearance="outline">
-                        <mat-label>Método de entrega</mat-label>
-                        <mat-select
-                            name="metodo_entrega"
-                            [ngModel]="cierre.metodo_entrega"
-                            (ngModelChange)="cambiarMetodoEntrega($event)"
-                            [disabled]="busy"
-                            required>
-                            @for(m of metodosEntrega; track m) {
-                                <mat-option [value]="m">{{ m }}</mat-option>
-                            }
-                        </mat-select>
-                    </mat-form-field>
 
-                    @if(cierre.metodo_entrega === 'AGENCIA') {
-                        <mat-form-field appearance="outline">
-                            <mat-label>Agencia de transporte</mat-label>
-                            <mat-select
-                                name="agencia_envio"
-                                [ngModel]="cierre.agencia_envio"
-                                (ngModelChange)="cambiarAgenciaEnvio($event)"
-                                [disabled]="busy"
-                                required>
-                                @for(a of agenciasEnvio; track a) {
-                                    <mat-option [value]="a">{{ a }}</mat-option>
-                                }
-                            </mat-select>
-                        </mat-form-field>
-                    } @else {
-                        <mat-form-field appearance="outline">
-                            <mat-label>Modalidad de entrega</mat-label>
-                            <mat-select
-                                [value]="cierre.metodo_entrega"
-                                [disabled]="true">
-                                @if(cierre.metodo_entrega) {
-                                    <mat-option [value]="cierre.metodo_entrega">
-                                        {{ cierre.metodo_entrega }}
-                                    </mat-option>
-                                }
-                            </mat-select>
-                        </mat-form-field>
-                    }
+                @if(cierre.metodo_entrega === 'AGENCIA' && cierre.agencia_envio === 'OTROS') {
+                <mat-form-field appearance="outline" class="campo-completo">
+                    <mat-label>Nombre de la agencia</mat-label>
+                    <input matInput name="agencia_otra" [(ngModel)]="cierre.agencia_otra" maxlength="150"
+                        [disabled]="busy" required>
+                </mat-form-field>
+                }
 
-                    @if(cierre.metodo_entrega === 'AGENCIA' && cierre.agencia_envio === 'OTROS') {
-                        <mat-form-field appearance="outline" class="campo-completo">
-                            <mat-label>Nombre de la agencia</mat-label>
-                            <input matInput
-                                name="agencia_otra"
-                                [(ngModel)]="cierre.agencia_otra"
-                                maxlength="150"
-                                [disabled]="busy"
-                                required>
-                        </mat-form-field>
-                    }
-
+            </div>
+            <div class="series-bloque">
+                <div class="series-cabecera">
+                    <h3>Números de serie</h3>
+                    <span>{{ seriesIngresadas }} de {{ filasSeries.length }} series ingresadas</span>
                 </div>
-                <div class="series-bloque">
-                    <div class="series-cabecera">
-                        <h3>Números de serie</h3>
-                        <span>{{ seriesIngresadas }} de {{ filasSeries.length }} series ingresadas</span>
-                    </div>
-                    <div class="tabla-contenedor">
-                        <table class="detalle-table series-table">
-                            <thead><tr>
+                <div class="tabla-contenedor">
+                    <table class="detalle-table series-table">
+                        <thead>
+                            <tr>
                                 <th>N.º</th>
                                 <th>Descripción del producto</th>
                                 <th class="text-center">Unidad</th>
                                 <th>Número de serie *</th>
-                            </tr></thead>
-                            <tbody>
-                                @for(fila of filasSeries; track fila.posicion + '-' + fila.unidad) {
-                                    <tr>
-                                        <td>{{ $index + 1 }}</td>
-                                        <td>{{ (fila.item.nombre || 'Producto ' + fila.posicion) }}</td>
-                                        <td class="text-center">{{ fila.unidad }}/{{ fila.item.cantidad }}</td>
-                                        <td>
-                                            <input class="serie-input" type="text"
-                                                [ngModel]="fila.serie"
-                                                (ngModelChange)="cambiarSerie(fila.item, fila.unidad, $event)"
-                                                [attr.aria-label]="'Serie de ' + (fila.item.nombre || 'Producto ' + fila.posicion) + ', unidad ' + fila.unidad"
-                                                [name]="'serie_' + fila.posicion + '_' + fila.unidad"
-                                                [disabled]="busy"
-                                                maxlength="100" autocomplete="off" spellcheck="false"
-                                                placeholder="Ingresar serie" required>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                    <p class="series-aviso">{{ errorSeries || 'Todos los números de serie están completos.' }}</p>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for(fila of filasSeries; track fila.posicion + '-' + fila.unidad) {
+                            <tr>
+                                <td>{{ $index + 1 }}</td>
+                                <td>{{ (fila.item.nombre || 'Producto ' + fila.posicion) }}</td>
+                                <td class="text-center">{{ fila.unidad }}/{{ fila.item.cantidad }}</td>
+                                <td>
+                                    <input class="serie-input" type="text" [ngModel]="fila.serie"
+                                        (ngModelChange)="cambiarSerie(fila.item, fila.unidad, $event)"
+                                        [attr.aria-label]="'Serie de ' + (fila.item.nombre || 'Producto ' + fila.posicion) + ', unidad ' + fila.unidad"
+                                        [name]="'serie_' + fila.posicion + '_' + fila.unidad" [disabled]="busy"
+                                        maxlength="100" autocomplete="off" spellcheck="false"
+                                        placeholder="Ingresar serie" required>
+                                </td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
-                }
+                <p class="series-aviso">{{ errorSeries || 'Todos los números de serie están completos.' }}</p>
             </div>
+            }
+        </div>
         }
 
 
