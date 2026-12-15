@@ -90,45 +90,62 @@ private readonly route = inject(ActivatedRoute);
 
   readonly limites = [10, 15, 25, 50, 100];
 
+readonly tiposFecha = [
+
+    {
+        valor: 'COMPRA',
+        nombre: 'FECHA DE COMPRA'
+    },
+
+    {
+        valor: 'ENVIO_PROMETIDO',
+        nombre: 'FECHA DE ENVÍO PROMETIDO'
+    },
+
+    {
+        valor: 'ENTREGA',
+        nombre: 'FECHA DE ENTREGA'
+    },
+
+    {
+        valor: 'FACTURACION',
+        nombre: 'FECHA DE FACTURACIÓN'
+    }
+
+] as const;
+
+
 readonly periodos = [
 
     {
-        valor: 'CERCANOS',
-        nombre: 'MÁS CERCANOS A HOY'
+        valor: 'TODOS',
+        nombre: 'TODAS LAS FECHAS'
     },
+
     {
         valor: 'HOY',
         nombre: 'HOY'
     },
-    {
-        valor: 'VENCIDOS',
-        nombre: 'VENCIDOS'
-    },
-    {
-        valor: 'PROXIMOS_7',
-        nombre: 'PRÓXIMOS 7 DÍAS'
-    },
+
     {
         valor: 'MES',
         nombre: 'ESTE MES'
     },
+
     {
-        valor: 'TODOS',
-        nombre: 'LISTADO COMPLETO'
+        valor: 'MES_ESPECIFICO',
+        nombre: 'MES ESPECÍFICO'
+    },
+
+    {
+        valor: 'ANIO',
+        nombre: 'ESTE AÑO'
+    },
+
+    {
+        valor: 'PERSONALIZADO',
+        nombre: 'RANGO DE FECHAS'
     }
-
-] as const;
-  readonly periodosCompra = [
-
-    { valor: 'TODOS', nombre: 'TODAS LAS FECHAS' },
-
-    { valor: 'MES', nombre: 'ESTE MES' },
-
-    { valor: 'MES_ESPECIFICO', nombre: 'MES ESPECÍFICO' },
-
-    { valor: 'ANIO', nombre: 'ESTE AÑO' },
-
-    { valor: 'PERSONALIZADO', nombre: 'RANGO DE FECHAS' }
 
 ] as const;
 
@@ -152,13 +169,25 @@ readonly anios = Array.from(
 filtros: FiltrosSellerMarketplace =
     this.filtrosInicialesSeller('CHARATEC');
 
-  private filtrosInicialesSeller(empresa: string): FiltrosSellerMarketplace {
+private filtrosInicialesSeller(
+    empresa: string
+): FiltrosSellerMarketplace {
+
     return {
-      ...filtrosInicialesMarketplace(empresa),
-      fecha: 'TODOS',
-      ordenCompra: 'DESC'
+
+        ...filtrosInicialesMarketplace(empresa),
+
+        fecha: 'TODOS',
+
+        tipoFecha: 'COMPRA',
+
+        periodo: 'TODOS',
+
+        ordenCompra: 'DESC'
+
     };
-  }
+
+}
 
 
   // ==========================================
@@ -575,61 +604,94 @@ seleccionarEmpresa(empresa: string): void {
   }
 
 
-  // ==========================================
-  // APLICAR FILTROS
-  // ==========================================
-
-  aplicarFiltros(): void {
+aplicarFiltros(): void {
 
     if (this.ocupado) return;
+
+
+    if (this.filtros.periodo === 'PERSONALIZADO') {
+
+        if (
+
+            !this.filtros.desde ||
+
+            !this.filtros.hasta
+
+        ) return;
+
+
+        if (
+
+            this.filtros.desde >
+            this.filtros.hasta
+
+        ) {
+
+            this.error =
+                'La fecha desde no puede superar la fecha hasta.';
+
+            return;
+
+        }
+
+    }
+
 
     this.pagina = 0;
 
     void this.cargar();
 
-  }
+}
   // ==========================================
 // CAMBIAR PERIODO DE COMPRA
 // ==========================================
 
-cambiarPeriodoCompra(): void {
+
+cambiarTipoFecha(): void {
+
+    if (this.ocupado) return;
+
+    this.aplicarFiltros();
+
+}
+
+
+cambiarPeriodo(): void {
 
     if (this.ocupado) return;
 
     this.filtros.desde = '';
+
     this.filtros.hasta = '';
 
-    this.aplicarFiltros();
+    if (this.filtros.periodo === 'PERSONALIZADO') {
 
-}
-// ==========================================
-// CAMBIAR PERIODO DE ENVIO PROMETIDO
-// ==========================================
+        return;
 
-cambiarPeriodoEnvio(): void {
-
-    if (this.ocupado) return;
+    }
 
     this.aplicarFiltros();
 
 }
 
 
-// ==========================================
-// APLICAR RANGO DE FECHAS DE COMPRA
-// ==========================================
-
-cambiarRangoCompra(): void {
+cambiarRangoFechas(): void {
 
     if (this.ocupado) return;
 
     if (
 
-        this.filtros.desde &&
+        !this.filtros.desde ||
 
-        this.filtros.hasta &&
+        !this.filtros.hasta
 
-        this.filtros.desde > this.filtros.hasta
+    ) return;
+
+
+    if (
+
+        this.filtros.desde >
+        this.filtros.hasta
 
     ) {
 

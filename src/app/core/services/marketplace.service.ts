@@ -27,13 +27,20 @@ import {
 
     normalizarSerie,
 
-    serieValida
+    serieValida,
+TipoFechaSellerMarketplace,
+PeriodoSellerMarketplace
 
 } from '../models/marketplace.model';
 
-// Filtro adicional exclusivo de Seller Center (Saga Falabella).
 export type FiltrosSellerMarketplace = FiltrosMarketplace & {
+
+    tipoFecha: TipoFechaSellerMarketplace;
+
+    periodo: PeriodoSellerMarketplace;
+
     ordenCompra?: 'ASC' | 'DESC';
+
 };
 
 @Injectable({
@@ -61,70 +68,69 @@ export class MarketplaceService {
         'SAGA FALABELLA';
 
 
-    // ==========================================
-    // LISTAR PEDIDOS ACTIVOS MARKETPLACE
-    // ==========================================
+// ==========================================
+// LISTAR PEDIDOS ACTIVOS SELLER FALABELLA
+// ==========================================
 
-    async listar(
+async listar(
 
-        filtros: FiltrosSellerMarketplace,
+    filtros: FiltrosSellerMarketplace,
 
-        pagina: number,
+    pagina: number,
 
-        limite: number
+    limite: number
 
-    ): Promise<ResultadoMarketplace> {
-
-        this.validarEmpresa(filtros.empresa);
+): Promise<ResultadoMarketplace> {
 
 
-        // ======================================
-        // VALIDAR PAGINACION
-        // ======================================
+    this.validarEmpresa(filtros.empresa);
+
+
+    // ======================================
+    // VALIDAR PAGINACION
+    // ======================================
+
+    if (
+
+        !Number.isInteger(pagina) ||
+
+        pagina < 0 ||
+
+        !Number.isInteger(limite) ||
+
+        limite < 1 ||
+
+        limite > 100
+
+    ) {
+
+        throw new Error('Paginación inválida.');
+
+    }
+
+
+    // ======================================
+    // VALIDAR RANGO PERSONALIZADO
+    // ======================================
+
+    if (filtros.periodo === 'PERSONALIZADO') {
 
         if (
-            !Number.isInteger(pagina) ||
-            pagina < 0 ||
-            !Number.isInteger(limite) ||
-            limite < 1 ||
-            limite > 100
+
+            !filtros.desde ||
+
+            !filtros.hasta
+
         ) {
 
-            throw new Error('Paginación inválida.');
+            throw new Error(
+                'Selecciona ambas fechas.'
+            );
 
         }
 
 
-        // ======================================
-        // OBTENER RANGO DE FECHA DE COMPRA
-        // ======================================
-
-        const rangoCompra = obtenerRango({
-
-            ...filtrosIniciales(),
-
-            periodo: filtros.periodoCompra,
-
-            desde: filtros.desde,
-
-            hasta: filtros.hasta,
-
-            mes: filtros.mes,
-
-            anio: filtros.anio
-
-        });
-
-
-        if (
-
-            rangoCompra.desde &&
-
-            rangoCompra.hasta &&
-
-            rangoCompra.desde > rangoCompra.hasta
-
-        ) {
+        if (filtros.desde > filtros.hasta) {
 
             throw new Error(
                 'La fecha desde no puede superar la fecha hasta.'
@@ -132,68 +138,81 @@ export class MarketplaceService {
 
         }
 
-
-        // ======================================
-        // CONSULTAR SUPABASE
-        // ======================================
-
-        const { data, error } = await this.c.rpc(
-
-            'listar_pedidos_marketplace_orden',
-
-            {
-
-                p_empresa: filtros.empresa,
-
-                p_estado: filtros.estado || 'TODOS',
-
-                p_periodo_envio: filtros.fecha,
-
-                p_buscar: (filtros.buscar || '')
-                    .trim()
-                    .slice(0, 100),
-
-                p_compra_desde:
-                    rangoCompra.desde || null,
-
-                p_compra_hasta:
-                    rangoCompra.hasta || null,
-
-                p_pagina: pagina,
-
-                p_limite: limite,
-
-                p_orden_compra: filtros.ordenCompra ?? 'DESC'
-
-            }
-
-        );
-
-
-        if (error) throw error;
-
-
-        // ======================================
-        // DEVOLVER RESULTADOS
-        // ======================================
-
-        const resultado =
-            data as ResultadoMarketplace | null;
-
-
-        return {
-
-            registros:
-
-                resultado?.registros ?? [],
-
-            total:
-
-                Number(resultado?.total ?? 0)
-
-        };
-
     }
+
+
+    // ======================================
+    // CONSULTAR SUPABASE
+    // ======================================
+
+    const { data, error } = await this.c.rpc(
+
+        'listar_pedidos_seller_filtros',
+
+        {
+
+            p_empresa: filtros.empresa,
+
+            p_estado: filtros.estado || 'TODOS',
+
+            p_tipo_fecha:
+                filtros.tipoFecha || 'COMPRA',
+
+            p_periodo:
+                filtros.periodo || 'TODOS',
+
+            p_buscar: (filtros.buscar || '')
+                .trim()
+                .slice(0, 100),
+
+            p_desde:
+                filtros.periodo === 'PERSONALIZADO'
+                    ? filtros.desde || null
+                    : null,
+
+            p_hasta:
+                filtros.periodo === 'PERSONALIZADO'
+                    ? filtros.hasta || null
+                    : null,
+
+            p_mes: filtros.mes,
+
+            p_anio: filtros.anio,
+
+            p_pagina: pagina,
+
+            p_limite: limite,
+
+            p_orden:
+                filtros.ordenCompra || 'DESC'
+
+        }
+
+    );
+
+
+    if (error) throw error;
+
+
+    // ======================================
+    // DEVOLVER RESULTADOS
+    // ======================================
+
+    const resultado =
+        data as ResultadoMarketplace | null;
+
+
+    return {
+
+        registros:
+            resultado?.registros ?? [],
+
+        total:
+            Number(resultado?.total ?? 0)
+
+    };
+
+}
     // ==========================================
     // CONSULTAR DETALLE DEL PEDIDO
     // ==========================================
@@ -233,16 +252,6 @@ export class MarketplaceService {
         return data as PedidoMarketplace;
 
     }
-
-
-    // ==========================================
-    // IMPORTAR EXCEL DE SELLER CENTER
-    // ==========================================
-
-    // ==========================================
-    // IMPORTAR EXCEL DE SELLER CENTER
-    // ==========================================
-
     async importarExcel(
 
         empresa: string,
@@ -329,9 +338,6 @@ export class MarketplaceService {
 
     }
 
-    // ==========================================
-    // REGISTRAR PEDIDO MANUAL
-    // ==========================================
 
     async registrarManual(
 
@@ -364,11 +370,6 @@ const estadoMarketplace = 'Pendiente';
         }
 
 
-    
-
-
-        // VALIDAR FECHAS
-
         const formatoFecha =
             /^\d{4}-\d{2}-\d{2}$/;
 
@@ -395,8 +396,6 @@ const estadoMarketplace = 'Pendiente';
         }
 
 
-        // VALIDAR OBSERVACIONES
-
         if (observaciones.length > 1000) {
 
             throw new Error(
@@ -405,8 +404,6 @@ const estadoMarketplace = 'Pendiente';
 
         }
 
-
-        // VALIDAR PRODUCTOS
 
         if (
             !pedido.productos?.length ||

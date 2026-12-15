@@ -183,6 +183,48 @@ motivo_eliminacion: string | null;
 }
 export type OrdenCompraMarketplace =
     'ASC' | 'DESC';
+    export type TipoFechaSellerMarketplace =
+
+    'COMPRA' |
+
+    'ENVIO_PROMETIDO' |
+
+    'ENTREGA' |
+
+    'FACTURACION';
+
+
+export type PeriodoSellerMarketplace =
+
+    'TODOS' |
+
+    'HOY' |
+
+    'MES' |
+
+    'MES_ESPECIFICO' |
+
+    'ANIO' |
+
+    'PERSONALIZADO';
+export type TipoFechaMercadoLibre =
+
+    'COMPRA' |
+
+    'ENVIO' |
+
+    'ENTREGA' |
+
+    'FACTURACION';
+
+
+export type FiltrosMercadoLibre = FiltrosMarketplace & {
+
+    tipoFecha: TipoFechaMercadoLibre;
+
+    periodo: PeriodoSellerMarketplace;
+
+};
 
 export interface FiltrosMarketplace {
 
@@ -447,16 +489,16 @@ export interface RegistroManualMercadoLibreInput {
 
 }
 
-// ==========================================
-// FILTROS INICIALES DE MERCADO LIBRE
-// ==========================================
-
 export const filtrosInicialesMercadoLibre =
-    (): FiltrosMarketplace => ({
+    (): FiltrosMercadoLibre => ({
 
         ...filtrosInicialesMarketplace('CHARATEC'),
 
         fecha: 'TODOS',
+
+        tipoFecha: 'COMPRA',
+
+        periodo: 'TODOS',
 
         ordenCompra: 'DESC'
 

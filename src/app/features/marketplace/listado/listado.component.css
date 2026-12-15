@@ -1826,3 +1826,63 @@
 .popup-modificar-series .popup-entrega-acciones { flex-wrap: wrap; }
 .serie-progreso { height: 4px; background: #dedede; margin: 0 0 16px; }
 .serie-progreso > div { height: 100%; background: var(--marketplace-rojo); }
+
+/* ==========================================
+   NUEVOS FILTROS DE SELLER CENTER
+========================================== */
+
+.filtros-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    column-gap: 16px;
+
+    row-gap: 4px;
+
+    align-items: start;
+
+}
+
+.filtros-grid mat-form-field {
+
+    width: 100%;
+
+    min-width: 0;
+
+}
+
+.filtros-grid .buscador {
+
+    width: 100%;
+
+    grid-column: auto;
+
+}
+
+
+/* TABLET */
+
+@media (max-width: 1000px) {
+
+    .filtros-grid {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+}
+
+
+/* CELULAR */
+
+@media (max-width: 600px) {
+
+    .filtros-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}

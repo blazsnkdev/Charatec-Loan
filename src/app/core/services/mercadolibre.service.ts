@@ -16,6 +16,7 @@ import {
     EntregaMarketplaceInput,
     IndicadoresMarketplace,
     RegistroManualMercadoLibreInput,
+    FiltrosMercadoLibre,
     normalizarSerie,
     serieValida
 } from '../models/marketplace.model';
@@ -157,7 +158,122 @@ const { data, error } = await this.c.rpc(
 
     }
 
+// ==========================================
+// LISTAR PEDIDOS CON FILTROS DINAMICOS
+// ==========================================
 
+async listarFiltrado(
+
+    filtros: FiltrosMercadoLibre,
+
+    pagina: number,
+
+    limite: number
+
+): Promise<ResultadoMarketplace> {
+
+    this.validarEmpresa(filtros.empresa);
+
+
+    if (
+
+        !Number.isInteger(pagina) ||
+
+        pagina < 0 ||
+
+        !Number.isInteger(limite) ||
+
+        limite < 1 ||
+
+        limite > 100
+
+    ) {
+
+        throw new Error('Paginación inválida.');
+
+    }
+
+
+    if (filtros.periodo === 'PERSONALIZADO') {
+
+        if (!filtros.desde || !filtros.hasta) {
+
+            throw new Error(
+                'Completa el rango de fechas.'
+            );
+
+        }
+
+        if (filtros.desde > filtros.hasta) {
+
+            throw new Error(
+                'Rango de fechas inválido.'
+            );
+
+        }
+
+    }
+
+
+    const { data, error } = await this.c.rpc(
+
+        'listar_pedidos_mercadolibre_filtros',
+
+        {
+
+            p_empresa: this.empresa,
+
+            p_estado: filtros.estado || 'TODOS',
+
+            p_tipo_fecha: filtros.tipoFecha,
+
+            p_periodo: filtros.periodo,
+
+            p_buscar: (filtros.buscar || '')
+                .trim()
+                .slice(0, 100),
+
+            p_desde:
+                filtros.periodo === 'PERSONALIZADO'
+                    ? filtros.desde || null
+                    : null,
+
+            p_hasta:
+                filtros.periodo === 'PERSONALIZADO'
+                    ? filtros.hasta || null
+                    : null,
+
+            p_mes: filtros.mes,
+
+            p_anio: filtros.anio,
+
+            p_pagina: pagina,
+
+            p_limite: limite,
+
+            p_orden: filtros.ordenCompra || 'DESC'
+
+        }
+
+    );
+
+
+    if (error) throw error;
+
+
+    const resultado =
+        data as ResultadoMarketplace | null;
+
+
+    return {
+
+        registros: resultado?.registros ?? [],
+
+        total: Number(resultado?.total ?? 0)
+
+    };
+
+}
     // ==========================================
     // CONSULTAR DETALLE
     // ==========================================

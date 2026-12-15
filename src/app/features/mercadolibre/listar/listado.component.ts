@@ -18,7 +18,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import {
     ESTADOS_MARKETPLACE,
-    FiltrosMarketplace,
+    FiltrosMercadoLibre,
     PedidoMarketplace,
     normalizarSerie,
     serieValida,
@@ -85,25 +85,64 @@ private readonly router = inject(Router);
 
   readonly limites = [10, 15, 25, 50, 100];
 
+readonly tiposFecha = [
+
+    {
+        valor: 'COMPRA',
+        nombre: 'FECHA DE COMPRA'
+    },
+
+    {
+        valor: 'ENVIO',
+        nombre: 'FECHA DE ENVÍO'
+    },
+
+    {
+        valor: 'ENTREGA',
+        nombre: 'FECHA DE ENTREGA'
+    },
+
+    {
+        valor: 'FACTURACION',
+        nombre: 'FECHA DE FACTURACIÓN'
+    }
+
+] as const;
+
+
 readonly periodos = [
-    { valor: 'TODOS', nombre: 'TODAS LAS FECHAS' },
-    { valor: 'HOY', nombre: 'HOY' },
-    { valor: 'MES', nombre: 'ESTE MES' }
+
+    {
+        valor: 'TODOS',
+        nombre: 'TODAS LAS FECHAS'
+    },
+
+    {
+        valor: 'HOY',
+        nombre: 'HOY'
+    },
+
+    {
+        valor: 'MES',
+        nombre: 'ESTE MES'
+    },
+
+    {
+        valor: 'MES_ESPECIFICO',
+        nombre: 'MES ESPECÍFICO'
+    },
+
+    {
+        valor: 'ANIO',
+        nombre: 'ESTE AÑO'
+    },
+
+    {
+        valor: 'PERSONALIZADO',
+        nombre: 'RANGO DE FECHAS'
+    }
+
 ] as const;
-  readonly periodosCompra = [
-
-    { valor: 'TODOS', nombre: 'TODAS LAS FECHAS' },
-
-    { valor: 'MES', nombre: 'ESTE MES' },
-
-    { valor: 'MES_ESPECIFICO', nombre: 'MES ESPECÍFICO' },
-
-    { valor: 'ANIO', nombre: 'ESTE AÑO' },
-
-    { valor: 'PERSONALIZADO', nombre: 'RANGO DE FECHAS' }
-
-] as const;
-
 
 readonly meses = MESES;
 
@@ -121,7 +160,7 @@ readonly anios = Array.from(
   // ==========================================
   // FILTROS
   // ==========================================
-filtros: FiltrosMarketplace =
+filtros: FiltrosMercadoLibre =
     filtrosInicialesMercadoLibre();
 
 
@@ -432,16 +471,15 @@ async ejecutarEntregaConfirmada(): Promise<void> {
 
     try {
 
-      const resultado = await this.servicio.listar(
+const resultado = await this.servicio.listarFiltrado(
 
-        filtros,
+    filtros,
 
-        pagina,
+    pagina,
 
-        limite
+    limite
 
-      );
-
+);
 
       if (consulta !== this.consultaActual) return;
 
@@ -477,68 +515,51 @@ async ejecutarEntregaConfirmada(): Promise<void> {
 
   }
 
-
-  // ==========================================
-  // APLICAR FILTROS
-  // ==========================================
-
-  aplicarFiltros(): void {
+aplicarFiltros(): void {
 
     if (this.ocupado) return;
+
+    if (this.filtros.periodo === 'PERSONALIZADO') {
+
+        if (!this.filtros.desde ||
+            !this.filtros.hasta) return;
+
+        if (this.filtros.desde > this.filtros.hasta) {
+
+            this.error =
+                'La fecha desde no puede superar la fecha hasta.';
+
+            return;
+
+        }
+
+    }
 
     this.pagina = 0;
 
     void this.cargar();
 
-  }
-  // ==========================================
-// CAMBIAR PERIODO DE COMPRA
-// ==========================================
+}
 
-cambiarPeriodoCompra(): void {
+
+cambiarTipoFecha(): void {
+
+    if (this.ocupado) return;
+
+    this.aplicarFiltros();
+
+}
+
+
+cambiarPeriodo(): void {
 
     if (this.ocupado) return;
 
     this.filtros.desde = '';
+
     this.filtros.hasta = '';
 
-    this.aplicarFiltros();
-
-}
-// ==========================================
-// CAMBIAR PERIODO DE ENVIO PROMETIDO
-// ==========================================
-
-cambiarPeriodoEnvio(): void {
-
-    if (this.ocupado) return;
-
-    this.aplicarFiltros();
-
-}
-
-
-// ==========================================
-// APLICAR RANGO DE FECHAS DE COMPRA
-// ==========================================
-
-cambiarRangoCompra(): void {
-
-    if (this.ocupado) return;
-    if (!this.filtros.desde || !this.filtros.hasta) return;
-
-    if (
-
-        this.filtros.desde &&
-
-        this.filtros.hasta &&
-
-        this.filtros.desde > this.filtros.hasta
-
-    ) {
-
-        this.error =
-            'La fecha desde no puede superar la fecha hasta.';
+    if (this.filtros.periodo === 'PERSONALIZADO') {
 
         return;
 
@@ -547,6 +568,16 @@ cambiarRangoCompra(): void {
     this.aplicarFiltros();
 
 }
+
+
+cambiarRangoFechas(): void {
+
+    if (this.ocupado) return;
+
+    this.aplicarFiltros();
+
+}
+
 
 
 limpiarFiltros(): void {
