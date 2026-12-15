@@ -34,24 +34,6 @@
 }
 
 
-/* ==========================================
-   GRID PRINCIPAL DE EQUIPOS
-========================================== */
-
-.equipos-grid {
-
-    display: grid;
-
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    gap: 16px;
-
-    margin-top: 12px;
-
-    align-items: stretch;
-
-}
-
 
 /* ==========================================
    TARJETA DEL EQUIPO
@@ -76,22 +58,7 @@
 
 }
 
-.equipo-header {
 
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    margin-bottom: 14px;
-
-}
-
-.equipo-header b {
-
-    font-size: 14px;
-    color: #171717;
-
-}
 
 .equipo-card mat-form-field {
 
@@ -100,84 +67,7 @@
 
 }
 
-.equipo-nombre {
 
-    width: 100%;
-
-}
-
-
-/* ==========================================
-   CANTIDAD Y PRECIO
-========================================== */
-
-.equipo-precio-grid {
-
-    display: grid;
-
-    grid-template-columns: minmax(0, 1fr)
-                           minmax(0, 2fr);
-
-    gap: 12px;
-
-}
-
-
-/* ==========================================
-   SERIES COMPACTAS
-========================================== */
-
-.series-grid {
-
-    display: grid;
-
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    gap: 0 12px;
-
-}
-
-
-/* ==========================================
-   IMPORTE INDIVIDUAL
-========================================== */
-
-.equipo-importe {
-
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-
-    gap: 6px;
-
-    margin-top: auto;
-
-    padding-top: 12px;
-
-    border-top: 1px solid #dddddd;
-
-    font-size: 13px;
-
-    color: #171717;
-
-}
-
-.equipo-importe strong {
-
-    font-size: 16px;
-
-}
-
-
-/* ==========================================
-   BOTONES
-========================================== */
-
-.eliminar-btn {
-
-    color: #c8102e;
-
-}
 
 button,
 a[mat-stroked-button] {
@@ -203,11 +93,6 @@ a[mat-stroked-button] {
 
 @media (max-width: 480px) {
 
-    .equipo-card {
-
-        padding: 12px;
-
-    }
 
     .equipo-precio-grid {
 
@@ -217,7 +102,824 @@ a[mat-stroked-button] {
 
     }
 
-    .series-grid {
+
+}
+
+
+/* ==========================================
+   POPUP DE VALIDACION
+========================================== */
+
+.registro-popup-fondo {
+
+    position: fixed;
+    inset: 0;
+
+    z-index: 1200;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, 0.45);
+
+    box-sizing: border-box;
+
+}
+
+
+/* ==========================================
+   CONTENEDOR PRINCIPAL
+========================================== */
+
+.errores-popup {
+
+    width: 560px;
+    max-width: 100%;
+    max-height: 92dvh;
+
+    display: flex;
+    flex-direction: column;
+
+    background: #ffffff;
+
+    border: 1px solid #dddddd;
+    border-radius: 0;
+
+    box-sizing: border-box;
+
+    overflow: hidden;
+
+    font-family: 'Poppins', sans-serif;
+
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+
+    animation: aparecerErrores 0.18s ease-out;
+
+}
+
+
+/* ==========================================
+   CABECERA
+========================================== */
+
+.errores-popup-header {
+
+    position: relative;
+
+    padding: 28px 24px 25px;
+
+    text-align: center;
+
+    border-bottom: 1px solid #dddddd;
+
+    flex-shrink: 0;
+
+}
+
+
+/* ==========================================
+   BOTON CERRAR
+========================================== */
+
+.errores-cerrar {
+
+    position: absolute;
+
+    top: 8px;
+    right: 8px;
+
+    color: #333333;
+
+}
+
+
+.errores-cerrar mat-icon {
+
+    width: 20px;
+    height: 20px;
+
+    font-size: 20px;
+
+}
+
+
+/* ==========================================
+   ICONO PRINCIPAL
+========================================== */
+
+.errores-icono {
+
+    width: 42px;
+    height: 42px;
+
+    font-size: 42px;
+
+    color: #c8102e;
+
+    margin-bottom: 10px;
+
+}
+
+
+/* ==========================================
+   TITULO Y DESCRIPCION
+========================================== */
+
+.errores-popup-header h2 {
+
+    margin: 0 0 6px;
+
+    font-size: 22px;
+
+    font-weight: 600;
+
+    line-height: 1.4;
+
+    color: #171717;
+
+}
+
+
+.errores-popup-header p {
+
+    margin: 0;
+
+    font-size: 12px;
+
+    font-weight: 400;
+
+    color: #858585;
+
+}
+
+
+/* ==========================================
+   CUERPO DEL POPUP
+========================================== */
+
+.errores-popup-body {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+
+    padding: 20px;
+
+    min-height: 0;
+
+    overflow-y: auto;
+
+}
+
+
+/* ==========================================
+   GRUPOS DE VALIDACION
+========================================== */
+
+.errores-grupo {
+
+    padding: 12px 16px 16px;
+
+    background: #f5f5f5;
+
+    border: none;
+
+    border-left: 3px solid #c8102e;
+
+    border-radius: 0;
+
+    flex-shrink: 0;
+
+}
+
+
+.errores-grupo h3 {
+
+    margin: 0 0 10px;
+
+    color: #171717;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+}
+
+
+/* ==========================================
+   LISTADO DE ERRORES
+========================================== */
+
+.errores-lista {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+}
+
+
+.errores-item {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 8px;
+
+    font-size: 12px;
+
+    font-weight: 400;
+
+    line-height: 1.5;
+
+    color: #444444;
+
+}
+
+
+.errores-item mat-icon {
+
+    width: 16px;
+    height: 16px;
+
+    font-size: 16px;
+
+    margin-top: 1px;
+
+    color: #c8102e;
+
+    flex-shrink: 0;
+
+}
+
+
+.errores-item span {
+
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* ==========================================
+   CONTADOR DE ERRORES
+========================================== */
+
+.errores-contador {
+
+    margin-top: 4px;
+
+    padding: 2px 0;
+
+    font-size: 12px;
+
+    font-weight: 400;
+
+    color: #858585;
+
+}
+
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+.errores-popup-footer {
+
+    display: flex;
+
+    justify-content: flex-end;
+    align-items: center;
+
+    padding: 16px 20px;
+
+    border-top: 1px solid #dddddd;
+
+    flex-shrink: 0;
+
+}
+
+
+/* ==========================================
+   BOTON ENTENDIDO
+========================================== */
+
+.errores-confirmar {
+
+    min-width: 130px;
+
+    height: 40px;
+
+    padding: 0 18px;
+
+    border-radius: 0 !important;
+
+    background: #cf2847 !important;
+
+    color: #ffffff !important;
+
+    font-family: inherit;
+
+    font-size: 13px;
+
+    font-weight: 500;
+
+    box-shadow: none !important;
+
+}
+
+
+.errores-confirmar:hover {
+
+    background: #b91c3a !important;
+
+}
+
+
+.errores-confirmar mat-icon {
+
+    width: 18px;
+    height: 18px;
+
+    font-size: 18px;
+
+}
+
+
+/* ==========================================
+   SCROLLBAR
+========================================== */
+
+.errores-popup-body::-webkit-scrollbar {
+
+    width: 5px;
+
+}
+
+
+.errores-popup-body::-webkit-scrollbar-thumb {
+
+    background: #cccccc;
+
+}
+
+
+/* ==========================================
+   ANIMACION
+========================================== */
+
+@keyframes aparecerErrores {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(8px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0);
+
+    }
+
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 600px) {
+
+    .registro-popup-fondo {
+
+        padding: 12px;
+
+    }
+
+    .errores-popup-header {
+
+        padding: 24px 16px 20px;
+
+    }
+
+    .errores-popup-header h2 {
+
+        font-size: 20px;
+
+    }
+
+    .errores-popup-body {
+
+        padding: 15px;
+
+    }
+
+    .errores-grupo {
+
+        padding: 12px;
+
+    }
+
+    .errores-popup-footer {
+
+        padding: 15px;
+
+    }
+
+}
+
+
+/* ==========================================
+   TABLA DE PRODUCTOS
+========================================== */
+
+.productos-tabla-contenedor {
+
+    width: 100%;
+
+    margin-top: 12px;
+
+    border: 1px solid #dddddd;
+
+    overflow-x: auto;
+
+    box-sizing: border-box;
+
+}
+
+
+.productos-tabla {
+
+    width: 100%;
+
+    min-width: 1050px;
+
+    border-collapse: collapse;
+
+    table-layout: fixed;
+
+    font-family: inherit;
+
+}
+
+
+/* ==========================================
+   CABECERA DE LA TABLA
+========================================== */
+
+.productos-tabla thead {
+
+    background: #252525;
+
+    color: #ffffff;
+
+}
+
+
+.productos-tabla th {
+
+    padding: 13px 10px;
+
+    text-align: left;
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+    white-space: nowrap;
+
+    box-sizing: border-box;
+
+}
+
+
+/* ==========================================
+   FILAS Y CELDAS
+========================================== */
+
+.productos-tabla td {
+
+    padding: 10px;
+
+    border-bottom: 1px solid #dddddd;
+
+    vertical-align: top;
+
+    font-size: 13px;
+
+    color: #171717;
+
+    box-sizing: border-box;
+
+}
+
+
+.productos-tabla tbody tr:last-child td {
+
+    border-bottom: none;
+
+}
+
+
+.productos-tabla tbody tr:hover {
+
+    background: #fafafa;
+
+}
+
+
+/* ==========================================
+   DISTRIBUCION DE COLUMNAS
+========================================== */
+
+.productos-tabla .col-numero {
+
+    width: 45px;
+
+    text-align: center;
+
+    vertical-align: middle;
+
+}
+
+
+.productos-tabla .col-producto {
+
+    width: 35%;
+
+}
+
+
+.productos-tabla .col-cantidad {
+
+    width: 95px;
+
+}
+
+
+.productos-tabla .col-precio {
+
+    width: 145px;
+
+}
+
+
+.productos-tabla .col-series {
+
+    width: 240px;
+
+}
+
+
+.productos-tabla .col-importe {
+
+    width: 130px;
+
+    text-align: right;
+
+    vertical-align: middle;
+
+    white-space: nowrap;
+
+}
+
+
+.productos-tabla .col-accion {
+
+    width: 60px;
+
+    text-align: center;
+
+    vertical-align: middle;
+
+}
+
+
+/* ==========================================
+   CAMPOS DEL FORMULARIO
+========================================== */
+
+.productos-tabla mat-form-field {
+
+    width: 100%;
+
+    min-width: 0;
+
+    font-size: 12px;
+
+    --mat-form-field-container-height: 42px;
+
+    --mat-form-field-container-vertical-padding: 10px;
+
+}
+
+
+.producto-nombre {
+
+    display: block;
+
+    width: 100%;
+
+    min-width: 0;
+
+}
+
+
+.productos-tabla input {
+
+    font-size: 13px;
+
+}
+
+
+/* ==========================================
+   NUMEROS DE SERIE
+========================================== */
+
+.producto-series {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 8px;
+
+    width: 100%;
+
+    min-width: 0;
+
+}
+
+
+.producto-series mat-form-field {
+
+    width: 100%;
+
+}
+
+
+/* ==========================================
+   IMPORTE INDIVIDUAL
+========================================== */
+
+.col-importe strong {
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    color: #171717;
+
+}
+
+
+/* ==========================================
+   ELIMINAR PRODUCTO
+========================================== */
+
+.eliminar-producto {
+
+    color: #c8102e;
+
+}
+
+
+.eliminar-producto:hover:not(:disabled) {
+
+    background: #fff0f2;
+
+}
+
+
+.eliminar-producto:disabled {
+
+    color: #bbbbbb;
+
+}
+
+
+.eliminar-producto mat-icon {
+
+    font-size: 20px;
+
+    width: 20px;
+
+    height: 20px;
+
+}
+
+
+/* ==========================================
+   SCROLL HORIZONTAL
+========================================== */
+
+.productos-tabla-contenedor::-webkit-scrollbar {
+
+    height: 6px;
+
+}
+
+
+.productos-tabla-contenedor::-webkit-scrollbar-track {
+
+    background: #eeeeee;
+
+}
+
+
+.productos-tabla-contenedor::-webkit-scrollbar-thumb {
+
+    background: #aaaaaa;
+
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 850px) {
+
+    .productos-tabla {
+
+        min-width: 1050px;
+
+    }
+
+    .productos-tabla th,
+
+    .productos-tabla td {
+
+        padding: 8px;
+
+    }
+
+}
+
+/* ==========================================
+   DATOS GENERALES - 3 COLUMNAS / 2 FILAS
+========================================== */
+
+.datos-generales-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 0 16px;
+
+    align-items: start;
+
+}
+
+.datos-generales-grid mat-form-field {
+
+    width: 100%;
+
+    min-width: 0;
+
+}
+
+.datos-generales-grid .igv-container {
+
+    min-height: 56px;
+
+    padding: 0 12px 18px;
+
+    box-sizing: border-box;
+
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 850px) {
+
+    .datos-generales-grid {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .datos-generales-grid {
 
         grid-template-columns: minmax(0, 1fr);
 

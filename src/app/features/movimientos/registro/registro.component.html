@@ -26,7 +26,7 @@
 </div>
 
 
-<form (ngSubmit)="guardar()">
+<form (ngSubmit)="guardar()" novalidate>
 
 
     <!-- ======================================
@@ -37,7 +37,7 @@
 
         <h2>01 / Datos generales</h2>
 
-        <div class="form-grid">
+        <div class="form-grid datos-generales-grid">
 
 
             <!-- TIPO DE MOVIMIENTO -->
@@ -160,172 +160,289 @@
     </section>
 
 
-    <!-- ======================================
-         02 / EQUIPOS
-    ======================================= -->
+<!-- ======================================
+     02 / EQUIPOS
+======================================= -->
 
-    <section class="island">
+<section class="island">
 
+    <div class="section-head">
 
-        <div class="section-head">
+        <div>
 
-            <div>
+            <h2>02 / Equipos</h2>
 
-                <h2>02 / Equipos</h2>
+            <p class="section-description">
 
-                <p class="section-description">
+                {{ monedaSeleccionada }} ·
 
-                    {{ monedaSeleccionada }} ·
-
-                    {{ incluyeIgv
+                {{ incluyeIgv
                     ? 'Incluido IGV'
                     : 'Sin IGV' }}
 
-                </p>
-
-            </div>
-
-            <button mat-stroked-button type="button" [disabled]="form.items.length >= 50" (click)="agregar()">
-
-                + Agregar equipo
-
-            </button>
+            </p>
 
         </div>
 
+        <button
+            mat-stroked-button
+            type="button"
+            [disabled]="form.items.length >= 50"
+            (click)="agregar()">
 
-        <!-- GRID DE EQUIPOS -->
+            <mat-icon>add</mat-icon>
 
-        <div class="equipos-grid">
+            Agregar equipo
 
-            @for(i of form.items; track i; let n=$index) {
+        </button>
 
-
-            <!-- TARJETA INDIVIDUAL -->
-
-            <div class="equipo-card">
-
-
-                <div class="equipo-header">
-
-                    <b>Equipo {{ n + 1 }}</b>
-
-                    <button mat-button type="button" class="eliminar-btn" [disabled]="form.items.length === 1"
-                        (click)="eliminar(n)">
-
-                        Eliminar
-
-                    </button>
-
-                </div>
+    </div>
 
 
-                <!-- NOMBRE DEL EQUIPO -->
+    <!-- ==================================
+         TABLA DE EQUIPOS
+    =================================== -->
 
-                <app-producto-autocomplete class="equipo-nombre" etiqueta="Nombre del equipo" [name]="'nombre' + n"
-                    [(ngModel)]="i.nombre" [maxLength]="200" required>
-                </app-producto-autocomplete>
+    <div class="productos-tabla-contenedor">
 
-                <!-- CANTIDAD Y PRECIO -->
+        <table class="productos-tabla">
 
-                <div class="equipo-precio-grid">
+            <thead>
 
-                    <mat-form-field appearance="outline">
+                <tr>
 
-                        <mat-label>
-                            Cantidad
-                        </mat-label>
+                    <th class="col-numero">
+                        N.º
+                    </th>
 
-                        <input matInput type="number" min="1" max="100" [name]="'cantidad' + n" [ngModel]="i.cantidad"
-                            (ngModelChange)="cantidad(i, $event)">
+                    <th class="col-producto">
+                        Producto
+                    </th>
 
-                    </mat-form-field>
+                    <th class="col-cantidad">
+                        Cantidad
+                    </th>
 
+                    <th class="col-precio">
 
-                    <mat-form-field appearance="outline">
+                        Precio unitario
 
-                        <mat-label>
-
-                            Precio unitario
-
-                            {{ monedaSeleccionada === 'USD'
+                        {{ monedaSeleccionada === 'USD'
                             ? 'US$'
                             : 'S/' }}
 
-                        </mat-label>
+                    </th>
 
-                        <input matInput type="number" min="0" max="1000000" step="0.01" [name]="'precio' + n"
-                            [(ngModel)]="i.precio" required>
+                    <th class="col-series">
+                        Números de serie
+                    </th>
 
-                    </mat-form-field>
+                    <th class="col-importe">
+                        Importe
+                    </th>
 
-                </div>
+                    <th class="col-accion"></th>
 
+                </tr>
 
-                <!-- NUMEROS DE SERIE -->
-
-                <div class="series-grid">
-
-                    @for(s of i.series; track $index; let j=$index) {
-
-                    <mat-form-field appearance="outline">
-
-                        <mat-label>
-                            Serie {{ j + 1 }}
-                        </mat-label>
-
-                        <input matInput [name]="'serie' + n + '-' + j" [(ngModel)]="i.series[j]" maxlength="100"
-                            required>
-
-                    </mat-form-field>
-
-                    }
-
-                </div>
+            </thead>
 
 
-                <!-- IMPORTE INDIVIDUAL -->
+            <tbody>
 
-                <div class="equipo-importe">
+                @for(i of form.items;
+                     track i;
+                     let n = $index) {
 
-                    <span>Importe:</span>
+                    <tr>
 
-                    <strong>
-                        {{ moneda(importe(i)) }}
-                    </strong>
+                        <!-- NUMERO -->
 
-                </div>
+                        <td class="col-numero">
 
-            </div>
+                            {{ n + 1 }}
 
-            }
-
-        </div>
+                        </td>
 
 
-        <!-- TOTAL GENERAL -->
+                        <!-- PRODUCTO -->
 
-        <div class="total">
+                        <td class="col-producto">
 
-            <span>
+                            <app-producto-autocomplete
 
-                TOTAL
+                                class="producto-nombre"
 
-                {{ incluyeIgv
+                                etiqueta="Nombre del equipo"
+
+                                [name]="'nombre' + n"
+
+                                [(ngModel)]="i.nombre"
+
+                                [maxLength]="200"
+
+                                required>
+
+                            </app-producto-autocomplete>
+
+                        </td>
+
+
+                        <!-- CANTIDAD -->
+
+                        <td class="col-cantidad">
+
+                            <mat-form-field
+                                appearance="outline"
+                                subscriptSizing="dynamic">
+
+                                <input
+                                    matInput
+                                    type="number"
+                                    min="1"
+                                    max="100"
+                                    [attr.aria-label]="'Cantidad del equipo ' + (n + 1)"
+                                    [name]="'cantidad' + n"
+                                    [ngModel]="i.cantidad"
+                                    (ngModelChange)="cantidad(i, $event)">
+
+                            </mat-form-field>
+
+                        </td>
+
+
+                        <!-- PRECIO UNITARIO -->
+
+                        <td class="col-precio">
+
+                            <mat-form-field
+                                appearance="outline"
+                                subscriptSizing="dynamic">
+
+                                <input
+                                    matInput
+                                    type="number"
+                                    min="0"
+                                    max="1000000"
+                                    step="0.01"
+                                    [attr.aria-label]="'Precio del equipo ' + (n + 1)"
+                                    [name]="'precio' + n"
+                                    [(ngModel)]="i.precio"
+                                    required>
+
+                            </mat-form-field>
+
+                        </td>
+
+
+                        <!-- NUMEROS DE SERIE -->
+
+                        <td class="col-series">
+
+                            <div class="producto-series">
+
+                                @for(s of i.series;
+                                     track $index;
+                                     let j = $index) {
+
+                                    <mat-form-field
+                                        appearance="outline"
+                                        subscriptSizing="dynamic">
+
+                                        <mat-label>
+
+                                            Serie {{ j + 1 }}
+
+                                        </mat-label>
+
+                                        <input
+                                            matInput
+                                            [name]="'serie' + n + '-' + j"
+                                            [(ngModel)]="i.series[j]"
+                                            maxlength="100"
+                                            required>
+
+                                    </mat-form-field>
+
+                                }
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- IMPORTE -->
+
+                        <td class="col-importe">
+
+                            <strong>
+
+                                {{ moneda(importe(i)) }}
+
+                            </strong>
+
+                        </td>
+
+
+                        <!-- ELIMINAR -->
+
+                        <td class="col-accion">
+
+                            <button
+                                mat-icon-button
+                                type="button"
+                                class="eliminar-producto"
+                                [attr.aria-label]="'Eliminar equipo ' + (n + 1)"
+                                [disabled]="form.items.length === 1"
+                                (click)="eliminar(n)">
+
+                                <mat-icon>
+
+                                    delete_outline
+
+                                </mat-icon>
+
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- ==================================
+         TOTAL GENERAL
+    =================================== -->
+
+    <div class="total">
+
+        <span>
+
+            TOTAL
+
+            {{ incluyeIgv
                 ? 'INCLUIDO IGV'
                 : 'SIN IGV' }}
 
-            </span>
+        </span>
 
-            <strong>
+        <strong>
 
-                {{ moneda(total(form)) }}
+            {{ moneda(total(form)) }}
 
-            </strong>
+        </strong>
 
-        </div>
+    </div>
 
-    </section>
+</section>
+
 
 
     <!-- ======================================
@@ -375,3 +492,162 @@
     </section>
 
 </form>
+
+
+<!-- ==========================================
+     POPUP DE VALIDACION
+========================================== -->
+
+@if(mostrarErrores) {
+
+    <div class="registro-popup-fondo">
+
+        <section
+            class="errores-popup"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-validacion"
+            cdkTrapFocus
+            [cdkTrapFocusAutoCapture]="true"
+            (keydown.escape)="cerrarErrores()">
+
+
+            <!-- ==================================
+                 CABECERA
+            =================================== -->
+
+            <div class="errores-popup-header">
+
+
+                <!-- CERRAR -->
+
+                <button
+                    mat-icon-button
+                    type="button"
+                    class="errores-cerrar"
+                    aria-label="Cerrar"
+                    (click)="cerrarErrores()">
+
+                    <mat-icon>close</mat-icon>
+
+                </button>
+
+
+                <!-- ICONO -->
+
+                <mat-icon class="errores-icono">
+
+                    error_outline
+
+                </mat-icon>
+
+
+                <!-- TITULO -->
+
+                <h2 id="titulo-validacion">
+
+                    Datos incompletos
+
+                </h2>
+
+                <p>
+
+                    Completa los campos obligatorios
+                    para continuar.
+
+                </p>
+
+            </div>
+
+
+            <!-- ==================================
+                 CUERPO
+            =================================== -->
+
+            <div class="errores-popup-body">
+
+                @for(grupo of erroresValidacion;
+                     track grupo.titulo) {
+
+                    <div class="errores-grupo">
+
+                        <h3>
+
+                            {{ grupo.titulo }}
+
+                        </h3>
+
+
+                        <!-- LISTADO DE ERRORES -->
+
+                        <div class="errores-lista">
+
+                            @for(mensaje of grupo.errores;
+                                 track $index) {
+
+                                <div class="errores-item">
+
+                                    <mat-icon>
+
+                                        error_outline
+
+                                    </mat-icon>
+
+                                    <span>
+
+                                        {{ mensaje }}
+
+                                    </span>
+
+                                </div>
+
+                            }
+
+                        </div>
+
+                    </div>
+
+                }
+
+
+                <!-- CONTADOR -->
+
+                <div class="errores-contador">
+
+                    {{ totalErrores }}
+
+                    {{ totalErrores === 1
+                        ? 'campo pendiente de corregir.'
+                        : 'campos pendientes de corregir.' }}
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================
+                 FOOTER
+            =================================== -->
+
+            <div class="errores-popup-footer">
+
+                <button
+                    mat-flat-button
+                    type="button"
+                    class="errores-confirmar"
+                    cdkFocusInitial
+                    (click)="cerrarErrores()">
+
+                    <mat-icon>check</mat-icon>
+
+                    Entendido
+
+                </button>
+
+            </div>
+
+        </section>
+
+    </div>
+
+}

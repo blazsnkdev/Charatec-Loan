@@ -9,10 +9,17 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatIconModule } from '@angular/material/icon';
+
+import { A11yModule } from '@angular/cdk/a11y';
+
 import {
     ProductoAutocompleteComponent
 } from '../../../shared/component/producto-autocomplete/producto-autocomplete.component';
-import { SignatureComponent } from '../../../shared/component/signature/signature.component';
+
+import {
+    SignatureComponent
+} from '../../../shared/component/signature/signature.component';
 
 import {
     EMISORES,
@@ -23,7 +30,21 @@ import {
     total
 } from '../../../core/models/movimiento.model';
 
-import { MovimientosService } from '../../../core/services/movimientos.service';
+import {
+    MovimientosService
+} from '../../../core/services/movimientos.service';
+
+
+// ==========================================
+// MODELO DE VALIDACION
+// ==========================================
+
+interface GrupoValidacion {
+
+    titulo: string;
+    errores: string[];
+
+}
 
 
 @Component({
@@ -36,6 +57,8 @@ import { MovimientosService } from '../../../core/services/movimientos.service';
         MatInputModule,
         MatSelectModule,
         MatCheckboxModule,
+        MatIconModule,
+        A11yModule,
         SignatureComponent,
         ProductoAutocompleteComponent
     ],
@@ -54,12 +77,17 @@ export class RegistroComponent {
     // ==========================================
 
     emisor = EMISORES;
+
     receptor = RECEPTORES;
+
     tipos = TIPOS;
 
     monedas = [
+
         { valor: 'USD', nombre: 'DÓLARES (USD)' },
+
         { valor: 'PEN', nombre: 'SOLES (PEN)' }
+
     ];
 
     monedaSeleccionada: 'USD' | 'PEN' = 'USD';
@@ -78,20 +106,50 @@ export class RegistroComponent {
 
 
     // ==========================================
+    // POPUP DE VALIDACION
+    // ==========================================
+
+    mostrarErrores = false;
+
+    erroresValidacion: GrupoValidacion[] = [];
+
+
+    get totalErrores(): number {
+
+        return this.erroresValidacion.reduce(
+
+            (total, grupo) =>
+                total + grupo.errores.length,
+
+            0
+
+        );
+
+    }
+
+
+    // ==========================================
     // FORMULARIO
     // ==========================================
 
     form: MovimientoInput = {
 
         tipo: 'PRESTAMO',
+
         emisor: '',
+
         receptor: '',
+
         responsable: '',
+
         observaciones: '',
+
         items: [this.nuevo()],
+
         firma_entrega: [],
 
         moneda: 'USD',
+
         incluye_igv: true
 
     };
@@ -179,13 +237,22 @@ export class RegistroComponent {
     cantidad(i: Item, v: number): void {
 
         i.cantidad = Math.min(
+
             100,
-            Math.max(1, Math.floor(Number(v) || 1))
+
+            Math.max(
+                1,
+                Math.floor(Number(v) || 1)
+            )
+
         );
 
         i.series = Array.from(
+
             { length: i.cantidad },
+
             (_, n) => i.series[n] || ''
+
         );
 
     }
@@ -198,8 +265,251 @@ export class RegistroComponent {
     importe(i: Item): number {
 
         return Math.round(
+
             (Number(i.precio) || 0) * 100
+
         ) * i.cantidad / 100;
+
+    }
+
+
+    // ==========================================
+    // VALIDACION DEL FORMULARIO
+    // ==========================================
+
+    obtenerErrores(): GrupoValidacion[] {
+
+        const f = this.form;
+
+        const generales: string[] = [];
+
+        const equipos: string[] = [];
+
+        const conformidad: string[] = [];
+
+
+        // ======================================
+        // 01 / DATOS GENERALES
+        // ======================================
+
+        if (!f.tipo) {
+
+            generales.push(
+                'Selecciona el tipo de movimiento.'
+            );
+
+        }
+
+        if (!f.emisor) {
+
+            generales.push(
+                'Selecciona la empresa emisora.'
+            );
+
+        }
+
+        if (!f.receptor) {
+
+            generales.push(
+                'Selecciona la empresa receptora.'
+            );
+
+        }
+
+        if ((f.responsable || '').trim().length < 2) {
+
+            generales.push(
+                'Ingresa el responsable de entrega.'
+            );
+
+        }
+
+
+        // ======================================
+        // 02 / EQUIPOS
+        // ======================================
+
+        if (!f.items.length) {
+
+            equipos.push(
+                'Agrega por lo menos un equipo.'
+            );
+
+        }
+
+        const seriesRegistradas =
+            new Map<string, string>();
+
+
+        f.items.forEach((i, n) => {
+
+            const equipo = `Equipo ${n + 1}`;
+
+
+            // NOMBRE
+
+            if ((i.nombre || '').trim().length < 2) {
+
+                equipos.push(
+                    `${equipo}: ingresa el nombre del equipo.`
+                );
+
+            }
+
+
+            // CANTIDAD
+
+            if (
+
+                !Number.isInteger(i.cantidad) ||
+
+                i.cantidad < 1 ||
+
+                i.cantidad > 100
+
+            ) {
+
+                equipos.push(
+                    `${equipo}: ingresa una cantidad válida.`
+                );
+
+            }
+
+
+            // PRECIO
+
+            if (
+
+                !Number.isFinite(i.precio) ||
+
+                i.precio < 0 ||
+
+                i.precio > 1000000
+
+            ) {
+
+                equipos.push(
+                    `${equipo}: ingresa un precio válido.`
+                );
+
+            }
+
+
+            // NUMERO DE SERIES
+
+            if (i.series.length !== i.cantidad) {
+
+                equipos.push(
+                    `${equipo}: la cantidad de series no coincide con las unidades.`
+                );
+
+            }
+
+
+            // VALIDAR SERIES
+
+            i.series.forEach((s, j) => {
+
+                const serie = (s || '')
+                    .trim()
+                    .toUpperCase();
+
+                const ubicacion =
+                    `${equipo}, serie ${j + 1}`;
+
+
+                // SERIE VACIA
+
+                if (!serie) {
+
+                    equipos.push(
+                        `${equipo}: completa la serie ${j + 1}.`
+                    );
+
+                    return;
+
+                }
+
+
+                // SERIE DUPLICADA
+
+                const anterior =
+                    seriesRegistradas.get(serie);
+
+                if (anterior) {
+
+                    equipos.push(
+
+                        `${ubicacion}: serie duplicada "${serie}" con ${anterior}.`
+
+                    );
+
+                } else {
+
+                    seriesRegistradas.set(
+                        serie,
+                        ubicacion
+                    );
+
+                }
+
+            });
+
+        });
+
+
+        // ======================================
+        // 03 / CONFORMIDAD DE ENTREGA
+        // ======================================
+
+        if (!f.firma_entrega?.length) {
+
+            conformidad.push(
+                'Realiza la firma del responsable de entrega.'
+            );
+
+        }
+
+
+        // ======================================
+        // RETORNAR GRUPOS CON ERRORES
+        // ======================================
+
+        return [
+
+            {
+                titulo: '01 / Datos generales',
+                errores: generales
+            },
+
+            {
+                titulo: '02 / Equipos',
+                errores: equipos
+            },
+
+            {
+                titulo: '03 / Conformidad de entrega',
+                errores: conformidad
+            }
+
+        ].filter(
+
+            grupo => grupo.errores.length > 0
+
+        );
+
+    }
+
+
+    // ==========================================
+    // CERRAR POPUP
+    // ==========================================
+
+    cerrarErrores(): void {
+
+        this.mostrarErrores = false;
+
+        this.erroresValidacion = [];
 
     }
 
@@ -216,56 +526,28 @@ export class RegistroComponent {
 
         const f = this.form;
 
-        const series = f.items.flatMap(
-            i => i.series.map(
-                s => s.trim().toUpperCase()
-            )
-        );
 
+        // ======================================
+        // VALIDAR DATOS
+        // ======================================
 
-        // VALIDACIONES
+        this.erroresValidacion =
+            this.obtenerErrores();
 
-        if (
+        if (this.erroresValidacion.length > 0) {
 
-            !f.emisor ||
-
-            !f.receptor ||
-
-            f.responsable.trim().length < 2 ||
-
-            !f.firma_entrega.length ||
-
-            !f.items.length ||
-
-            f.items.some(i =>
-
-                i.nombre.trim().length < 2 ||
-
-                !Number.isFinite(i.precio) ||
-
-                i.precio < 0 ||
-
-                i.precio > 1000000 ||
-
-                i.series.length !== i.cantidad
-
-            ) ||
-
-            series.some(s => !s) ||
-
-            new Set(series).size !== series.length
-
-        ) {
-
-            this.error =
-                'Completa los datos, una serie distinta por unidad y la firma.';
+            this.mostrarErrores = true;
 
             return;
 
         }
 
+        this.mostrarErrores = false;
 
+
+        // ======================================
         // REGISTRAR MOVIMIENTO
+        // ======================================
 
         this.busy = true;
 
@@ -289,18 +571,24 @@ export class RegistroComponent {
                         Math.round(i.precio * 100) / 100,
 
                     series: i.series.map(
+
                         s => s.trim().toUpperCase()
+
                     )
 
                 }))
 
             };
 
-            const id = await this.s.crear(movimiento);
+            const id =
+                await this.s.crear(movimiento);
 
             await this.r.navigate([
+
                 '/movimientos',
+
                 id
+
             ]);
 
         } catch (e) {
