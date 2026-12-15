@@ -1,3 +1,4 @@
+<div [attr.inert]="(mostrarConfirmacion || mostrarAbono) ? '' : null">
 
 <!-- ==========================================
      ENCABEZADO
@@ -324,21 +325,9 @@
 
             <div class="datos-grid">
 
-                <div class="dato">
-
-                    <span>Nombres</span>
-
-                    <strong>{{ v.nombres }}</strong>
-
-                </div>
-
-
-                <div class="dato">
-
-                    <span>Apellidos</span>
-
-                    <strong>{{ v.apellidos }}</strong>
-
+                <div class="dato campo-completo">
+                    <span>{{ v.tipo_documento === 'RUC' ? 'Razón social' : 'Nombres y apellidos' }}</span>
+                    <strong>{{ v.nombres }} {{ v.apellidos }}</strong>
                 </div>
 
 
@@ -514,6 +503,8 @@
     </section>
 
 
+    <div class="pagos-entrega-grid">
+
     <!-- ======================================
          CONTROL DE PAGOS
     ======================================= -->
@@ -553,31 +544,9 @@
         </div>
 
 
-        <!-- RESUMEN FINANCIERO -->
+        <!-- RESUMEN FINANCIERO COMPACTO -->
 
         <div class="resumen-pagos">
-
-            <div class="resumen-fila">
-
-                <span>Importe total</span>
-
-                <strong>{{ soles(total) }}</strong>
-
-            </div>
-
-
-            <div class="resumen-fila">
-
-                <span>Total abonado</span>
-
-                <strong class="verde">
-
-                    {{ soles(abonado) }}
-
-                </strong>
-
-            </div>
-
 
             <div class="resumen-fila">
 
@@ -618,251 +587,7 @@
             </small>
 
 
-            <div class="resumen-fila saldo-final">
-
-                <strong>SALDO PENDIENTE</strong>
-
-                <strong [class.rojo]="saldo > 0">
-
-                    {{ soles(saldo) }}
-
-                </strong>
-
-            </div>
-
         </div>
-
-
-        <!-- FORMULARIO DE NUEVO ABONO -->
-
-        @if(mostrarAbono) {
-
-            <div class="abono-form">
-
-                <h3>Registrar nuevo abono</h3>
-
-                <div class="form-grid">
-
-                    <mat-form-field appearance="outline">
-
-                        <mat-label>Monto del abono S/</mat-label>
-
-                        <input
-                            matInput
-                            type="number"
-                            [(ngModel)]="abono.monto"
-                            min="0.01"
-                            [max]="saldo"
-                            step="0.01"
-                            [disabled]="busy">
-
-                    </mat-form-field>
-
-
-                    <mat-form-field appearance="outline">
-
-                        <mat-label>Medio de pago</mat-label>
-
-                        <mat-select
-                            [(ngModel)]="abono.medio"
-                            [disabled]="busy">
-
-                            @for(m of mediosPago; track m) {
-
-                                <mat-option [value]="m">
-
-                                    {{ m }}
-
-                                </mat-option>
-
-                            }
-
-                        </mat-select>
-
-                    </mat-form-field>
-
-
-                    <mat-form-field
-                        appearance="outline"
-                        class="campo-completo">
-
-                        <mat-label>
-
-                            Número de operación
-
-                        </mat-label>
-
-                        <input
-                            matInput
-                            [(ngModel)]="abono.operacion"
-                            maxlength="100"
-                            [disabled]="busy">
-
-                    </mat-form-field>
-
-                </div>
-
-
-                <button
-                    mat-stroked-button
-                    type="button"
-                    [disabled]="busy"
-                    (click)="completarSaldo()">
-
-                    Abonar saldo completo
-
-                </button>
-
-
-                <div class="resumen-fila nuevo-saldo">
-
-                    <span>Saldo después del abono</span>
-
-                    <strong>
-
-                        {{ soles(saldoDespuesAbono) }}
-
-                    </strong>
-
-                </div>
-
-
-                <!-- DATOS DE CIERRE DE VENTA TIKTOK -->
-                @if(requiereCierre) {
-                    <div class="cierre-venta-form">
-                        <h3>Datos de cierre de venta</h3>
-                        <p class="section-description">
-                            Este abono completará el 100 % del pago.
-                            Selecciona el método de entrega.
-                        </p>
-
-                        <div class="form-grid">
-                            <mat-form-field appearance="outline">
-                                <mat-label>Método de entrega</mat-label>
-                                <mat-select
-                                    [ngModel]="cierre.metodo_entrega"
-                                    (ngModelChange)="cambiarMetodoEntrega($event)"
-                                    [disabled]="busy"
-                                    required>
-                                    @for(m of metodosEntrega; track m) {
-                                        <mat-option [value]="m">{{ m }}</mat-option>
-                                    }
-                                </mat-select>
-                            </mat-form-field>
-
-                            @if(cierre.metodo_entrega === 'AGENCIA') {
-                                <mat-form-field appearance="outline">
-                                    <mat-label>Agencia de transporte</mat-label>
-                                    <mat-select
-                                        [ngModel]="cierre.agencia_envio"
-                                        (ngModelChange)="cambiarAgenciaEnvio($event)"
-                                        [disabled]="busy"
-                                        required>
-                                        @for(a of agenciasEnvio; track a) {
-                                            <mat-option [value]="a">{{ a }}</mat-option>
-                                        }
-                                    </mat-select>
-                                </mat-form-field>
-                            } @else {
-                                <mat-form-field appearance="outline">
-                                    <mat-label>Modalidad de entrega</mat-label>
-                                    <mat-select
-                                        [value]="cierre.metodo_entrega"
-                                        [disabled]="true">
-                                        @if(cierre.metodo_entrega) {
-                                            <mat-option [value]="cierre.metodo_entrega">
-                                                {{ cierre.metodo_entrega }}
-                                            </mat-option>
-                                        }
-                                    </mat-select>
-                                </mat-form-field>
-                            }
-
-                            @if(cierre.metodo_entrega === 'AGENCIA' && cierre.agencia_envio === 'OTROS') {
-                                <mat-form-field appearance="outline" class="campo-completo">
-                                    <mat-label>Nombre de la agencia</mat-label>
-                                    <input matInput
-                                        [(ngModel)]="cierre.agencia_otra"
-                                        maxlength="150"
-                                        [disabled]="busy"
-                                        required>
-                                </mat-form-field>
-                            }
-
-                        </div>
-                        <div class="series-bloque">
-                            <div class="series-cabecera">
-                                <h3>Números de serie</h3>
-                                <span>{{ seriesIngresadas }} de {{ filasSeries.length }} series ingresadas</span>
-                            </div>
-                            <div class="tabla-contenedor">
-                                <table class="detalle-table series-table">
-                                    <thead><tr>
-                                        <th>N.º</th>
-                                        <th>Descripción del producto</th>
-                                        <th class="text-center">Unidad</th>
-                                        <th>Número de serie *</th>
-                                    </tr></thead>
-                                    <tbody>
-                                        @for(fila of filasSeries; track $index) {
-                                            <tr>
-                                                <td>{{ $index + 1 }}</td>
-                                                <td>{{ nombreProductoSerie(fila) }}</td>
-                                                <td class="text-center">{{ fila.unidad }}/{{ cantidadProductoSerie(fila) }}</td>
-                                                <td>
-                                                    <input class="serie-input" type="text"
-                                                        [ngModel]="fila.serie"
-                                                        (ngModelChange)="cambiarSerie(fila, $event)"
-                                                        [attr.aria-label]="'Serie de ' + nombreProductoSerie(fila) + ', unidad ' + fila.unidad"
-                                                        [readonly]="serieRegistrada(fila)"
-                                                        [disabled]="busy"
-                                                        maxlength="100" autocomplete="off" spellcheck="false"
-                                                        placeholder="Ingresar serie" required>
-                                                </td>
-                                            </tr>
-                                        }
-                                    </tbody>
-                                </table>
-                            </div>
-                            <p class="series-aviso">{{ errorSeries || 'Todos los números de serie están completos.' }}</p>
-                        </div>
-                    </div>
-                }
-
-
-                <div class="actions">
-
-                    <button
-                        mat-stroked-button
-                        type="button"
-                        [disabled]="busy"
-                        (click)="cancelarAbono()">
-
-                        Cancelar
-
-                    </button>
-
-
-                    <button
-                        mat-flat-button
-                        type="button"
-                        class="primary"
-                        [disabled]="busy || !abonoValido || !cierreValido"
-                        (click)="guardarAbono()">
-
-                        {{ busy
-                            ? 'Registrando...'
-                            : requiereCierre
-                                ? 'Confirmar abono y cerrar venta'
-                                : 'Confirmar abono' }}
-
-                    </button>
-
-                </div>
-
-            </div>
-
-        }
 
 
         <!-- HISTORIAL DE ABONOS -->
@@ -1029,11 +754,29 @@
         }
 
 
+
+    </section>
+
+    </div>
+
+}
+
+</div>
+
         @if(mostrarConfirmacion) {
 
-            <div class="confirmacion">
+            <div class="entrega-popup-fondo">
+            <div class="confirmacion entrega-popup" role="dialog" aria-modal="true"
+                 aria-labelledby="titulo-popup-entrega" cdkTrapFocus [cdkTrapFocusAutoCapture]="true"
+                 (keydown.escape)="!busy && cancelarConfirmacion()">
 
-                <h3>Confirmar entrega del producto</h3>
+                <header class="popup-cabecera">
+                    <h3 id="titulo-popup-entrega">Confirmar entrega</h3>
+                    <button type="button" class="popup-cerrar" aria-label="Cerrar" [disabled]="busy" (click)="cancelarConfirmacion()">×</button>
+                </header>
+                @if(error) {
+                    <div class="mensaje-error" role="alert">{{ error }}</div>
+                }
 
                 <p>
 
@@ -1120,38 +863,35 @@
                             <h3>Números de serie</h3>
                             <span>{{ seriesIngresadas }} de {{ filasSeries.length }} series ingresadas</span>
                         </div>
-                        <div class="tabla-contenedor">
-                            <table class="detalle-table series-table">
-                                <thead><tr>
-                                    <th>N.º</th>
-                                    <th>Descripción del producto</th>
-                                    <th class="text-center">Unidad</th>
-                                    <th>Número de serie *</th>
-                                </tr></thead>
-                                <tbody>
-                                    @for(fila of filasSeries; track $index) {
-                                        <tr>
-                                            <td>{{ $index + 1 }}</td>
-                                            <td>{{ nombreProductoSerie(fila) }}</td>
-                                            <td class="text-center">{{ fila.unidad }}/{{ cantidadProductoSerie(fila) }}</td>
-                                            <td>
-                                                <input class="serie-input" type="text"
-                                                    [ngModel]="fila.serie"
-                                                    (ngModelChange)="cambiarSerie(fila, $event)"
-                                                    [attr.aria-label]="'Serie de ' + nombreProductoSerie(fila) + ', unidad ' + fila.unidad"
-                                                    [readonly]="serieRegistrada(fila)"
-                                                    [disabled]="busy"
-                                                    maxlength="100" autocomplete="off" spellcheck="false"
-                                                    placeholder="Ingresar serie" required>
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
+                        @if(filaSerieActual; as fila) {
+                            <p>Unidad {{ indiceSerie + 1 }} de {{ filasSeries.length }}</p>
+                            <div class="popup-progreso"><div [style.width.%]="100 * (indiceSerie + 1) / filasSeries.length"></div></div>
+                            <div class="popup-resumen serie-resumen">
+                                <div><span>ARTÍCULO</span><strong>{{ nombreProductoSerie(fila) }}</strong></div>
+                                <div><span>UNIDAD DEL ARTÍCULO</span><strong>{{ fila.unidad }} / {{ cantidadProductoSerie(fila) }}</strong></div>
+                            </div>
+                            <mat-form-field appearance="outline">
+                                <mat-label>Número de serie</mat-label>
+                                <input matInput [ngModel]="fila.serie" (ngModelChange)="cambiarSerie(fila, $event)"
+                                    [readonly]="serieRegistrada(fila)" [disabled]="busy" maxlength="100" autocomplete="off" required>
+                                <mat-hint align="end">{{ fila.serie.length }} / 100</mat-hint>
+                            </mat-form-field>
+                            <div class="series-navegacion">
+                                <button mat-stroked-button type="button" [disabled]="busy || indiceSerie === 0" (click)="moverSerie(-1)">Anterior</button>
+                                <button mat-stroked-button type="button" [disabled]="busy || indiceSerie >= filasSeries.length - 1" (click)="moverSerie(1)">Siguiente</button>
+                            </div>
+                        }
                         <p class="series-aviso">{{ errorSeries || 'Todos los números de serie están completos.' }}</p>
                     </div>
                 }
+                <div class="tabla-contenedor popup-productos">
+                    <table class="detalle-table">
+                        <thead><tr><th>Artículo</th><th>Unidad</th><th>Serie</th></tr></thead>
+                        <tbody>@for(fila of filasSeries; track $index) {
+                            <tr><td>{{ nombreProductoSerie(fila) }}</td><td>{{ fila.unidad }}/{{ cantidadProductoSerie(fila) }}</td><td>{{ fila.serie || 'Pendiente' }}</td></tr>
+                        }</tbody>
+                    </table>
+                </div>
 
                 <div class="actions">
 
@@ -1161,7 +901,7 @@
                         [disabled]="busy"
                         (click)="cancelarConfirmacion()">
 
-                        Cancelar
+                        {{ ventaPagada ? 'Entregar después' : 'Cancelar' }}
 
                     </button>
 
@@ -1182,9 +922,145 @@
                 </div>
 
             </div>
+            </div>
 
         }
 
-    </section>
 
+@if(mostrarAbono && venta) {
+    <div class="entrega-popup-fondo">
+        <div class="confirmacion entrega-popup abono-popup" role="dialog" aria-modal="true"
+             aria-labelledby="titulo-popup-abono" cdkTrapFocus [cdkTrapFocusAutoCapture]="true"
+             (keydown.escape)="cancelarAbono()">
+            <header class="popup-cabecera">
+                <h3 id="titulo-popup-abono">{{ abonoGuardado ? 'Abono registrado' : 'Registrar nuevo abono' }}</h3>
+                <button type="button" class="popup-cerrar" aria-label="Cerrar" [disabled]="busy || abonoPorVerificar" (click)="cancelarAbono()">×</button>
+            </header>
+            @if(error) { <div class="mensaje-error" role="alert">{{ error }}</div> }
+            @if(abonoPorVerificar) {
+                <p>Verifica el historial antes de intentar registrar otro pago.</p>
+                <div class="actions"><button mat-flat-button class="primary" type="button" [disabled]="busy" (click)="verificarAbono()">Actualizar información</button></div>
+            } @else {
+                <p>Operación N.º {{ numero }} · {{ unidades }} unidades</p>
+                <div class="popup-resumen">
+                    <div><span>IMPORTE TOTAL</span><strong>{{ soles(total) }}</strong></div>
+                    <div><span>TOTAL ABONADO</span><strong class="verde">{{ soles(abonado) }}</strong></div>
+                    <div><span>SALDO PENDIENTE</span><strong [class.rojo]="saldo > 0">{{ soles(saldo) }}</strong></div>
+                </div>
+                <div class="tabla-contenedor popup-productos">
+                    <table class="detalle-table">
+                        <thead><tr><th>Artículo</th><th>Cant.</th><th class="text-right">Importe</th></tr></thead>
+                        <tbody>@for(item of venta.items; track item.id) {
+                            <tr><td>{{ item.nombre }}</td><td>{{ item.cantidad }}</td><td class="text-right">{{ soles(importeItem(item)) }}</td></tr>
+                        }</tbody>
+                    </table>
+                </div>
+                @if(abonoGuardado) {
+                    <div class="mensaje-success" role="status">Abono de {{ soles(importeGuardado) }} registrado correctamente.</div>
+                    @if(ventaPagada) {
+                        <p><strong>PAGADO AL 100 %.</strong> Puedes registrar la entrega ahora o salir. No se realizará otro cobro.</p>
+                    } @else { <p>El saldo pendiente se conserva. Puedes registrar otro abono posteriormente.</p> }
+                    <div class="actions">
+                        <button mat-stroked-button type="button" [disabled]="busy" (click)="cancelarAbono()">Salir</button>
+                        @if(ventaPagada && puedeEntregar) {
+                            <button mat-flat-button class="primary" type="button" [disabled]="busy" (click)="abrirConfirmacion()">Registrar entrega</button>
+                        }
+                    </div>
+                } @else {
+                <div class="form-grid">
+
+                    <mat-form-field appearance="outline">
+
+                        <mat-label>Monto del abono S/</mat-label>
+
+                        <input
+                            matInput
+                            type="number"
+                            [(ngModel)]="abono.monto"
+                            min="0.01"
+                            [max]="saldo"
+                            step="0.01"
+                            [disabled]="busy">
+
+                    </mat-form-field>
+
+
+                    <mat-form-field appearance="outline">
+
+                        <mat-label>Medio de pago</mat-label>
+
+                        <mat-select
+                            [(ngModel)]="abono.medio"
+                            [disabled]="busy">
+
+                            @for(m of mediosPago; track m) {
+
+                                <mat-option [value]="m">
+
+                                    {{ m }}
+
+                                </mat-option>
+
+                            }
+
+                        </mat-select>
+
+                    </mat-form-field>
+
+
+                    <mat-form-field
+                        appearance="outline"
+                        class="campo-completo">
+
+                        <mat-label>
+
+                            Número de operación
+
+                        </mat-label>
+
+                        <input
+                            matInput
+                            [(ngModel)]="abono.operacion"
+                            maxlength="100"
+                            [disabled]="busy">
+
+                    </mat-form-field>
+
+                </div>
+
+
+                <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="busy"
+                    (click)="completarSaldo()">
+
+                    Abonar saldo completo
+
+                </button>
+
+
+                <div class="resumen-fila nuevo-saldo">
+
+                    <span>Saldo después del abono</span>
+
+                    <strong>
+
+                        {{ soles(saldoDespuesAbono) }}
+
+                    </strong>
+
+                </div>
+
+
+
+                    @if(requiereCierre) { <p>Este abono completará el 100 % del pago. La entrega podrá registrarse después.</p> }
+                    <div class="actions">
+                        <button mat-stroked-button type="button" [disabled]="busy" (click)="cancelarAbono()">Cancelar</button>
+                        <button mat-flat-button class="primary" type="button" [disabled]="busy || !abonoValido" (click)="guardarAbono()">{{ busy ? 'Registrando...' : 'Confirmar abono' }}</button>
+                    </div>
+                }
+            }
+        </div>
+    </div>
 }

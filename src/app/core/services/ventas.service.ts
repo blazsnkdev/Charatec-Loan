@@ -715,6 +715,21 @@ export class VentasService {
     // REGISTRAR ABONO CON NUMEROS DE SERIE
     // ==========================================
 
+    async registrarAbonoSinEntrega(
+        ventaId: string, monto: number, medio: MedioPago,
+        operacion: string, saldoEsperado: number
+    ): Promise<string> {
+        const { data, error } = await this.c.rpc('registrar_abono_venta_sin_entrega', {
+            p_venta_id: ventaId,
+            p_monto: monto,
+            p_medio: medio,
+            p_operacion: operacion.trim() || null,
+            p_saldo_esperado: saldoEsperado
+        });
+        if (error) throw error;
+        return data as string;
+    }
+
     async registrarAbonoConSeries(
 
         ventaId: string,

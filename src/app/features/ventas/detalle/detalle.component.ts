@@ -8,6 +8,7 @@ import {
     ChangeDetectorRef
 } from '@angular/core';
 
+import { A11yModule } from '@angular/cdk/a11y';
 import { FormsModule } from '@angular/forms';
 
 import {
@@ -53,6 +54,7 @@ import {
 
     imports: [
         FormsModule,
+        A11yModule,
         RouterLink,
         MatButtonModule,
         MatFormFieldModule,
@@ -100,6 +102,20 @@ export class DetalleComponent implements OnInit {
     mensaje = '';
 
     mostrarAbono = false;
+    abonoGuardado = false;
+    abonoPorVerificar = false;
+    importeGuardado = 0;
+    indiceSerie = 0;
+
+    get filaSerieActual(): VentaSerieInput | undefined {
+        return this.filasSeries[this.indiceSerie];
+    }
+
+    moverSerie(delta: number): void {
+        if (this.busy) return;
+        this.indiceSerie = Math.max(0, Math.min(this.filasSeries.length - 1, this.indiceSerie + delta));
+    }
+
 
     mostrarConfirmacion = false;
 
@@ -418,7 +434,7 @@ export class DetalleComponent implements OnInit {
 
     get puedeAbonar(): boolean {
 
-        return !!this.venta &&
+        return !!this.venta && !this.abonoPorVerificar &&
 
             this.venta.estado_entrega !== 'CANCELADO' &&
 
@@ -429,7 +445,7 @@ export class DetalleComponent implements OnInit {
 
 get puedeEntregar(): boolean {
 
-    return this.venta?.estado_entrega === 'PENDIENTE' &&
+    return !this.abonoPorVerificar && this.venta?.estado_entrega === 'PENDIENTE' &&
         (!this.esCanalDirecto || this.saldo === 0);
 
 }
@@ -575,69 +591,6 @@ get requiereCierre(): boolean {
     // VALIDAR DATOS DE CIERRE
     // ==========================================
 
-    private validarCierre(): string | null {
-
-        if (!this.requiereCierre) return null;
-
-
-        const metodo = this.cierre.metodo_entrega;
-
-        const agencia = this.cierre.agencia_envio;
-
-        const otra =
-            this.cierre.agencia_otra.trim();
-
-
-
-        // METODO DE ENTREGA
-
-        const metodos: readonly string[] =
-            METODOS_ENTREGA;
-
-        if (!metodos.includes(metodo)) {
-
-            return 'Selecciona el método de entrega.';
-
-        }
-
-
-        // AGENCIA DE TRANSPORTE
-
-        if (metodo === 'AGENCIA') {
-
-            const agencias: readonly string[] =
-                AGENCIAS_ENVIO;
-
-            if (!agencias.includes(agencia)) {
-
-                return 'Selecciona la agencia de transporte.';
-
-            }
-
-            if (agencia === 'OTROS') {
-
-                if (!otra) {
-
-                    return 'Ingresa el nombre de la agencia.';
-
-                }
-
-                if (otra.length > 150) {
-
-                    return 'El nombre de la agencia no debe superar los 150 caracteres.';
-
-                }
-
-            }
-
-        }
-
-
-        return this.errorSeries;
-
-    }
-
-
     get necesitaMetodoEntrega(): boolean {
 
     return this.esCanalDirecto &&
@@ -660,13 +613,6 @@ get requiereCierre(): boolean {
         return null;
     }
 
-    get cierreValido(): boolean {
-
-        return this.validarCierre() === null;
-
-    }
-
-
     // ==========================================
     // ABRIR FORMULARIO DE ABONO
     // ==========================================
@@ -679,7 +625,10 @@ get requiereCierre(): boolean {
 
         this.mensaje = '';
 
-        if (!this.prepararFilasSeries()) return;
+        this.filasSeries = [];
+        this.abonoGuardado = false;
+        this.abonoPorVerificar = false;
+        this.importeGuardado = 0;
         this.mostrarConfirmacion = false;
         this.mostrarAbono = true;
 
@@ -700,9 +649,10 @@ get requiereCierre(): boolean {
 
     cancelarAbono(): void {
 
-        if (this.busy) return;
+        if (this.busy || this.abonoPorVerificar) return;
 
         this.mostrarAbono = false;
+        this.abonoGuardado = false;
         this.filasSeries = [];
 
         this.error = '';
@@ -764,144 +714,57 @@ get requiereCierre(): boolean {
     // ==========================================
 
     async guardarAbono(): Promise<void> {
-
-        if (
-
-            !this.venta ||
-
-            this.busy ||
-
-            !this.puedeAbonar
-
-        ) return;
+        if (!this.venta || this.busy || !this.mostrarAbono || this.abonoGuardado ||
+            this.abonoPorVerificar || !this.puedeAbonar || !this.abonoValido) return;
 
         this.error = '';
-
         this.mensaje = '';
-
-
-        // VALIDAR MONTO
-
-        if (!this.abonoValido) {
-
-            this.error =
-                'El monto debe ser mayor a cero y no superar el saldo pendiente.';
-
-            return;
-
-        }
-
-
-        // VALIDAR DATOS DE CIERRE
-
-        const errorCierre = this.validarCierre();
-
-        if (errorCierre) {
-
-            this.error = errorCierre;
-
-            return;
-
-        }
-
-
-        // IDENTIFICAR SI COMPLETA EL PAGO
-
-        const esCierre = this.requiereCierre;
-
-
-        // PREPARAR DATOS DE CIERRE
-
-        const datosCierre: CierreVentaInput | null =
-            esCierre
-
-                ? {
-
-                    metodo_entrega:
-                        this.cierre.metodo_entrega,
-
-                    agencia_envio:
-                        this.cierre.metodo_entrega === 'AGENCIA'
-                            ? this.cierre.agencia_envio
-                            : '',
-
-                    agencia_otra:
-                        this.cierre.metodo_entrega === 'AGENCIA' &&
-                        this.cierre.agencia_envio === 'OTROS'
-
-                            ? this.cierre.agencia_otra.trim()
-
-                            : '',
-
-                    observaciones_cierre: '',
-                    series: this.filasSeries.map(f => ({
-                        ...f, serie: normalizarSerie(f.serie)
-                    }))
-
-                }
-
-                : null;
-
-
+        const id = this.venta.id;
+        const monto = Math.round(Number(this.abono.monto) * 100) / 100;
+        const saldoEsperado = this.saldo;
         this.busy = true;
-
         try {
-
-            await this.servicio.registrarAbonoConSeries(
-
-                this.venta.id,
-
-                Math.round(
-                    Number(this.abono.monto) * 100
-                ) / 100,
-
-                this.abono.medio,
-
-                this.abono.operacion.trim(),
-
-                datosCierre
-
-            );
-
+            if (this.esCanalDirecto) {
+                await this.servicio.registrarAbonoSinEntrega(
+                    id, monto, this.abono.medio, this.abono.operacion.trim(), saldoEsperado);
+            } else {
+                await this.servicio.registrarAbonoConSeries(
+                    id, monto, this.abono.medio, this.abono.operacion.trim(), null);
+            }
+            this.abonoGuardado = true;
+            this.importeGuardado = monto;
+            this.mensaje = 'Abono registrado correctamente.';
+            this.venta = await this.servicio.detalle(id);
         } catch (e) {
-
-            this.error =
-                (e as { message?: string }).message ||
-                'No fue posible registrar el abono.';
-
+            // Si la respuesta o la recarga falla, no permitir un segundo cobro
+            // hasta consultar nuevamente el historial persistido.
+            this.abonoPorVerificar = true;
+            this.error = ((e as { message?: string }).message || 'No fue posible completar la consulta.') +
+                ' Actualiza y verifica el historial antes de registrar otro abono.';
+        } finally {
             this.busy = false;
-
             this.cdr.markForCheck();
-
-            return;
-
         }
+    }
 
-
-        // LIMPIAR FORMULARIO
-
-        this.mostrarAbono = false;
-
-        this.reiniciarCierre();
-
-
-        // MENSAJE DE CONFIRMACION
-
-        this.mensaje = esCierre
-
-            ? 'Pago completado al 100 %. Cierre de venta registrado correctamente.'
-
-            : 'Abono registrado correctamente.';
-
-
-        // ACTUALIZAR INFORMACION
-
-        await this.cargar();
-
-        this.busy = false;
-
-        this.cdr.markForCheck();
-
+    async verificarAbono(): Promise<void> {
+        if (this.busy || !this.abonoPorVerificar || !this.venta) return;
+        this.busy = true;
+        try {
+            this.venta = await this.servicio.detalle(this.venta.id);
+            this.abonoPorVerificar = false;
+            this.error = '';
+            if (!this.abonoGuardado) {
+                // Resultado incierto: no afirmar que el pago se guardó.
+                this.mostrarAbono = false;
+                this.mensaje = 'Datos actualizados. Revisa el historial de abonos antes de continuar.';
+            }
+        } catch (e) {
+            this.error = (e as { message?: string }).message || 'No fue posible actualizar la venta.';
+        } finally {
+            this.busy = false;
+            this.cdr.markForCheck();
+        }
     }
 
 
@@ -916,6 +779,8 @@ get requiereCierre(): boolean {
         this.error = '';
 
         if (!this.prepararFilasSeries()) return;
+        this.indiceSerie = 0;
+        this.abonoGuardado = false;
         this.mostrarAbono = false;
         this.reiniciarCierre();
         this.mostrarConfirmacion = true;
