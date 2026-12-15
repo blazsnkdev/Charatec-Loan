@@ -219,7 +219,7 @@
                 </div>
 
 
-                @if(v.canal === 'TIKTOK') {
+                @if(esCanalDirecto && v.canal_whatsapp) {
 
                     <div class="dato">
 
@@ -958,7 +958,7 @@
         <h2>05 / Observaciones y entrega</h2>
 
         <!-- DATOS DE CIERRE REGISTRADOS -->
-        @if(esTikTok && cierreRegistrado) {
+        @if(esCanalDirecto && cierreRegistrado) {
             <div class="cierre-venta-registrado">
                 <h3>Datos de cierre de venta</h3>
                 <div class="datos-grid">

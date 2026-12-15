@@ -346,6 +346,12 @@ export class DetalleComponent implements OnInit {
         return this.venta?.canal === 'TIKTOK';
 
     }
+    get esCanalDirecto(): boolean {
+
+    return this.venta?.canal === 'TIKTOK' ||
+        this.venta?.canal === 'PAGINA WEB';
+
+}
 
 
     get total(): number {
@@ -421,12 +427,12 @@ export class DetalleComponent implements OnInit {
     }
 
 
-    get puedeEntregar(): boolean {
+get puedeEntregar(): boolean {
 
-        return this.venta?.estado_entrega === 'PENDIENTE' &&
-            (!this.esTikTok || this.saldo === 0);
+    return this.venta?.estado_entrega === 'PENDIENTE' &&
+        (!this.esCanalDirecto || this.saldo === 0);
 
-    }
+}
 
 
     // ==========================================
@@ -454,31 +460,25 @@ export class DetalleComponent implements OnInit {
 
     }
 
+get requiereCierre(): boolean {
 
-    // ==========================================
-    // DETECTAR ULTIMO ABONO DE TIKTOK
-    // ==========================================
+    return (
 
-    get requiereCierre(): boolean {
+        this.esCanalDirecto &&
 
-        return (
+        this.puedeAbonar &&
 
-            this.esTikTok &&
+        this.abonoValido &&
 
-            this.puedeAbonar &&
+        Math.round(
+            Number(this.abono.monto) * 100
+        ) === Math.round(
+            this.saldo * 100
+        )
 
-            this.abonoValido &&
+    );
 
-            Math.round(
-                Number(this.abono.monto) * 100
-            ) === Math.round(
-                this.saldo * 100
-            )
-
-        );
-
-    }
-
+}
 
     // ==========================================
     // REINICIAR FORMULARIO DE CIERRE
@@ -639,8 +639,12 @@ export class DetalleComponent implements OnInit {
 
 
     get necesitaMetodoEntrega(): boolean {
-        return this.esTikTok && this.puedeEntregar && !this.venta?.metodo_entrega;
-    }
+
+    return this.esCanalDirecto &&
+        this.puedeEntregar &&
+        !this.venta?.metodo_entrega;
+
+}
 
     get errorMetodoEntrega(): string | null {
         if (!this.necesitaMetodoEntrega) return null;

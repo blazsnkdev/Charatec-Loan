@@ -57,103 +57,78 @@
 
             </mat-form-field>
 
+<!-- TIPO -->
 
-            <!-- TIPO -->
+<mat-form-field appearance="outline">
 
-            <mat-form-field appearance="outline">
+    <mat-label>Tipo de operación</mat-label>
 
-                <mat-label>Tipo de operación</mat-label>
+    <mat-select
+        name="tipo"
+        [ngModel]="form.tipo"
+        (ngModelChange)="cambiarTipo($event)"
+        [disabled]="busy">
 
-                <mat-select name="tipo" [ngModel]="form.tipo" (ngModelChange)="cambiarTipo($event)"
-                    [disabled]="!esTikTok">
+        <mat-option value="VENTA">
+            VENTA
+        </mat-option>
 
-                    <mat-option value="VENTA">
-                        VENTA
-                    </mat-option>
+        <mat-option value="SEPARACION">
+            SEPARACIÓN
+        </mat-option>
 
-                    @if(esTikTok) {
+    </mat-select>
 
-                    <mat-option value="SEPARACION">
-                        SEPARACIÓN
-                    </mat-option>
-
-                    }
-
-                </mat-select>
-
-            </mat-form-field>
+</mat-form-field>
 
 
-            <!-- RESPONSABLE -->
+<!-- RESPONSABLE -->
 
-            <mat-form-field appearance="outline">
+<mat-form-field appearance="outline">
 
-                <mat-label>Responsable de venta</mat-label>
+    <mat-label>Responsable de venta</mat-label>
 
-                <mat-select name="responsable" [(ngModel)]="form.responsable" required>
+    <mat-select
+        name="responsable"
+        [(ngModel)]="form.responsable"
+        required>
 
-                    @if(esTikTok) {
+        @for(r of responsablesDisponibles; track r) {
 
-                    @for(r of responsablesTikTok; track r) {
+            <mat-option [value]="r">
 
-                    <mat-option [value]="r">
-                        {{ r }}
-                    </mat-option>
+                {{ r }}
 
-                    }
+            </mat-option>
 
-                    } @else {
+        }
 
-                    @for(e of empresas; track e) {
+    </mat-select>
 
-                    <mat-option [value]="e">
-                        {{ e }}
-                    </mat-option>
+</mat-form-field>
 
-                    }
+<!-- CANAL DE WHATSAPP -->
 
-                    }
+<mat-form-field appearance="outline">
 
-                </mat-select>
+    <mat-label>Canal de WhatsApp</mat-label>
 
-            </mat-form-field>
+    <mat-select
+        name="canal_whatsapp"
+        [(ngModel)]="form.canal_whatsapp"
+        required>
 
+        @for(e of empresas; track e) {
 
-            <!-- WHATSAPP O NUMERO DE ORDEN -->
+            <mat-option [value]="e">
+                {{ e }}
+            </mat-option>
 
-            @if(esTikTok) {
+        }
 
-            <mat-form-field appearance="outline">
+    </mat-select>
 
-                <mat-label>Canal de WhatsApp</mat-label>
-
-                <mat-select name="canal_whatsapp" [(ngModel)]="form.canal_whatsapp" required>
-
-                    @for(e of empresas; track e) {
-
-                    <mat-option [value]="e">
-                        {{ e }}
-                    </mat-option>
-
-                    }
-
-                </mat-select>
-
-            </mat-form-field>
-
-            } @else {
-
-            <mat-form-field appearance="outline">
-
-                <mat-label>Número de orden</mat-label>
-
-                <input matInput name="numero_orden" [(ngModel)]="form.numero_orden" maxlength="100" required>
-
-            </mat-form-field>
-
-            }
-
-
+</mat-form-field>
             <!-- FECHAS Y PLAZO AUTOMATICO -->
 
             <div class="fecha-columna">

@@ -12,7 +12,19 @@ export const EMPRESAS_VENTA = [
 ] as const;
 
 export const RESPONSABLES_TIKTOK = [
-    'YONNIE'
+
+    'YONI',
+    'CRISTINA',
+    'SOPHIA',
+    'KAROLAY'
+
+] as const;
+
+
+export const RESPONSABLES_WEB = [
+
+    'YONI'
+
 ] as const;
 
 export const TIPOS_VENTA = [

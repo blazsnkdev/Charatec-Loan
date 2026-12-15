@@ -6,9 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import {
-    ProductoAutocompleteComponent
-} from '../../../shared/component/producto-autocomplete/producto-autocomplete.component';
+import { ProductoAutocompleteComponent } from '../../../shared/component/producto-autocomplete/producto-autocomplete.component';
 
 import {
     CANALES_VENTA,
@@ -29,6 +27,7 @@ import {
     MetodoEntrega,
     AgenciaEnvio,
     CierreVentaInput,
+    RESPONSABLES_WEB,
     NuevaVentaSerieInput,
     normalizarSerie,
 } from '../../../core/models/venta.model';
@@ -67,6 +66,16 @@ export class RegistroComponent {
     readonly empresas = EMPRESAS_VENTA;
 
     readonly responsablesTikTok = RESPONSABLES_TIKTOK;
+    readonly responsablesWeb = RESPONSABLES_WEB;
+
+
+get responsablesDisponibles(): readonly string[] {
+
+    return this.esTikTok
+        ? this.responsablesTikTok
+        : this.responsablesWeb;
+
+}
 
     readonly documentos = TIPOS_DOCUMENTO;
 
@@ -150,12 +159,12 @@ export class RegistroComponent {
         }));
     }
 
-    get requiereCierre(): boolean {
+get requiereCierre(): boolean {
 
-        return this.esTikTok &&
-            this.form.tipo === 'VENTA';
+    return this.esCanalDirecto &&
+        this.form.tipo === 'VENTA';
 
-    }
+}
 
     get montoPagado(): number {
 
@@ -261,7 +270,7 @@ export class RegistroComponent {
 
         tipo: 'VENTA',
 
-        responsable: 'YONNIE',
+        responsable: 'YONI',
 
         numero_orden: '',
 
@@ -305,72 +314,75 @@ export class RegistroComponent {
         return this.form.canal === 'TIKTOK';
 
     }
+    get esCanalDirecto(): boolean {
+
+    return this.form.canal === 'TIKTOK' ||
+        this.form.canal === 'PAGINA WEB';
+
+}
 
 
-    get esSeparacion(): boolean {
+get esSeparacion(): boolean {
 
-        return this.esTikTok &&
-            this.form.tipo === 'SEPARACION';
+    return this.esCanalDirecto &&
+        this.form.tipo === 'SEPARACION';
 
-    }
+}
 
 
     // ==========================================
     // CAMBIO DE CANAL
     // ==========================================
+cambiarCanal(canal: CanalVenta): void {
 
-    cambiarCanal(canal: CanalVenta): void {
+    if (this.busy) return;
 
-        if (canal === 'SAGA FALABELLA') return;
+    if (
+        canal !== 'TIKTOK' &&
+        canal !== 'PAGINA WEB'
+    ) return;
 
-        this.form.canal = canal;
+    this.form.canal = canal;
 
-        this.form.numero_orden = '';
+    this.form.numero_orden = '';
 
-        this.form.canal_whatsapp = '';
+    this.form.canal_whatsapp = '';
 
-        this.form.monto_separacion = 0;
+    this.form.monto_separacion = 0;
 
-        this.form.numero_operacion = '';
+    this.form.numero_operacion = '';
 
-        this.form.tipo = 'VENTA';
+    this.form.tipo = 'VENTA';
 
-        this.reiniciarCierre();
+    this.form.responsable = 'YONI';
 
-        if (canal === 'TIKTOK') {
+    this.reiniciarCierre();
 
-            this.form.responsable = 'YONNIE';
-
-        } else {
-
-            this.form.responsable = '';
-
-        }
-
-    }
+}
 
 
     // ==========================================
     // CAMBIO DE TIPO DE OPERACION
     // ==========================================
+cambiarTipo(tipo: TipoVenta): void {
 
-    cambiarTipo(tipo: TipoVenta): void {
+    if (this.busy) return;
 
-        this.form.tipo = this.esTikTok
-            ? tipo
-            : 'VENTA';
+    this.form.tipo = this.esCanalDirecto
+        ? tipo
+        : 'VENTA';
 
-        this.reiniciarCierre();
+    this.reiniciarCierre();
 
-        if (!this.esSeparacion) {
+    if (!this.esSeparacion) {
 
-            this.form.monto_separacion = 0;
+        this.form.monto_separacion = 0;
 
-            this.form.numero_operacion = '';
-
-        }
+        this.form.numero_operacion = '';
 
     }
+
+}
 
 
     // ==========================================
@@ -620,17 +632,13 @@ export class RegistroComponent {
 
         }
 
-        if (this.esTikTok && !f.canal_whatsapp) {
+if (this.esCanalDirecto && !f.canal_whatsapp) {
 
-            return 'Selecciona el canal de WhatsApp.';
+    return 'Selecciona el canal de WhatsApp.';
 
-        }
+}
 
-        if (!this.esTikTok && !f.numero_orden.trim()) {
 
-            return 'Ingresa el número de orden.';
-
-        }
 
         if (!this.esRuc) {
 
@@ -777,17 +785,11 @@ export class RegistroComponent {
 
                 celular: f.celular.trim(),
 
-                numero_orden: this.esTikTok
-                    ? ''
-                    : f.numero_orden.trim(),
+numero_orden: '',
 
-                canal_whatsapp: this.esTikTok
-                    ? f.canal_whatsapp
-                    : '',
+canal_whatsapp: f.canal_whatsapp,
 
-                responsable: this.esTikTok
-                    ? 'YONNIE'
-                    : f.responsable,
+responsable: f.responsable,
 
                 monto_separacion: this.esSeparacion
                     ? this.montoSeparado
