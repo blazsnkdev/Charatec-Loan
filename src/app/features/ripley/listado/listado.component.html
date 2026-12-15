@@ -126,9 +126,6 @@
 </section>
 
 
-<!-- ==========================================
-     FILTROS DE BUSQUEDA
-========================================== -->
 
 <section class="island">
 
@@ -138,10 +135,12 @@
 
             <h2>Filtros de búsqueda</h2>
 
-
         </div>
 
-        <button mat-stroked-button type="button" (click)="limpiarFiltros()"
+        <button
+            mat-stroked-button
+            type="button"
+            (click)="limpiarFiltros()"
             [disabled]="ocupado">
 
             Limpiar filtros
@@ -154,24 +153,26 @@
     <div class="filtros-grid">
 
 
-        <!-- ESTADO DEL PEDIDO -->
+        <!-- 01 / ESTADO DEL PEDIDO -->
 
         <mat-form-field appearance="outline">
 
             <mat-label>Estado del pedido</mat-label>
 
-            <mat-select [(ngModel)]="filtros.estado" (selectionChange)="aplicarFiltros()"
+            <mat-select
+                [(ngModel)]="filtros.estado"
+                (selectionChange)="aplicarFiltros()"
                 [disabled]="ocupado">
 
                 @for(estado of estados; track estado) {
 
-                <mat-option [value]="estado">
+                    <mat-option [value]="estado">
 
-                    {{ estado === 'TODOS'
-                    ? 'TODOS LOS ESTADOS'
-                    : estado }}
+                        {{ estado === 'TODOS'
+                            ? 'TODOS LOS ESTADOS'
+                            : estado }}
 
-                </mat-option>
+                    </mat-option>
 
                 }
 
@@ -180,22 +181,24 @@
         </mat-form-field>
 
 
-        <!-- FECHA DE ENVIO PROMETIDO -->
+        <!-- 02 / TIPO DE FECHA -->
 
         <mat-form-field appearance="outline">
 
-            <mat-label>Fecha de envío</mat-label>
+            <mat-label>Filtrar por fecha</mat-label>
 
-            <mat-select [(ngModel)]="filtros.fecha" (selectionChange)="cambiarPeriodoEnvio()"
+            <mat-select
+                [(ngModel)]="filtros.tipoFecha"
+                (selectionChange)="cambiarTipoFecha()"
                 [disabled]="ocupado">
 
-                @for(periodo of periodos; track periodo.valor) {
+                @for(tipo of tiposFecha; track tipo.valor) {
 
-                <mat-option [value]="periodo.valor">
+                    <mat-option [value]="tipo.valor">
 
-                    {{ periodo.nombre }}
+                        {{ tipo.nombre }}
 
-                </mat-option>
+                    </mat-option>
 
                 }
 
@@ -204,17 +207,53 @@
         </mat-form-field>
 
 
-        <!-- BUSCADOR -->
+        <!-- 03 / PERIODO -->
 
-        <mat-form-field appearance="outline" class="buscador">
+        <mat-form-field appearance="outline">
+
+            <mat-label>Periodo</mat-label>
+
+            <mat-select
+                [(ngModel)]="filtros.periodo"
+                (selectionChange)="cambiarPeriodo()"
+                [disabled]="ocupado">
+
+                @for(p of periodos; track p.valor) {
+
+                    <mat-option [value]="p.valor">
+
+                        {{ p.nombre }}
+
+                    </mat-option>
+
+                }
+
+            </mat-select>
+
+        </mat-form-field>
+
+
+        <!-- 04 / BUSCADOR -->
+
+        <mat-form-field
+            appearance="outline"
+            class="buscador">
 
             <mat-label>Buscar pedido</mat-label>
 
-            <input matInput [(ngModel)]="filtros.buscar" (keyup.enter)="aplicarFiltros()"
-                placeholder="SKU, pedido, artículo, serie, cliente o documento"
-                [disabled]="ocupado" />
+            <input
+                matInput
+                [(ngModel)]="filtros.buscar"
+                (keyup.enter)="aplicarFiltros()"
+                placeholder="SKU, pedido o artículo"
+                [disabled]="ocupado">
 
-            <button mat-icon-button matSuffix type="button" aria-label="Buscar pedidos" (click)="aplicarFiltros()"
+            <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                aria-label="Buscar pedidos"
+                (click)="aplicarFiltros()"
                 [disabled]="ocupado">
 
                 <mat-icon>search</mat-icon>
@@ -223,134 +262,128 @@
 
         </mat-form-field>
 
-    </div>
 
-
-    <div class="filtros-compra-grid">
-
+        <!-- 05 / ORDEN DE FECHA -->
 
         <mat-form-field appearance="outline">
 
-            <mat-label>Periodo de venta</mat-label>
+            <mat-label>Orden de fecha</mat-label>
 
-            <mat-select [(ngModel)]="filtros.periodoCompra" (selectionChange)="cambiarPeriodoCompra()"
+            <mat-select
+                [(ngModel)]="filtros.ordenCompra"
+                (selectionChange)="aplicarFiltros()"
                 [disabled]="ocupado">
 
-                @for(p of periodosCompra; track p.valor) {
+                <mat-option value="DESC">
 
-                <mat-option [value]="p.valor">
-
-                    {{ p.nombre }}
+                    DESCENDENTE
 
                 </mat-option>
 
-                }
+                <mat-option value="ASC">
+
+                    ASCENDENTE
+
+                </mat-option>
 
             </mat-select>
 
         </mat-form-field>
 
 
-        <!-- MES ESPECIFICO -->
+        <!-- 06 Y 07 / MES ESPECIFICO -->
 
-        @if(filtros.periodoCompra === 'MES_ESPECIFICO') {
+        @if(filtros.periodo === 'MES_ESPECIFICO') {
 
-        <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline">
 
-            <mat-label>Mes de venta</mat-label>
+                <mat-label>Mes</mat-label>
 
-            <mat-select [(ngModel)]="filtros.mes" (selectionChange)="aplicarFiltros()" [disabled]="ocupado">
+                <mat-select
+                    [(ngModel)]="filtros.mes"
+                    (selectionChange)="aplicarFiltros()"
+                    [disabled]="ocupado">
 
-                @for(m of meses; track m.valor) {
+                    @for(m of meses; track m.valor) {
 
-                <mat-option [value]="m.valor">
+                        <mat-option [value]="m.valor">
 
-                    {{ m.nombre }}
+                            {{ m.nombre }}
 
-                </mat-option>
+                        </mat-option>
 
-                }
+                    }
 
-            </mat-select>
+                </mat-select>
 
-        </mat-form-field>
+            </mat-form-field>
 
 
-        <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline">
 
-            <mat-label>Año de venta</mat-label>
+                <mat-label>Año</mat-label>
 
-            <mat-select [(ngModel)]="filtros.anio" (selectionChange)="aplicarFiltros()" [disabled]="ocupado">
+                <mat-select
+                    [(ngModel)]="filtros.anio"
+                    (selectionChange)="aplicarFiltros()"
+                    [disabled]="ocupado">
 
-                @for(a of anios; track a) {
+                    @for(a of anios; track a) {
 
-                <mat-option [value]="a">
+                        <mat-option [value]="a">
 
-                    {{ a }}
+                            {{ a }}
 
-                </mat-option>
+                        </mat-option>
 
-                }
+                    }
 
-            </mat-select>
+                </mat-select>
 
-        </mat-form-field>
+            </mat-form-field>
 
         }
 
 
-        <!-- RANGO PERSONALIZADO -->
+        <!-- 06 Y 07 / RANGO DE FECHAS -->
 
-        @if(filtros.periodoCompra === 'PERSONALIZADO') {
+        @if(filtros.periodo === 'PERSONALIZADO') {
 
-        <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline">
 
-            <mat-label>Fecha de venta desde</mat-label>
+                <mat-label>Fecha desde</mat-label>
 
-            <input matInput type="date" [(ngModel)]="filtros.desde" (change)="cambiarRangoCompra()"
-                [disabled]="ocupado">
+                <input
+                    matInput
+                    type="date"
+                    [(ngModel)]="filtros.desde"
+                    [max]="filtros.hasta || ''"
+                    (change)="cambiarRangoFechas()"
+                    [disabled]="ocupado">
 
-        </mat-form-field>
+            </mat-form-field>
 
 
-        <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline">
 
-            <mat-label>Fecha de venta hasta</mat-label>
+                <mat-label>Fecha hasta</mat-label>
 
-            <input matInput type="date" [(ngModel)]="filtros.hasta" [min]="filtros.desde || ''"
-                (change)="cambiarRangoCompra()" [disabled]="ocupado">
+                <input
+                    matInput
+                    type="date"
+                    [(ngModel)]="filtros.hasta"
+                    [min]="filtros.desde || ''"
+                    (change)="cambiarRangoFechas()"
+                    [disabled]="ocupado">
 
-        </mat-form-field>
+            </mat-form-field>
 
         }
-        <!-- ORDEN POR FECHA DE COMPRA -->
-
-<mat-form-field appearance="outline">
-
-    <mat-label>Orden de compra</mat-label>
-
-    <mat-select
-        [(ngModel)]="filtros.ordenCompra"
-        (selectionChange)="aplicarFiltros()"
-        [disabled]="ocupado">
-
-        <mat-option value="DESC">
-            DESCENDENTE
-        </mat-option>
-
-        <mat-option value="ASC">
-            ASCENDENTE
-        </mat-option>
-
-    </mat-select>
-
-</mat-form-field>
-
-
 
     </div>
 
 </section>
+
 
 
 <!-- ==========================================

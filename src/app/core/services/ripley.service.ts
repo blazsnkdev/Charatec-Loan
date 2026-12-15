@@ -1,16 +1,14 @@
 import { inject, Injectable } from '@angular/core';
-
 import { SupabaseService } from './supabase.service';
-
 import {
     filtrosIniciales,
     obtenerRango,
     fechaActualPeru
 } from '../models/reporte.model';
-
 import {
     PedidoMarketplace,
     FiltrosMarketplace,
+    FiltrosRipley,
     ResultadoMarketplace,
     EntregaMarketplaceInput,
     IndicadoresMarketplace,
@@ -18,7 +16,6 @@ import {
     normalizarSerie,
     serieValida
 } from '../models/marketplace.model';
-
 
 @Injectable({
     providedIn: 'root'
@@ -30,14 +27,9 @@ export class RipleyService {
     // CONFIGURACION
     // ==========================================
 
-    private readonly c =
-        inject(SupabaseService).client;
-
-    private readonly tabla =
-        'marketplace_pedidos';
-
+    private readonly c = inject(SupabaseService).client;
+    private readonly tabla = 'marketplace_pedidos';
     readonly empresa = 'CHARATEC' as const;
-
     readonly canal = 'RIPLEY' as const;
 
 
@@ -143,7 +135,133 @@ const { data, error } = await this.c.rpc(
 
     }
 
+// ==========================================
+// LISTAR PEDIDOS RIPLEY CON FILTROS DINAMICOS
+// ==========================================
 
+async listarFiltrado(
+
+    filtros: FiltrosRipley,
+
+    pagina: number,
+
+    limite: number
+
+): Promise<ResultadoMarketplace> {
+
+    this.validarEmpresa(filtros.empresa);
+
+
+    // VALIDAR PAGINACION
+
+    if (
+
+        !Number.isInteger(pagina) ||
+
+        pagina < 0 ||
+
+        !Number.isInteger(limite) ||
+
+        limite < 1 ||
+
+        limite > 100
+
+    ) {
+
+        throw new Error('Paginación inválida.');
+
+    }
+
+
+    // VALIDAR RANGO DE FECHAS
+
+    if (filtros.periodo === 'PERSONALIZADO') {
+
+        if (!filtros.desde || !filtros.hasta) {
+
+            throw new Error(
+                'Completa el rango de fechas.'
+            );
+
+        }
+
+
+        if (filtros.desde > filtros.hasta) {
+
+            throw new Error(
+                'Rango de fechas inválido.'
+            );
+
+        }
+
+    }
+
+
+    // CONSULTAR SUPABASE
+
+    const { data, error } = await this.c.rpc(
+
+        'listar_pedidos_ripley_filtros',
+
+        {
+
+            p_empresa: this.empresa,
+
+            p_estado: filtros.estado || 'TODOS',
+
+            p_tipo_fecha: filtros.tipoFecha,
+
+            p_periodo: filtros.periodo,
+
+            p_buscar: (filtros.buscar || '')
+                .trim()
+                .slice(0, 100),
+
+            p_desde:
+                filtros.periodo === 'PERSONALIZADO'
+                    ? filtros.desde || null
+                    : null,
+
+            p_hasta:
+                filtros.periodo === 'PERSONALIZADO'
+                    ? filtros.hasta || null
+                    : null,
+
+            p_mes: filtros.mes,
+
+            p_anio: filtros.anio,
+
+            p_pagina: pagina,
+
+            p_limite: limite,
+
+            p_orden: filtros.ordenCompra || 'DESC'
+
+        }
+
+    );
+
+
+    if (error) throw error;
+
+
+    // RESULTADO DE LA CONSULTA
+
+    const resultado =
+        data as ResultadoMarketplace | null;
+
+
+    return {
+
+        registros:
+            resultado?.registros ?? [],
+
+        total:
+            Number(resultado?.total ?? 0)
+
+    };
+
+}
     // ==========================================
     // CONSULTAR DETALLE
     // ==========================================

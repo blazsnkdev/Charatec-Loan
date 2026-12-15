@@ -226,6 +226,17 @@ export type FiltrosMercadoLibre = FiltrosMarketplace & {
 
 };
 
+export type TipoFechaRipley = TipoFechaMercadoLibre;
+
+
+export type FiltrosRipley = FiltrosMarketplace & {
+
+    tipoFecha: TipoFechaRipley;
+
+    periodo: PeriodoSellerMarketplace;
+
+};
+
 export interface FiltrosMarketplace {
 
     empresa: string;
@@ -548,11 +559,15 @@ export interface RegistroManualRipleyInput {
 // FILTROS INICIALES RIPLEY
 // ==========================================
 export const filtrosInicialesRipley =
-    (): FiltrosMarketplace => ({
+    (): FiltrosRipley => ({
 
         ...filtrosInicialesMarketplace('CHARATEC'),
 
         fecha: 'TODOS',
+
+        tipoFecha: 'COMPRA',
+
+        periodo: 'TODOS',
 
         ordenCompra: 'DESC'
 
