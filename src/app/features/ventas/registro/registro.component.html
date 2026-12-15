@@ -1,308 +1,303 @@
-<div [attr.inert]="mostrarPago ? '' : null">
-<div class="page-heading">
+<div [attr.inert]="(mostrarPago || mostrarErrores) ? '' : null">
+    <div class="page-heading">
 
-    <div>
+        <div>
 
-        <div class="eyebrow">
-            VENTAS / NUEVO REGISTRO
+            <div class="eyebrow">
+                VENTAS / NUEVO REGISTRO
+            </div>
+
+            <h1>
+                {{ esSeparacion
+                ? 'Registrar separación'
+                : 'Registrar venta' }}
+            </h1>
+
+            <p>
+                Registra las operaciones comerciales de Charatec.
+            </p>
+
         </div>
 
-        <h1>
-            {{ esSeparacion
-            ? 'Registrar separación'
-            : 'Registrar venta' }}
-        </h1>
-
-        <p>
-            Registra las operaciones comerciales de Charatec.
-        </p>
+        <a mat-stroked-button routerLink="/ventas">
+            Volver
+        </a>
 
     </div>
 
-    <a mat-stroked-button routerLink="/ventas">
-        Volver
-    </a>
 
-</div>
+    <form (ngSubmit)="abrirPago()">
 
 
-<form (ngSubmit)="abrirPago()">
-
-
-    <div class="registro-datos-grid">
-    <!-- ======================================
+        <div class="registro-datos-grid">
+            <!-- ======================================
          01 / DATOS COMERCIALES
     ======================================= -->
 
-    <section class="island">
+            <section class="island">
 
-        <h2>01 / Datos comerciales</h2>
+                <h2>01 / Datos comerciales</h2>
 
-        <div class="form-grid">
-
-
-            <!-- CANAL -->
-
-            <mat-form-field appearance="outline">
-
-                <mat-label>Canal de venta</mat-label>
-
-                <mat-select name="canal" [ngModel]="form.canal" (ngModelChange)="cambiarCanal($event)">
-
-                    @for (c of canales; track c) {
-                    <mat-option [value]="c">
-                        {{ c }}
-                    </mat-option>
-                    }
-
-                </mat-select>
-
-            </mat-form-field>
-
-<!-- TIPO -->
-
-<mat-form-field appearance="outline">
-
-    <mat-label>Tipo de operación</mat-label>
-
-    <mat-select
-        name="tipo"
-        [ngModel]="form.tipo"
-        (ngModelChange)="cambiarTipo($event)"
-        [disabled]="busy">
-
-        <mat-option value="VENTA">
-            VENTA
-        </mat-option>
-
-        <mat-option value="SEPARACION">
-            SEPARACIÓN
-        </mat-option>
-
-    </mat-select>
-
-</mat-form-field>
+                <div class="form-grid">
 
 
-<!-- RESPONSABLE -->
+                    <!-- CANAL -->
 
-<mat-form-field appearance="outline">
+                    <mat-form-field appearance="outline">
 
-    <mat-label>Responsable de venta</mat-label>
+                        <mat-label>Canal de venta</mat-label>
 
-    <mat-select
-        name="responsable"
-        [(ngModel)]="form.responsable"
-        required>
+                        <mat-select name="canal" [ngModel]="form.canal" (ngModelChange)="cambiarCanal($event)">
 
-        @for(r of responsablesDisponibles; track r) {
+                            @for (c of canales; track c) {
+                            <mat-option [value]="c">
+                                {{ c }}
+                            </mat-option>
+                            }
 
-            <mat-option [value]="r">
+                        </mat-select>
 
-                {{ r }}
+                    </mat-form-field>
 
-            </mat-option>
+                    <!-- TIPO -->
 
-        }
+                    <mat-form-field appearance="outline">
 
-    </mat-select>
+                        <mat-label>Tipo de operación</mat-label>
 
-</mat-form-field>
+                        <mat-select name="tipo" [ngModel]="form.tipo" (ngModelChange)="cambiarTipo($event)"
+                            [disabled]="busy">
 
-<!-- CANAL DE WHATSAPP -->
+                            <mat-option value="VENTA">
+                                VENTA
+                            </mat-option>
 
-<mat-form-field appearance="outline">
+                            <mat-option value="SEPARACION">
+                                SEPARACIÓN
+                            </mat-option>
 
-    <mat-label>Canal de WhatsApp</mat-label>
+                        </mat-select>
 
-    <mat-select
-        name="canal_whatsapp"
-        [(ngModel)]="form.canal_whatsapp"
-        required>
+                    </mat-form-field>
 
-        @for(e of empresas; track e) {
 
-            <mat-option [value]="e">
-                {{ e }}
-            </mat-option>
+                    <!-- RESPONSABLE -->
 
-        }
+                    <mat-form-field appearance="outline">
 
-    </mat-select>
+                        <mat-label>Responsable de venta</mat-label>
 
-</mat-form-field>
-            <!-- FECHAS Y PLAZO AUTOMATICO -->
+                        <mat-select name="responsable" [(ngModel)]="form.responsable" required>
 
-            <div class="fecha-columna">
-                <div class="fecha-check">
-                    <mat-checkbox name="usarFechaHoy" [ngModel]="usarFechaHoy"
-                        (ngModelChange)="cambiarFechaHoy($event)">
-                        Utilizar la fecha de hoy
-                    </mat-checkbox>
+                            @for(r of responsablesDisponibles; track r) {
+
+                            <mat-option [value]="r">
+
+                                {{ r }}
+
+                            </mat-option>
+
+                            }
+
+                        </mat-select>
+
+                    </mat-form-field>
+
+                    <!-- CANAL DE WHATSAPP -->
+
+                    <mat-form-field appearance="outline">
+
+                        <mat-label>Canal de WhatsApp</mat-label>
+
+                        <mat-select name="canal_whatsapp" [(ngModel)]="form.canal_whatsapp" required>
+
+                            @for(e of empresas; track e) {
+
+                            <mat-option [value]="e">
+                                {{ e }}
+                            </mat-option>
+
+                            }
+
+                        </mat-select>
+
+                    </mat-form-field>
+                    <!-- FECHAS Y PLAZO AUTOMATICO -->
+
+                    <div class="fecha-columna">
+                        <div class="fecha-check">
+                            <mat-checkbox name="usarFechaHoy" [ngModel]="usarFechaHoy"
+                                (ngModelChange)="cambiarFechaHoy($event)">
+                                Utilizar la fecha de hoy
+                            </mat-checkbox>
+                        </div>
+
+                        <mat-form-field appearance="outline">
+                            <mat-label>Fecha de venta</mat-label>
+                            <input matInput type="date" name="fecha_venta" [ngModel]="form.fecha_venta"
+                                (ngModelChange)="cambiarFechaVenta($event)" [max]="hoy" [readonly]="usarFechaHoy"
+                                required>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="fecha-columna">
+                        <div class="fecha-check">
+                            <mat-checkbox name="plazoUnaSemana" [ngModel]="plazoUnaSemana"
+                                (ngModelChange)="cambiarPlazoUnaSemana($event)">
+                                Plazo de entrega: 1 semana
+                            </mat-checkbox>
+                        </div>
+
+                        <mat-form-field appearance="outline">
+                            <mat-label>Fecha límite de entrega</mat-label>
+                            <input matInput type="date" name="fecha_entrega" [(ngModel)]="form.fecha_entrega"
+                                [min]="form.fecha_venta" [readonly]="plazoUnaSemana" required>
+                        </mat-form-field>
+                    </div>
+
                 </div>
 
-                <mat-form-field appearance="outline">
-                    <mat-label>Fecha de venta</mat-label>
-                    <input matInput type="date" name="fecha_venta" [ngModel]="form.fecha_venta"
-                        (ngModelChange)="cambiarFechaVenta($event)" [max]="hoy" [readonly]="usarFechaHoy" required>
-                </mat-form-field>
-            </div>
-
-            <div class="fecha-columna">
-                <div class="fecha-check">
-                    <mat-checkbox name="plazoUnaSemana" [ngModel]="plazoUnaSemana"
-                        (ngModelChange)="cambiarPlazoUnaSemana($event)">
-                        Plazo de entrega: 1 semana
-                    </mat-checkbox>
-                </div>
-
-                <mat-form-field appearance="outline">
-                    <mat-label>Fecha límite de entrega</mat-label>
-                    <input matInput type="date" name="fecha_entrega" [(ngModel)]="form.fecha_entrega"
-                        [min]="form.fecha_venta" [readonly]="plazoUnaSemana" required>
-                </mat-form-field>
-            </div>
-
-        </div>
-
-    </section>
+            </section>
 
 
-    <!-- ======================================
+            <!-- ======================================
          02 / DATOS DEL CLIENTE
     ======================================= -->
 
-    <section class="island">
+            <section class="island">
 
-        <h2>02 / Datos del cliente</h2>
+                <h2>02 / Datos del cliente</h2>
 
-        <div class="form-grid">
+                <div class="form-grid">
 
-            <mat-form-field appearance="outline" [class.campo-razon-social]="esRuc">
+                    <mat-form-field appearance="outline" [class.campo-razon-social]="esRuc">
 
-                <mat-label>
-                    {{ esRuc ? 'Razón social' : 'Nombres completos' }}
-                </mat-label>
+                        <mat-label>
+                            {{ esRuc ? 'Razón social' : 'Nombres completos' }}
+                        </mat-label>
 
-                <input matInput name="nombres" [(ngModel)]="form.nombres" maxlength="100" [required]="!esRuc">
+                        <input matInput name="nombres" [(ngModel)]="form.nombres" maxlength="100" [required]="!esRuc">
 
-            </mat-form-field>
+                    </mat-form-field>
 
-            @if(!esRuc) {
+                    @if(!esRuc) {
 
-            <mat-form-field appearance="outline">
+                    <mat-form-field appearance="outline">
 
-                <mat-label>Apellidos completos</mat-label>
+                        <mat-label>Apellidos completos</mat-label>
 
-                <input matInput name="apellidos" [(ngModel)]="form.apellidos" maxlength="100" required>
+                        <input matInput name="apellidos" [(ngModel)]="form.apellidos" maxlength="100" required>
 
-            </mat-form-field>
-
-            }
-
-            <mat-form-field appearance="outline">
-
-                <mat-label>Tipo de documento</mat-label>
-
-                <mat-select name="tipo_documento" [(ngModel)]="form.tipo_documento"
-                    (selectionChange)="cambiarTipoDocumento()">
-
-                    @for(d of documentos; track d) {
-
-                    <mat-option [value]="d">
-                        {{ d === 'CE'
-                        ? 'CARNÉ DE EXTRANJERÍA'
-                        : d }}
-                    </mat-option>
+                    </mat-form-field>
 
                     }
 
-                </mat-select>
+                    <mat-form-field appearance="outline">
 
-            </mat-form-field>
+                        <mat-label>Tipo de documento</mat-label>
 
+                        <mat-select name="tipo_documento" [(ngModel)]="form.tipo_documento"
+                            (selectionChange)="cambiarTipoDocumento()">
 
-            <mat-form-field appearance="outline">
+                            @for(d of documentos; track d) {
 
-                <mat-label>
-                    {{ esRuc ? 'Número de RUC' : 'Número de documento' }}
-                </mat-label>
+                            <mat-option [value]="d">
+                                {{ d === 'CE'
+                                ? 'CARNÉ DE EXTRANJERÍA'
+                                : d }}
+                            </mat-option>
 
-                <input matInput type="text" name="documento" inputmode="numeric" [ngModel]="form.documento"
-                    (ngModelChange)="limpiarDocumento($event)" [maxlength]="esRuc ? 11 : 8" required>
+                            }
 
-                <mat-hint>
-                    {{ esRuc ? '11 dígitos' : '8 dígitos' }}
-                </mat-hint>
+                        </mat-select>
 
-            </mat-form-field>
-
-
-            <mat-form-field appearance="outline" class="campo-mitad">
-
-                <mat-label>Celular</mat-label>
-
-                <input matInput name="celular" inputmode="numeric" [ngModel]="form.celular"
-                    (ngModelChange)="limpiarCelular($event)" maxlength="9">
-
-            </mat-form-field>
+                    </mat-form-field>
 
 
-            <mat-form-field appearance="outline" class="campo-mitad">
+                    <mat-form-field appearance="outline">
 
-                <mat-label>Correo electrónico</mat-label>
+                        <mat-label>
+                            {{ esRuc ? 'Número de RUC' : 'Número de documento' }}
+                        </mat-label>
 
-                <input matInput type="email" name="correo" [(ngModel)]="form.correo" maxlength="150">
+                        <input matInput type="text" name="documento" inputmode="numeric" [ngModel]="form.documento"
+                            (ngModelChange)="limpiarDocumento($event)" [maxlength]="esRuc ? 11 : 8" required>
 
-            </mat-form-field>
+                        <mat-hint>
+                            {{ esRuc ? '11 dígitos' : '8 dígitos' }}
+                        </mat-hint>
+
+                    </mat-form-field>
+
+
+                    <mat-form-field appearance="outline" class="campo-mitad">
+
+                        <mat-label>Celular</mat-label>
+
+                        <input matInput name="celular" inputmode="numeric" [ngModel]="form.celular"
+                            (ngModelChange)="limpiarCelular($event)" maxlength="9">
+
+                    </mat-form-field>
+
+
+                    <mat-form-field appearance="outline" class="campo-mitad">
+
+                        <mat-label>Correo electrónico</mat-label>
+
+                        <input matInput type="email" name="correo" [(ngModel)]="form.correo" maxlength="150">
+
+                    </mat-form-field>
+
+                </div>
+
+            </section>
+
 
         </div>
 
-    </section>
-
-
-    </div>
-
-    <!-- ======================================
+        <!-- ======================================
          03 / PRODUCTOS
     ======================================= -->
 
-    <section class="island">
+        <section class="island">
 
-        <div class="section-head">
+            <div class="section-head">
 
-            <div>
+                <div>
 
-                <h2>03 / Productos</h2>
+                    <h2>03 / Productos</h2>
 
-                <p class="section-description">
-                    SOLES · INCLUIDO IGV
-                </p>
+                    <p class="section-description">
+                        SOLES · INCLUIDO IGV
+                    </p>
+
+                </div>
+
+                <button mat-stroked-button type="button" (click)="agregarProducto()"
+                    [disabled]="busy || form.items.length >= 50">
+
+                    + Agregar producto
+
+                </button>
 
             </div>
 
-            <button mat-stroked-button type="button" (click)="agregarProducto()" [disabled]="busy || form.items.length >= 50">
 
-                + Agregar producto
-
-            </button>
-
-        </div>
-
-
-        <!-- TABLA EDITABLE DE PRODUCTOS -->
-        <div class="tabla-contenedor productos-tabla-contenedor">
-            <table class="detalle-table productos-tabla">
-                <thead><tr>
-                    <th class="text-center">N.º</th>
-                    <th>Descripción del producto</th>
-                    <th class="text-center">Cantidad</th>
-                    <th class="text-right">Precio unitario S/</th>
-                    <th class="text-right">Importe</th>
-                    <th class="text-center">Acción</th>
-                </tr></thead>
-                <tbody>
-                    @for(item of form.items; track item; let n = $index) {
+            <!-- TABLA EDITABLE DE PRODUCTOS -->
+            <div class="tabla-contenedor productos-tabla-contenedor">
+                <table class="detalle-table productos-tabla">
+                    <thead>
+                        <tr>
+                            <th class="text-center">N.º</th>
+                            <th>Descripción del producto</th>
+                            <th class="text-center">Cantidad</th>
+                            <th class="text-right">Precio unitario S/</th>
+                            <th class="text-right">Importe</th>
+                            <th class="text-center">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for(item of form.items; track item; let n = $index) {
                         <tr>
                             <td class="text-center">{{ n + 1 }}</td>
                             <td class="producto-nombre">
@@ -315,7 +310,8 @@
                                 <mat-form-field appearance="outline" subscriptSizing="dynamic">
                                     <input matInput type="number" min="1" max="100" [name]="'cantidad' + n"
                                         [ngModel]="item.cantidad" (ngModelChange)="cambiarCantidad(item, $event)"
-                                        [disabled]="busy" [attr.aria-label]="'Cantidad del producto ' + (n + 1)" required>
+                                        [disabled]="busy" [attr.aria-label]="'Cantidad del producto ' + (n + 1)"
+                                        required>
                                 </mat-form-field>
                             </td>
                             <td class="producto-precio">
@@ -327,172 +323,309 @@
                             </td>
                             <td class="text-right"><strong>{{ soles(importeItem(item)) }}</strong></td>
                             <td class="text-center">
-                                <button mat-button type="button" class="eliminar-btn" [disabled]="busy || form.items.length === 1"
-                                    (click)="eliminarProducto(n)" [attr.aria-label]="'Eliminar producto ' + (n + 1)">Eliminar</button>
+                                <button mat-button type="button" class="eliminar-btn"
+                                    [disabled]="busy || form.items.length === 1" (click)="eliminarProducto(n)"
+                                    [attr.aria-label]="'Eliminar producto ' + (n + 1)">Eliminar</button>
                             </td>
                         </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- TOTAL DE PRODUCTOS -->
+
+            <div class="venta-total">
+
+                <div>
+
+                    <span>TOTAL INCLUIDO IGV</span>
+
+                    <small>
+                        {{ unidades }} unidades registradas
+                    </small>
+
+                </div>
+
+                <strong>{{ soles(total) }}</strong>
+
+            </div>
+
+
+        </section>
+
+
+        <!-- ======================================
+         04 / OBSERVACIONES
+    ======================================= -->
+
+        <section class="island">
+
+            <h2>04 / Observaciones</h2>
+
+            <mat-form-field appearance="outline" class="campo-completo">
+
+                <mat-label>Observaciones adicionales</mat-label>
+
+                <textarea matInput name="observaciones" [(ngModel)]="form.observaciones" maxlength="1000" rows="2">
+            </textarea>
+
+            </mat-form-field>
+
+
+            @if(error) {
+
+            <div class="mensaje-error" role="alert">
+
+                {{ error }}
+
+            </div>
+
+            }
+
+
+            <div class="actions">
+
+                <a mat-stroked-button routerLink="/ventas">
+
+                    Cancelar
+
+                </a>
+
+                <button mat-flat-button type="submit" class="primary" [disabled]="
+        busy ||
+        mostrarPago ||
+        mostrarErrores ||
+        !!registroGuardadoId ||
+        registroPorVerificar
+    ">
+
+                    {{ busy
+                    ? 'Guardando...'
+                    : esSeparacion
+                    ? 'Registrar separación'
+                    : 'Registrar venta' }}
+
+                </button>
+
+            </div>
+
+        </section>
+
+    </form>
+</div>
+
+@if(mostrarPago) {
+<div class="registro-popup-fondo">
+    <section class="registro-popup" role="dialog" aria-modal="true" aria-labelledby="titulo-registro-popup" cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true" (keydown.escape)="cerrarPago()">
+        <header class="popup-cabecera">
+            <h3 id="titulo-registro-popup">{{ registroGuardadoId ? 'Operación registrada' : esSeparacion ? 'Confirmar
+                separación' : 'Confirmar venta' }}</h3>
+            <button type="button" class="popup-cerrar" aria-label="Cerrar" [disabled]="busy || registroPorVerificar"
+                (click)="cerrarPago()">×</button>
+        </header>
+        @if(error) { <div class="mensaje-error" role="alert">{{ error }}</div> }
+        @if(registroPorVerificar) {
+        <p>No vuelvas a registrar esta operación hasta comprobar el listado de ventas.</p>
+        <div class="popup-acciones">
+            <a mat-stroked-button routerLink="/ventas">Ver listado de ventas</a>
+        </div>
+        } @else {
+        <p class="popup-descripcion">{{ registroGuardadoId ? 'La operación ya fue guardada.' : 'Verifica los artículos y
+            el importe antes de confirmar.' }}</p>
+        <div class="popup-resumen">
+            <div><span>CLIENTE</span><strong>{{ form.nombres }} {{ form.apellidos }}</strong></div>
+            <div><span>CANAL</span><strong>{{ form.canal }}</strong></div>
+            <div><span>UNIDADES</span><strong>{{ unidades }}</strong></div>
+        </div>
+        <div class="tabla-contenedor popup-productos">
+            <table class="detalle-table">
+                <thead>
+                    <tr>
+                        <th>N.º</th>
+                        <th>Artículo</th>
+                        <th>Cant.</th>
+                        <th class="text-right">Precio unitario</th>
+                        <th class="text-right">Importe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for(item of form.items; track item; let n = $index) {
+                    <tr>
+                        <td>{{ n + 1 }}</td>
+                        <td>{{ item.nombre }}</td>
+                        <td>{{ item.cantidad }}</td>
+                        <td class="text-right">{{ soles(item.precio) }}</td>
+                        <td class="text-right">{{ soles(importeItem(item)) }}</td>
+                    </tr>
                     }
                 </tbody>
             </table>
         </div>
-
-        <!-- TOTAL DE PRODUCTOS -->
-
-        <div class="venta-total">
-
-            <div>
-
-                <span>TOTAL INCLUIDO IGV</span>
-
-                <small>
-                    {{ unidades }} unidades registradas
-                </small>
-
-            </div>
-
-            <strong>{{ soles(total) }}</strong>
-
+        @if(!registroGuardadoId) {
+        <div class="form-grid">
+            <mat-form-field appearance="outline">
+                <mat-label>{{ esSeparacion ? 'Monto de separación S/' : 'Importe pagado S/' }}</mat-label>
+                @if(esSeparacion) {
+                <input matInput type="number" [(ngModel)]="form.monto_separacion" min="0.01" step="0.01"
+                    [disabled]="busy" required>
+                } @else {
+                <input matInput [value]="soles(total)" readonly>
+                }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+                <mat-label>Medio de pago</mat-label>
+                <mat-select [(ngModel)]="form.medio_pago" [disabled]="busy" required>
+                    @for(m of mediosPago; track m) { <mat-option [value]="m">{{ m }}</mat-option> }
+                </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="campo-completo">
+                <mat-label>Número de operación</mat-label>
+                <input matInput [(ngModel)]="form.numero_operacion" maxlength="100" [disabled]="busy">
+            </mat-form-field>
         </div>
-
-
-    </section>
-
-
-    <!-- ======================================
-         04 / OBSERVACIONES
-    ======================================= -->
-
-    <section class="island">
-
-        <h2>04 / Observaciones</h2>
-
-        <mat-form-field appearance="outline" class="campo-completo">
-
-            <mat-label>Observaciones adicionales</mat-label>
-
-            <textarea matInput name="observaciones" [(ngModel)]="form.observaciones" maxlength="1000" rows="2">
-            </textarea>
-
-        </mat-form-field>
-
-
-        @if(error) {
-
-        <div class="mensaje-error" role="alert">
-
-            {{ error }}
-
-        </div>
-
         }
+        <div class="popup-resumen financiero">
+            <div><span>IMPORTE TOTAL</span><strong>{{ soles(total) }}</strong></div>
+            <div><span>{{ registroGuardadoId ? 'TOTAL ABONADO' : 'IMPORTE A REGISTRAR' }}</span><strong
+                    class="monto-abonado">{{ soles(montoPagado) }}</strong></div>
+            <div><span>SALDO PENDIENTE</span><strong [class.saldo-rojo]="saldo > 0">{{ soles(saldo) }}</strong></div>
+        </div>
+        @if(registroGuardadoId) {
+        <div class="registro-exito" role="status">{{ esSeparacion ? 'Separación registrada correctamente.' : 'Venta
+            registrada y pagada al 100 %.' }}</div>
+        <p>{{ esSeparacion ? 'El saldo pendiente queda registrado.' : 'La entrega permanece pendiente. Puedes
+            registrarla ahora o posteriormente.' }}</p>
+        <div class="popup-acciones">
+            <button mat-stroked-button type="button" [disabled]="busy" (click)="irDetalle(false)">Salir</button>
+            @if(!esSeparacion) {
+            <button mat-flat-button class="primary" type="button" [disabled]="busy" (click)="irDetalle(true)">Registrar
+                entrega ({{ unidades }})</button>
+            }
+        </div>
+        } @else {
+        @if(esSeparacion && !separacionValida) {
+        <p class="error">El monto de separación debe ser mayor a cero y menor al total.</p>
+        }
+        @if(!esSeparacion) {
+        <p>El pago se registrará primero. Podrás confirmar la entrega y las series después.</p>
+        }
+        <div class="popup-acciones">
+            <button mat-stroked-button type="button" [disabled]="busy" (click)="cerrarPago()">Cancelar</button>
+            <button mat-flat-button class="primary" type="button" [disabled]="busy || !separacionValida"
+                (click)="guardar()">{{ busy ? 'Guardando...' : esSeparacion ? 'Confirmar separación' : 'Confirmar venta'
+                }}</button>
+        </div>
+        }
+        }
+    </section>
+</div>
+}
+<!-- ==========================================
+     POPUP DE VALIDACION DE REGISTRO
+========================================== -->
+
+@if(mostrarErrores) {
+
+<div class="registro-popup-fondo">
+
+    <section class="registro-popup errores-popup" role="alertdialog" aria-modal="true" aria-labelledby="titulo-errores"
+        aria-describedby="descripcion-errores" cdkTrapFocus [cdkTrapFocusAutoCapture]="true"
+        (keydown.escape)="cerrarErrores()">
 
 
-        <div class="actions">
+        <!-- ENCABEZADO -->
 
-            <a mat-stroked-button routerLink="/ventas">
+        <header class="errores-popup-header">
 
-                Cancelar
+            <button type="button" class="popup-cerrar" aria-label="Cerrar" (click)="cerrarErrores()">
 
-            </a>
-
-            <button mat-flat-button type="submit" class="primary" [disabled]="busy || mostrarPago || !!registroGuardadoId || registroPorVerificar">
-
-                {{ busy
-                ? 'Guardando...'
-                : esSeparacion
-                ? 'Registrar separación'
-                : 'Registrar venta' }}
+                ×
 
             </button>
 
+            <mat-icon class="errores-popup-icono">
+
+                error_outline
+
+            </mat-icon>
+
+            <h2 id="titulo-errores">
+
+                Datos incompletos
+
+            </h2>
+
+            <p id="descripcion-errores">
+
+                Completa los campos obligatorios
+                para continuar.
+
+            </p>
+
+        </header>
+
+
+        <!-- LISTADO DE ERRORES -->
+
+        <div class="errores-popup-body">
+
+            @for(grupo of erroresValidacion; track grupo.titulo) {
+
+            <div class="errores-grupo">
+
+                <h3>{{ grupo.titulo }}</h3>
+
+                @for(mensaje of grupo.errores; track $index) {
+
+                <div class="error-fila">
+
+                    <mat-icon>
+
+                        error_outline
+
+                    </mat-icon>
+
+                    <span>{{ mensaje }}</span>
+
+                </div>
+
+                }
+
+            </div>
+
+            }
+
+            <p class="errores-contador">
+
+                {{ cantidadErrores }}
+
+                {{ cantidadErrores === 1
+                ? 'campo pendiente de corregir.'
+                : 'campos pendientes de corregir.' }}
+
+            </p>
+
         </div>
+
+
+        <!-- BOTONES -->
+
+        <footer class="errores-popup-footer">
+
+            <button mat-flat-button type="button" class="primary" cdkFocusInitial (click)="cerrarErrores()">
+
+                <mat-icon>check</mat-icon>
+
+                Entendido
+
+            </button>
+
+        </footer>
 
     </section>
 
-</form>
 </div>
 
-@if(mostrarPago) {
-    <div class="registro-popup-fondo">
-        <section class="registro-popup" role="dialog" aria-modal="true"
-                 aria-labelledby="titulo-registro-popup" cdkTrapFocus [cdkTrapFocusAutoCapture]="true"
-                 (keydown.escape)="cerrarPago()">
-            <header class="popup-cabecera">
-                <h3 id="titulo-registro-popup">{{ registroGuardadoId ? 'Operación registrada' : esSeparacion ? 'Confirmar separación' : 'Confirmar venta' }}</h3>
-                <button type="button" class="popup-cerrar" aria-label="Cerrar" [disabled]="busy || registroPorVerificar" (click)="cerrarPago()">×</button>
-            </header>
-            @if(error) { <div class="mensaje-error" role="alert">{{ error }}</div> }
-            @if(registroPorVerificar) {
-                <p>No vuelvas a registrar esta operación hasta comprobar el listado de ventas.</p>
-                <div class="popup-acciones">
-                    <a mat-stroked-button routerLink="/ventas">Ver listado de ventas</a>
-                </div>
-            } @else {
-                <p class="popup-descripcion">{{ registroGuardadoId ? 'La operación ya fue guardada.' : 'Verifica los artículos y el importe antes de confirmar.' }}</p>
-                <div class="popup-resumen">
-                    <div><span>CLIENTE</span><strong>{{ form.nombres }} {{ form.apellidos }}</strong></div>
-                    <div><span>CANAL</span><strong>{{ form.canal }}</strong></div>
-                    <div><span>UNIDADES</span><strong>{{ unidades }}</strong></div>
-                </div>
-                <div class="tabla-contenedor popup-productos">
-                    <table class="detalle-table">
-                        <thead><tr><th>N.º</th><th>Artículo</th><th>Cant.</th><th class="text-right">Precio unitario</th><th class="text-right">Importe</th></tr></thead>
-                        <tbody>
-                            @for(item of form.items; track item; let n = $index) {
-                                <tr><td>{{ n + 1 }}</td><td>{{ item.nombre }}</td><td>{{ item.cantidad }}</td><td class="text-right">{{ soles(item.precio) }}</td><td class="text-right">{{ soles(importeItem(item)) }}</td></tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-                @if(!registroGuardadoId) {
-                    <div class="form-grid">
-                        <mat-form-field appearance="outline">
-                            <mat-label>{{ esSeparacion ? 'Monto de separación S/' : 'Importe pagado S/' }}</mat-label>
-                            @if(esSeparacion) {
-                                <input matInput type="number" [(ngModel)]="form.monto_separacion" min="0.01" step="0.01" [disabled]="busy" required>
-                            } @else {
-                                <input matInput [value]="soles(total)" readonly>
-                            }
-                        </mat-form-field>
-                        <mat-form-field appearance="outline">
-                            <mat-label>Medio de pago</mat-label>
-                            <mat-select [(ngModel)]="form.medio_pago" [disabled]="busy" required>
-                                @for(m of mediosPago; track m) { <mat-option [value]="m">{{ m }}</mat-option> }
-                            </mat-select>
-                        </mat-form-field>
-                        <mat-form-field appearance="outline" class="campo-completo">
-                            <mat-label>Número de operación</mat-label>
-                            <input matInput [(ngModel)]="form.numero_operacion" maxlength="100" [disabled]="busy">
-                        </mat-form-field>
-                    </div>
-                }
-                <div class="popup-resumen financiero">
-                    <div><span>IMPORTE TOTAL</span><strong>{{ soles(total) }}</strong></div>
-                    <div><span>{{ registroGuardadoId ? 'TOTAL ABONADO' : 'IMPORTE A REGISTRAR' }}</span><strong class="monto-abonado">{{ soles(montoPagado) }}</strong></div>
-                    <div><span>SALDO PENDIENTE</span><strong [class.saldo-rojo]="saldo > 0">{{ soles(saldo) }}</strong></div>
-                </div>
-                @if(registroGuardadoId) {
-                    <div class="registro-exito" role="status">{{ esSeparacion ? 'Separación registrada correctamente.' : 'Venta registrada y pagada al 100 %.' }}</div>
-                    <p>{{ esSeparacion ? 'El saldo pendiente queda registrado.' : 'La entrega permanece pendiente. Puedes registrarla ahora o posteriormente.' }}</p>
-                    <div class="popup-acciones">
-                        <button mat-stroked-button type="button" [disabled]="busy" (click)="irDetalle(false)">Salir</button>
-                        @if(!esSeparacion) {
-                            <button mat-flat-button class="primary" type="button" [disabled]="busy" (click)="irDetalle(true)">Registrar entrega ({{ unidades }})</button>
-                        }
-                    </div>
-                } @else {
-                    @if(esSeparacion && !separacionValida) {
-                        <p class="error">El monto de separación debe ser mayor a cero y menor al total.</p>
-                    }
-                    @if(!esSeparacion) {
-                        <p>El pago se registrará primero. Podrás confirmar la entrega y las series después.</p>
-                    }
-                    <div class="popup-acciones">
-                        <button mat-stroked-button type="button" [disabled]="busy" (click)="cerrarPago()">Cancelar</button>
-                        <button mat-flat-button class="primary" type="button" [disabled]="busy || !separacionValida" (click)="guardar()">{{ busy ? 'Guardando...' : esSeparacion ? 'Confirmar separación' : 'Confirmar venta' }}</button>
-                    </div>
-                }
-            }
-        </section>
-    </div>
 }

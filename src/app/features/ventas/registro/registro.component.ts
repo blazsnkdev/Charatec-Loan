@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { ProductoAutocompleteComponent } from '../../../shared/component/producto-autocomplete/producto-autocomplete.component';
 
@@ -33,6 +34,7 @@ import {
 } from '../../../core/models/venta.model';
 
 import { VentasService } from '../../../core/services/ventas.service';
+import { MatIconModule } from '@angular/material/icon';
 @Component({
 
     selector: 'app-registro-venta',
@@ -42,6 +44,7 @@ import { VentasService } from '../../../core/services/ventas.service';
         A11yModule,
         RouterLink,
         MatButtonModule,
+        MatIconModule,
         MatFormFieldModule,
         MatInputModule,
         MatSelectModule,
@@ -242,19 +245,68 @@ get requiereCierre(): boolean {
 
     busy = false;
     mostrarPago = false;
+    mostrarErrores = false;
+
+erroresValidacion: {
+    titulo: string;
+    errores: string[];
+}[] = [];
+
+get cantidadErrores(): number {
+
+    return this.erroresValidacion.reduce(
+        (total, grupo) => total + grupo.errores.length,
+        0
+    );
+
+}
+
+cerrarErrores(): void {
+
+    this.mostrarErrores = false;
+
+}
     registroGuardadoId = '';
     registroPorVerificar = false;
+abrirPago(): void {
 
-    abrirPago(): void {
-        if (this.busy || this.mostrarPago || this.registroGuardadoId || this.registroPorVerificar) return;
-        this.error = '';
-        if (this.usarFechaHoy) this.form.fecha_venta = hoyPeru();
-        this.validarFechaEntrega();
-        const mensaje = this.validar(false);
-        if (mensaje) { this.error = mensaje; return; }
-        this.mostrarPago = true;
+    if (
+        this.busy ||
+        this.mostrarPago ||
+        this.mostrarErrores ||
+        this.registroGuardadoId ||
+        this.registroPorVerificar
+    ) return;
+
+
+    this.error = '';
+
+    if (this.usarFechaHoy) {
+        this.form.fecha_venta = hoyPeru();
     }
 
+    this.validarFechaEntrega();
+
+
+    // VALIDAR TODOS LOS CAMPOS
+
+    this.erroresValidacion = this.obtenerErrores(false);
+
+
+    if (this.erroresValidacion.length > 0) {
+
+        this.mostrarErrores = true;
+
+        return;
+
+    }
+
+
+    // ABRIR POPUP DE PAGO
+
+    this.mostrarPago = true;
+
+}
     cerrarPago(): void {
         if (this.busy || this.registroPorVerificar) return;
         if (this.registroGuardadoId) { void this.irDetalle(false); return; }
@@ -648,122 +700,210 @@ cambiarTipo(tipo: TipoVenta): void {
     }
 
 
+private obtenerErrores(incluirPago = true): {
+    titulo: string;
+    errores: string[];
+}[] {
+
+    const f = this.form;
+
+    const comerciales: string[] = [];
+    const cliente: string[] = [];
+    const productos: string[] = [];
+    const pago: string[] = [];
+
+
     // ==========================================
-    // VALIDAR FORMULARIO
+    // DATOS COMERCIALES
     // ==========================================
 
-    private validar(incluirPago = true): string | null {
+    if (!this.esCanalDirecto) {
+        comerciales.push('Selecciona el canal de venta.');
+    }
 
-        const f = this.form;
+    if (!['VENTA', 'SEPARACION'].includes(f.tipo)) {
+        comerciales.push('Selecciona el tipo de operación.');
+    }
 
-        if (!f.responsable) {
+    if (!f.responsable) {
+        comerciales.push('Selecciona el responsable de venta.');
+    }
 
-            return 'Selecciona el responsable de venta.';
+    if (this.esCanalDirecto && !f.canal_whatsapp) {
+        comerciales.push('Selecciona el canal de WhatsApp.');
+    }
+
+    if (!f.fecha_venta || f.fecha_venta > hoyPeru()) {
+        comerciales.push('Ingresa una fecha de venta válida.');
+    }
+
+    if (!f.fecha_entrega) {
+
+        comerciales.push('Ingresa la fecha límite de entrega.');
+
+    } else if (f.fecha_entrega < f.fecha_venta) {
+
+        comerciales.push(
+            'La fecha de entrega no puede ser anterior a la venta.'
+        );
+
+    }
+
+
+    // ==========================================
+    // DATOS DEL CLIENTE
+    // ==========================================
+
+    if (!this.esRuc) {
+
+        if (f.nombres.trim().length < 2) {
+            cliente.push('Ingresa los nombres completos.');
+        }
+
+        if (f.apellidos.trim().length < 2) {
+            cliente.push('Ingresa los apellidos completos.');
+        }
+
+    }
+
+    if (!this.documentoValido) {
+
+        cliente.push(
+            this.esRuc
+                ? 'Ingresa un RUC válido de 11 dígitos.'
+                : 'Ingresa un documento válido de 8 dígitos.'
+        );
+
+    }
+
+    if (f.celular && !/^9\d{8}$/.test(f.celular)) {
+
+        cliente.push(
+            'El celular debe tener 9 dígitos y comenzar con 9.'
+        );
+
+    }
+
+    if (
+        f.correo &&
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.correo)
+    ) {
+
+        cliente.push('Ingresa un correo electrónico válido.');
+
+    }
+
+
+    // ==========================================
+    // PRODUCTOS
+    // ==========================================
+
+    if (!f.items.length) {
+        productos.push('Agrega al menos un producto.');
+    }
+
+    f.items.forEach((item, index) => {
+
+        const numero = index + 1;
+
+        if (item.nombre.trim().length < 2) {
+
+            productos.push(
+                `Producto ${numero}: ingresa la descripción.`
+            );
 
         }
 
-if (this.esCanalDirecto && !f.canal_whatsapp) {
+        if (
+            !Number.isInteger(item.cantidad) ||
+            item.cantidad < 1 ||
+            item.cantidad > 100
+        ) {
 
-    return 'Selecciona el canal de WhatsApp.';
+            productos.push(
+                `Producto ${numero}: cantidad inválida.`
+            );
+
+        }
+
+        if (
+            !Number.isFinite(item.precio) ||
+            item.precio <= 0 ||
+            item.precio > 1000000
+        ) {
+
+            productos.push(
+                `Producto ${numero}: ingresa un precio válido.`
+            );
+
+        }
+
+    });
+
+
+    // ==========================================
+    // VALIDACIONES DE PAGO
+    // ==========================================
+
+    if (incluirPago) {
+
+        if (!this.separacionValida) {
+
+            pago.push(
+                'El monto de separación debe ser mayor a cero y menor al total.'
+            );
+
+        }
+
+        if (!this.cierreValido) {
+
+            pago.push(
+                'Completa correctamente los datos de cierre de venta.'
+            );
+
+        }
+
+    }
+
+
+    // ==========================================
+    // AGRUPAR ERRORES
+    // ==========================================
+
+    return [
+
+        {
+            titulo: '01 / Datos comerciales',
+            errores: comerciales
+        },
+
+        {
+            titulo: '02 / Datos del cliente',
+            errores: cliente
+        },
+
+        {
+            titulo: '03 / Productos',
+            errores: productos
+        },
+
+        {
+            titulo: '04 / Datos del pago',
+            errores: pago
+        }
+
+    ].filter(grupo => grupo.errores.length > 0);
 
 }
 
 
+private validar(incluirPago = true): string | null {
 
-        if (!this.esRuc) {
+    const grupos = this.obtenerErrores(incluirPago);
 
-            if (
-                f.nombres.trim().length < 2 ||
-                f.apellidos.trim().length < 2
-            ) {
+    return grupos[0]?.errores[0] ?? null;
 
-                return 'Completa los nombres y apellidos del cliente.';
-
-            }
-
-        }
-
-        if (!this.documentoValido) {
-
-            return 'Ingresa un documento válido.';
-
-        }
-
-        if (
-            f.celular &&
-            !/^9\d{8}$/.test(f.celular)
-        ) {
-
-            return 'El celular debe tener 9 dígitos y comenzar con 9.';
-
-        }
-
-        if (
-            f.correo &&
-            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.correo)
-        ) {
-
-            return 'Ingresa un correo electrónico válido.';
-
-        }
-
-        if (
-            !f.fecha_venta ||
-            f.fecha_venta > hoyPeru()
-        ) {
-
-            return 'Selecciona una fecha de venta válida.';
-
-        }
-
-        if (
-            !f.fecha_entrega ||
-            f.fecha_entrega < f.fecha_venta
-        ) {
-
-            return 'La fecha de entrega no puede ser anterior a la venta.';
-
-        }
-
-        if (
-            !f.items.length ||
-            f.items.some(i =>
-
-                i.nombre.trim().length < 2 ||
-
-                !Number.isInteger(i.cantidad) ||
-
-                i.cantidad < 1 ||
-
-                i.cantidad > 100 ||
-
-                !Number.isFinite(i.precio) ||
-
-                i.precio <= 0 ||
-
-                i.precio > 1000000
-
-            )
-        ) {
-
-            return 'Completa correctamente los productos, cantidades y precios.';
-
-        }
-
-        if (incluirPago && !this.separacionValida) {
-
-            return 'El monto de separación debe ser mayor a cero y menor al total.';
-
-        }
-        if (incluirPago && !this.cierreValido) {
-
-            return 'Completa correctamente los datos de cierre de venta.';
-
-        }
-        return null;
-
-    }
-
+}
 
     // ==========================================
     // GUARDAR VENTA
