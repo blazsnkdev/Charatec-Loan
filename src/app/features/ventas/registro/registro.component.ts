@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { A11yModule } from '@angular/cdk/a11y';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -28,7 +29,6 @@ import {
     AgenciaEnvio,
     CierreVentaInput,
     RESPONSABLES_WEB,
-    NuevaVentaSerieInput,
     normalizarSerie,
 } from '../../../core/models/venta.model';
 
@@ -39,6 +39,7 @@ import { VentasService } from '../../../core/services/ventas.service';
 
     imports: [
         FormsModule,
+        A11yModule,
         RouterLink,
         MatButtonModule,
         MatFormFieldModule,
@@ -153,12 +154,6 @@ get responsablesDisponibles(): readonly string[] {
         return '';
     }
 
-    private obtenerSeries(): NuevaVentaSerieInput[] {
-        return this.filasSeries.map(f => ({
-            posicion: f.posicion, unidad: f.unidad, serie: normalizarSerie(f.serie)
-        }));
-    }
-
 get requiereCierre(): boolean {
 
     return this.esCanalDirecto &&
@@ -246,6 +241,41 @@ get requiereCierre(): boolean {
     // ==========================================
 
     busy = false;
+    mostrarPago = false;
+    registroGuardadoId = '';
+    registroPorVerificar = false;
+
+    abrirPago(): void {
+        if (this.busy || this.mostrarPago || this.registroGuardadoId || this.registroPorVerificar) return;
+        this.error = '';
+        if (this.usarFechaHoy) this.form.fecha_venta = hoyPeru();
+        this.validarFechaEntrega();
+        const mensaje = this.validar(false);
+        if (mensaje) { this.error = mensaje; return; }
+        this.mostrarPago = true;
+    }
+
+    cerrarPago(): void {
+        if (this.busy || this.registroPorVerificar) return;
+        if (this.registroGuardadoId) { void this.irDetalle(false); return; }
+        this.mostrarPago = false;
+        this.error = '';
+    }
+
+    async irDetalle(entregar: boolean): Promise<void> {
+        if (this.busy || !this.registroGuardadoId) return;
+        this.busy = true;
+        this.error = '';
+        try {
+            const ok = await this.router.navigate(['/ventas', this.registroGuardadoId], {
+                state: { abrirEntregaRegistro: entregar && !this.esSeparacion }
+            });
+            if (!ok) this.error = 'La operación ya fue guardada. No fue posible abrir el detalle.';
+        } catch (e) {
+            this.error = 'La operación ya fue guardada. No fue posible abrir el detalle.';
+        } finally { this.busy = false; }
+    }
+
 
     error = '';
 
@@ -622,7 +652,7 @@ cambiarTipo(tipo: TipoVenta): void {
     // VALIDAR FORMULARIO
     // ==========================================
 
-    private validar(): string | null {
+    private validar(incluirPago = true): string | null {
 
         const f = this.form;
 
@@ -720,12 +750,12 @@ if (this.esCanalDirecto && !f.canal_whatsapp) {
 
         }
 
-        if (!this.separacionValida) {
+        if (incluirPago && !this.separacionValida) {
 
             return 'El monto de separación debe ser mayor a cero y menor al total.';
 
         }
-        if (!this.cierreValido) {
+        if (incluirPago && !this.cierreValido) {
 
             return 'Completa correctamente los datos de cierre de venta.';
 
@@ -741,7 +771,7 @@ if (this.esCanalDirecto && !f.canal_whatsapp) {
 
     async guardar(): Promise<void> {
 
-        if (this.busy) return;
+        if (this.busy || !this.mostrarPago || this.registroGuardadoId || this.registroPorVerificar) return;
 
         this.error = '';
 
@@ -799,26 +829,12 @@ responsable: f.responsable,
                     ? f.numero_operacion.trim()
                     : '',
 
-                entregar_ahora: this.requiereEntrega,
-
-                metodo_entrega: this.requiereEntrega
-                    ? this.cierre.metodo_entrega
-                    : '',
-
-                agencia_envio: this.requiereEntrega &&
-                    this.cierre.metodo_entrega === 'AGENCIA'
-                    ? this.cierre.agencia_envio
-                    : '',
-
-                agencia_otra: this.requiereEntrega &&
-                    this.cierre.metodo_entrega === 'AGENCIA' &&
-                    this.cierre.agencia_envio === 'OTROS'
-                    ? this.cierre.agencia_otra.trim()
-                    : '',
-
+                entregar_ahora: false,
+                metodo_entrega: '',
+                agencia_envio: '',
+                agencia_otra: '',
                 observaciones_cierre: '',
-
-                series: this.requiereEntrega ? this.obtenerSeries() : [],
+                series: [],
 
                 items: f.items.map(i => ({
 
@@ -834,17 +850,17 @@ responsable: f.responsable,
 
             const id = await this.servicio.crear(datos);
 
-            await this.router.navigate([
-                '/ventas',
-                id
-            ]);
+            if (!id) throw new Error('No se recibió el identificador del registro.');
+            this.registroGuardadoId = id;
 
         } catch (e) {
 
-            const err = e as { message?: string };
-
-            this.error = err.message ||
-                'No fue posible registrar la venta.';
+            const err = e as { message?: string; code?: string };
+            // Solo habilitar un reintento directo cuando PostgreSQL confirmó el rechazo.
+            const rechazoConfirmado = /^(P0001|22[A-Z0-9]{3}|23[A-Z0-9]{3}|42501)$/.test(err.code || '');
+            this.registroPorVerificar = !rechazoConfirmado;
+            this.error = (err.message || 'No fue posible registrar la venta.') +
+                (this.registroPorVerificar ? ' Verifica el listado antes de volver a registrar.' : '');
 
         } finally {
 

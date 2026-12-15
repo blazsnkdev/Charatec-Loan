@@ -79,20 +79,103 @@ button, a[mat-stroked-button] { border-radius:0 !important; }
 .series-aviso { margin: 12px 0 0; }
 
 
-/* CONTROL DE ENTREGA DE VENTA */
+/* CONTROL DE ENTREGA */
+.entrega-check { display:flex; align-items:center; margin-bottom:12px; }
+.entrega-pendiente { padding:12px 16px; margin:0; background:#f5f5f5; border:1px solid #ddd; color:#555; font-size:13px; line-height:1.6; }
 
-.entrega-check {
-    display: flex;
-    align-items: center;
-    margin-bottom: 12px;
+/* ESTILOS DEL POPUP */
+:host .island { padding:16px; margin-bottom:12px; }
+:host .page-heading { margin-bottom:14px; }
+:host .producto-card { padding:12px; }
+:host .productos-grid { gap:12px; }
+:host .venta-total { padding:12px 0; margin-top:12px; }
+:host .fecha-check { margin-bottom:6px; }
+.registro-popup-fondo { position:fixed; inset:0; z-index:1600; background:rgba(0,0,0,.46); display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; }
+.registro-popup { width:820px; max-width:100%; max-height:calc(100dvh - 32px); overflow:auto; overscroll-behavior:contain; box-sizing:border-box; background:#fff; color:#171717; padding:30px 32px; border:1px solid #ddd; border-radius:0; }
+.registro-popup .popup-cabecera { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-bottom:18px; border-bottom:1px solid #ddd; margin-bottom:18px; }
+.registro-popup .popup-cabecera h3 { font-size:21px; margin:0; font-weight:700; }
+.registro-popup .popup-cerrar { background:transparent; border:0; font-size:28px; line-height:1; cursor:pointer; color:#333; padding:4px 8px; }
+.registro-popup .popup-cerrar:disabled { opacity:.4; cursor:default; }
+.registro-popup p { font-size:13px; line-height:1.6; }
+.registro-popup .popup-descripcion { color:#777; margin:0 0 14px; }
+.registro-popup .popup-resumen { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; background:#f5f5f5; border:1px solid #ddd; padding:16px 18px; margin:14px 0; }
+.registro-popup .popup-resumen > div { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.registro-popup .popup-resumen span { font-size:11px; color:#777; }
+.registro-popup .popup-resumen strong { font-size:14px; overflow-wrap:anywhere; }
+.registro-popup .financiero strong { font-size:19px; }
+.registro-popup .saldo-rojo { color:#c8102e; }
+.registro-popup .popup-productos { max-height:230px; overflow:auto; border:1px solid #ddd; margin:14px 0; }
+.registro-popup .detalle-table { min-width:520px; }
+.registro-popup .detalle-table th, .registro-popup .detalle-table td { padding:9px 10px; }
+.registro-popup .detalle-table th { position:sticky; top:0; background:#252525; }
+.registro-popup .text-right { text-align:right; white-space:nowrap; }
+.registro-popup .popup-acciones { display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; border-top:1px solid #ddd; padding:16px 0 0; margin-top:18px; }
+.registro-popup .registro-exito { background:#eef8f0; color:#16803c; border-left:3px solid #16803c; padding:12px; font-size:14px; }
+@media(max-width:600px) { .registro-popup-fondo { padding:10px; } .registro-popup { padding:16px; max-height:calc(100dvh - 20px); } .registro-popup .popup-resumen { grid-template-columns:1fr; gap:10px; } }
+
+/* TABLA DE PRODUCTOS Y DISTRIBUCION COMO DETALLE */
+.registro-datos-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:0; align-items:stretch; }
+.registro-datos-grid > .island { min-width:0; }
+.productos-tabla-contenedor { overflow-x:auto; border:1px solid #ddd; }
+.productos-tabla { min-width:840px; }
+.productos-tabla th, .productos-tabla td { padding:8px 10px; }
+.productos-tabla .producto-nombre { width:52%; min-width:300px; }
+.productos-tabla .producto-cantidad { width:100px; min-width:90px; }
+.productos-tabla .producto-precio { width:150px; min-width:125px; }
+.productos-tabla app-producto-autocomplete { display:block; width:100%; min-width:0; }
+.productos-tabla .text-right { text-align:right; white-space:nowrap; }
+.productos-tabla .eliminar-btn { white-space:nowrap; }
+@media(max-width:1000px) { .registro-datos-grid { grid-template-columns:minmax(0,1fr); gap:0; } }
+
+/* DATOS COMERCIALES Y CLIENTE EN FILAS INDEPENDIENTES */
+.registro-datos-grid .form-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:0 16px; }
+.registro-datos-grid .fecha-columna, .registro-datos-grid .campo-mitad { grid-column:span 2; min-width:0; }
+.registro-datos-grid .campo-completo { grid-column:1 / -1; }
+@media(max-width:1000px) { .registro-datos-grid .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .registro-datos-grid .fecha-columna, .registro-datos-grid .campo-mitad { grid-column:span 1; } }
+@media(max-width:600px) { .registro-datos-grid .form-grid { grid-template-columns:minmax(0,1fr); } }
+/* ALINEACION DE CAMPOS EN TABLA DE PRODUCTOS */
+
+:host ::ng-deep .productos-tabla
+.producto-nombre .mat-mdc-form-field-subscript-wrapper {
+    display: none;
 }
 
-.entrega-pendiente {
-    padding: 12px 16px;
+.productos-tabla td {
+    vertical-align: middle;
+}
+
+.productos-tabla app-producto-autocomplete {
+    display: block;
+    width: 100%;
     margin: 0;
-    background: #f5f5f5;
-    border: 1px solid #ddd;
-    color: #555;
-    font-size: 13px;
-    line-height: 1.6;
+}
+
+.productos-tabla mat-form-field {
+    width: 100%;
+    margin: 0;
+}
+/* DISTRIBUCION DE RAZON SOCIAL */
+
+.registro-datos-grid .campo-razon-social {
+    grid-column: span 2;
+}
+
+/* TABLET */
+
+@media (max-width: 1000px) {
+
+    .registro-datos-grid .campo-razon-social {
+        grid-column: 1 / -1;
+    }
+
+}
+
+/* CELULAR */
+
+@media (max-width: 600px) {
+
+    .registro-datos-grid .campo-razon-social {
+        grid-column: 1 / -1;
+    }
+
 }

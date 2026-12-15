@@ -656,34 +656,43 @@
 
         <!-- ENCABEZADO -->
 
-        <div class="pago-modal-header">
+<!-- ENCABEZADO -->
 
-            <div>
+<div class="pago-modal-header pago-header-centrado">
 
-                <h2 id="titulo-confirmar-pago">
+    <button
+        mat-icon-button
+        type="button"
+        class="pago-modal-cerrar"
+        aria-label="Cerrar"
+        [disabled]="confirmandoPago"
+        (click)="cerrarModalPago()">
 
-                    Confirmar pago
+        <mat-icon>close</mat-icon>
 
-                </h2>
+    </button>
 
-                <p>
+    <mat-icon class="pago-icono-principal">
+        payments
+    </mat-icon>
 
-                    {{ cantidadSeleccionados }}
-                    movimientos seleccionados.
+    <h2 id="titulo-confirmar-pago">
 
-                </p>
+        Confirmar pago
 
-            </div>
+    </h2>
 
-            <button mat-icon-button type="button" aria-label="Cerrar" [disabled]="confirmandoPago"
-                (click)="cerrarModalPago()">
+    <p>
 
-                <mat-icon>close</mat-icon>
+        {{ cantidadSeleccionados }}
 
-            </button>
+        {{ cantidadSeleccionados === 1
+            ? 'movimiento seleccionado.'
+            : 'movimientos seleccionados.' }}
 
-        </div>
+    </p>
 
+</div>
 
         <!-- CONTENIDO -->
 

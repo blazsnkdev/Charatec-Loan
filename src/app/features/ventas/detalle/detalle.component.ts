@@ -1,4 +1,4 @@
-
+import { MatIconModule } from '@angular/material/icon';
 import { VentaPdfService } from '../../../core/services/venta-pdf.service';
 
 import {
@@ -8,6 +8,7 @@ import {
     ChangeDetectorRef
 } from '@angular/core';
 
+import { Location } from '@angular/common';
 import { A11yModule } from '@angular/cdk/a11y';
 import { FormsModule } from '@angular/forms';
 
@@ -59,7 +60,8 @@ import {
         MatButtonModule,
         MatFormFieldModule,
         MatInputModule,
-        MatSelectModule
+        MatSelectModule,
+        MatIconModule
     ],
 
     templateUrl: './detalle.component.html',
@@ -77,6 +79,7 @@ export class DetalleComponent implements OnInit {
     private readonly servicio = inject(VentasService);
 
     private readonly route = inject(ActivatedRoute);
+    private readonly location = inject(Location);
 
     private readonly cdr = inject(ChangeDetectorRef);
 
@@ -247,7 +250,17 @@ export class DetalleComponent implements OnInit {
         this.id =
             this.route.snapshot.paramMap.get('id') || '';
 
-        void this.cargar();
+        const state = this.location.getState() as Record<string, unknown> | null;
+        const abrirEntrega = state?.['abrirEntregaRegistro'] === true;
+        if (abrirEntrega) {
+            this.location.replaceState(this.location.path(true), '', { ...state, abrirEntregaRegistro: false });
+        }
+        void this.cargar().then(() => {
+            if (abrirEntrega && !this.error && this.ventaPagada && this.puedeEntregar) {
+                this.abrirConfirmacion();
+                this.cdr.markForCheck();
+            }
+        });
 
     }
 
