@@ -12,7 +12,8 @@ import {
     EstadoEntrega,
     CierreVentaInput,
     VentaSerieInput,
-    normalizarSerie
+    normalizarSerie,
+    hoyPeru
 } from '../models/venta.model';
 
 
@@ -41,6 +42,13 @@ export interface FiltrosVentas {
 
     tipoFecha?: TipoFechaVenta;
 
+}
+
+export interface IndicadoresVentas {
+    entregados: number;
+    pendientes: number;
+    unidades: number;
+    vencidas: number;
 }
 
 @Injectable({
@@ -77,33 +85,20 @@ export class VentasService {
     `;
 
 
-    // ==========================================
-    // LISTAR VENTAS CON FILTROS
-    // ==========================================
-
-    async listar(
-
-        filtros: FiltrosVentas = {},
-
-        pagina: number = 0,
-
-        limite: number = 10,
-
-        excluirFalabella: boolean = false,
-
-        orden: 'numero_desc' | 'fecha_venta_asc' | 'fecha_venta_desc'
-
-    ): Promise<{
-        registros: Venta[];
-        total: number;
-    }> {
-
+    // Filtros compartidos por el listado y los indicadores.
+    private consultaVentas<Campos extends string>(
+        filtros: FiltrosVentas,
+        excluirFalabella: boolean,
+        campos: Campos,
+        contar = false
+    ) {
         let query = this.c
             .from('ventas')
             .select(
-                this.campos,
-                { count: 'exact' }
-            );
+                campos,
+                contar ? { count: 'exact' } : undefined
+            )
+            .eq('eliminado', false);
 
 
         if (excluirFalabella) {
@@ -283,6 +278,36 @@ export class VentasService {
         }
 
 
+        return { query, campoFecha };
+    }
+
+
+    // ==========================================
+    // LISTAR VENTAS CON FILTROS
+    // ==========================================
+
+    async listar(
+
+        filtros: FiltrosVentas = {},
+
+        pagina: number = 0,
+
+        limite: number = 10,
+
+        excluirFalabella: boolean = false,
+
+        orden: 'numero_desc' | 'fecha_venta_asc' | 'fecha_venta_desc'
+
+    ): Promise<{
+        registros: Venta[];
+        total: number;
+    }> {
+
+        let { query, campoFecha } = this.consultaVentas(
+            filtros, excluirFalabella, this.campos, true
+        );
+
+
         // ======================================
         // PAGINACION
         // ======================================
@@ -386,8 +411,115 @@ export class VentasService {
     }
 
     // ==========================================
+    // INDICADORES DE TODOS LOS REGISTROS FILTRADOS
+    // ==========================================
+
+    async obtenerIndicadores(
+        filtros: FiltrosVentas,
+        excluirFalabella = false
+    ): Promise<IndicadoresVentas> {
+        const indicadores: IndicadoresVentas = {
+            entregados: 0,
+            pendientes: 0,
+            unidades: 0,
+            vencidas: 0
+        };
+        const hoy = hoyPeru();
+        let ultimoId: string | null = null;
+
+        // Leer por bloques, sin depender del límite de filas del listado.
+        // Solo se solicitan las columnas necesarias; no se descargan abonos.
+        while (true) {
+            const { query } = this.consultaVentas(
+                filtros, excluirFalabella, 'id,estado_entrega,fecha_entrega'
+            );
+            let bloque = query
+                .neq('estado_entrega', 'CANCELADO')
+                .order('id', { ascending: true })
+                .limit(100);
+
+            if (ultimoId !== null) bloque = bloque.gt('id', ultimoId);
+
+            const { data, error } = await bloque;
+            if (error) throw error;
+
+            const ventas = (data || []) as unknown as Pick<
+                Venta, 'id' | 'estado_entrega' | 'fecha_entrega'
+            >[];
+            if (!ventas.length) break;
+
+            for (const venta of ventas) {
+                if (venta.estado_entrega === 'ENTREGADO') {
+                    indicadores.entregados++;
+                } else if (venta.estado_entrega === 'PENDIENTE') {
+                    indicadores.pendientes++;
+                    if (venta.fecha_entrega && venta.fecha_entrega < hoy) {
+                        indicadores.vencidas++;
+                    }
+                }
+            }
+
+            // Consultar los productos por separado para no truncar los
+            // artículos de una venta por el límite de filas de Supabase.
+            const ids = ventas.map(v => v.id);
+            let ultimoItem: string | null = null;
+
+            while (true) {
+                let consultaItems = this.c.from('venta_items')
+                    .select('id,cantidad')
+                    .in('venta_id', ids)
+                    .order('id', { ascending: true })
+                    .limit(500);
+
+                if (ultimoItem !== null) {
+                    consultaItems = consultaItems.gt('id', ultimoItem);
+                }
+
+                const respuesta = await consultaItems;
+                if (respuesta.error) throw respuesta.error;
+
+                const items = (respuesta.data || []) as unknown as {
+                    id: string;
+                    cantidad: number | string;
+                }[];
+                if (!items.length) break;
+
+                for (const item of items) {
+                    const cantidad = Number(item.cantidad);
+                    if (!Number.isSafeInteger(cantidad) || cantidad < 1) {
+                        throw new Error('Se encontraron cantidades de productos inválidas.');
+                    }
+                    indicadores.unidades += cantidad;
+                }
+
+                ultimoItem = items[items.length - 1].id;
+            }
+
+            ultimoId = ventas[ventas.length - 1].id;
+        }
+
+        return indicadores;
+    }
+
+
+    // ==========================================
     // CONSULTAR ARTICULOS POR UNIDAD
     // ==========================================
+
+    async eliminarSeleccionados(ids: string[], motivo: string): Promise<number> {
+        const seleccion = [...new Set(ids)];
+        const texto = motivo.trim();
+        if (seleccion.length < 1 || seleccion.length > 100 ||
+            texto.length < 1 || texto.length > 1000) {
+            throw new Error('Revisa la selección y el motivo de eliminación.');
+        }
+        const { data, error } = await this.c.rpc('eliminar_ventas', {
+            p_ids: seleccion,
+            p_motivo: texto
+        });
+        if (error) throw error;
+        return Number(data);
+    }
 
     async listarArticulosSeleccionados(
 
@@ -545,6 +677,7 @@ export class VentasService {
 
             .select(this.camposDetalle)
 
+            .eq('eliminado', false)
             .eq('id', id)
 
             .single();

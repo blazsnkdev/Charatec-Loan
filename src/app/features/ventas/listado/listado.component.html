@@ -1,4 +1,4 @@
-<div [attr.inert]="popupAmpliacionVisible ? '' : null">
+<div [attr.inert]="(popupAmpliacionVisible || popupEliminarVisible) ? '' : null">
 <!-- ==========================================
      ENCABEZADO
 ========================================== -->
@@ -32,60 +32,37 @@
      INDICADORES
 ========================================== -->
 
-<div class="indicadores-grid">
+<div class="indicadores-grid" [attr.aria-busy]="cargando">
 
     <section class="indicador">
-
-        <span>REGISTROS ENCONTRADOS</span>
-
-        <strong>{{ totalRegistros }}</strong>
-
-        <small>Según los filtros aplicados</small>
-
+        <span>ENTREGADOS</span>
+        <strong style="color: #19733b">{{ indicadores?.entregados ?? '—' }}</strong>
+        <small>Registros entregados · Según filtros</small>
     </section>
 
-
     <section class="indicador">
-
-        <span>VENTAS / SEPARACIONES</span>
-
-        <strong>
-
-            {{ cantidadVentas }} / {{ cantidadSeparaciones }}
-
-        </strong>
-
-        <small>En esta página</small>
-
+        <span>PENDIENTES</span>
+        <strong>{{ indicadores?.pendientes ?? '—' }}</strong>
+        <small>Registros por entregar · Según filtros</small>
     </section>
 
-
     <section class="indicador">
-
-        <span>IMPORTE COMERCIAL</span>
-
-        <strong>{{ soles(importeTotal) }}</strong>
-
-        <small>En esta página · Incluido IGV</small>
-
+        <span>UNIDADES REGISTRADAS</span>
+        <strong>{{ indicadores?.unidades ?? '—' }}</strong>
+        <small>Total de productos · Según filtros</small>
     </section>
 
-
     <section class="indicador">
-
-        <span>SALDO POR COBRAR</span>
-
-        <strong class="importe-rojo">
-
-            {{ soles(importePendiente) }}
-
-        </strong>
-
-        <small>En esta página</small>
-
+        <span>VENCIDAS</span>
+        <strong class="importe-rojo">{{ indicadores?.vencidas ?? '—' }}</strong>
+        <small>Fuera del plazo de entrega · Según filtros</small>
     </section>
 
 </div>
+
+@if (errorIndicadores) {
+    <div class="mensaje-error" role="alert">{{ errorIndicadores }}</div>
+}
 
 
 <!-- ==========================================
@@ -376,6 +353,13 @@
 
         </button>
 
+        <button mat-flat-button class="boton-eliminar-ventas" type="button"
+            [disabled]="!puedeEliminarSeleccion" (click)="abrirEliminacion()"
+            title="Solo registros sin abonos ni entregas; las series se verifican al confirmar">
+            <mat-icon>delete_outline</mat-icon>
+            Eliminar ({{ seleccionados.size }})
+        </button>
+
 
     </div>
 
@@ -384,6 +368,12 @@
 
 
 
+
+@if (mensajeEliminacion) {
+    <div class="mensaje-ampliacion-exito" role="status">
+        <mat-icon>check_circle</mat-icon>{{ mensajeEliminacion }}
+    </div>
+}
 
 <!-- CONFIRMACION DE ACTUALIZACION -->
 
@@ -1192,4 +1182,44 @@
 
     </div>
 
+}
+
+<!-- ELIMINACION LOGICA DE VENTAS -->
+@if (popupEliminarVisible) {
+    <div class="eliminar-ventas-overlay" (keydown.escape)="cerrarEliminacion()">
+        <section class="eliminar-ventas-popup" role="dialog" aria-modal="true"
+            aria-labelledby="titulo-eliminar-ventas" [attr.aria-busy]="guardandoEliminacion"
+            cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+            <div class="eliminar-ventas-icono"><mat-icon>delete_outline</mat-icon></div>
+            <h2 id="titulo-eliminar-ventas">Eliminar registros</h2>
+            <p class="eliminar-ventas-descripcion">¿Estás seguro de eliminar los registros seleccionados?</p>
+            <div class="eliminar-ventas-resumen">
+                <small>REGISTROS SELECCIONADOS</small>
+                <strong>{{ idsEliminar.length }}</strong>
+            </div>
+            <mat-form-field appearance="outline" class="eliminar-ventas-campo">
+                <mat-label>Motivo de eliminación</mat-label>
+                <textarea matInput [(ngModel)]="motivoEliminacion" maxlength="1000" rows="4"
+                    [disabled]="guardandoEliminacion" (ngModelChange)="errorEliminacion = ''" required></textarea>
+                <mat-hint align="end">{{ motivoEliminacion.length }}/1000</mat-hint>
+            </mat-form-field>
+            <div class="eliminar-ventas-aviso">
+                <mat-icon>info_outline</mat-icon>
+                <span>Los registros dejarán de aparecer en el listado principal, pero se conservarán en la base de datos. No se permite eliminar registros con pagos, entregas o series asignadas.</span>
+            </div>
+            @if (errorEliminacion) {
+                <div class="mensaje-error" role="alert">{{ errorEliminacion }}</div>
+            }
+            <div class="eliminar-ventas-acciones">
+                <button mat-stroked-button type="button" cdkFocusInitial [disabled]="guardandoEliminacion"
+                    (click)="cerrarEliminacion()">Cancelar</button>
+                <button mat-flat-button class="boton-eliminar-ventas" type="button"
+                    [disabled]="guardandoEliminacion || !motivoEliminacion.trim() || motivoEliminacion.trim().length > 1000"
+                    (click)="confirmarEliminacion()">
+                    <mat-icon>delete_outline</mat-icon>
+                    {{ guardandoEliminacion ? 'Eliminando...' : 'Confirmar eliminación' }}
+                </button>
+            </div>
+        </section>
+    </div>
 }

@@ -1270,3 +1270,38 @@ button.boton-ampliar.mat-mdc-button-disabled {
 
 }
 
+
+
+/* ELIMINACION LOGICA DE VENTAS */
+button.boton-eliminar-ventas:not(:disabled) {
+    background: #c8102e !important;
+    color: #fff !important;
+}
+button.boton-eliminar-ventas:disabled {
+    background: #e5e5e5 !important;
+    color: #777 !important;
+}
+button.boton-eliminar-ventas { min-height: 40px; font-family: inherit; }
+.eliminar-ventas-overlay {
+    position: fixed; inset: 0; z-index: 1600;
+    background: rgba(0,0,0,.45); backdrop-filter: blur(2px);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.eliminar-ventas-popup {
+    box-sizing: border-box; width: 480px; max-width: 100%;
+    max-height: calc(100dvh - 40px); overflow-y: auto;
+    background: #fff; border: 1px solid #ddd; padding: 30px;
+    box-shadow: 0 15px 50px rgba(0,0,0,.18); font-family: inherit;
+}
+.eliminar-ventas-icono { display: flex; justify-content: center; color: #c8102e; margin-bottom: 16px; }
+.eliminar-ventas-icono mat-icon { width: 48px; height: 48px; font-size: 48px; }
+.eliminar-ventas-popup h2 { font-size: 22px; text-align: center; margin: 0 0 12px; }
+.eliminar-ventas-descripcion { color: #666; font-size: 13px; text-align: center; margin: 0 0 26px; }
+.eliminar-ventas-resumen { display: flex; flex-direction: column; gap: 5px; border: 1px solid #ddd; background: #f5f5f5; padding: 20px; margin-bottom: 20px; }
+.eliminar-ventas-resumen small { font-size: 11px; font-weight: 600; color: #777; }
+.eliminar-ventas-resumen strong { font-size: 27px; color: #c8102e; }
+.eliminar-ventas-campo { width: 100%; }
+.eliminar-ventas-aviso { display: flex; align-items: flex-start; gap: 10px; padding: 14px; border: 1px solid #ddd; background: #f5f5f5; color: #666; font-size: 12px; line-height: 1.5; margin: 14px 0 20px; }
+.eliminar-ventas-aviso mat-icon { flex: 0 0 24px; }
+.eliminar-ventas-acciones { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+@media(max-width: 650px) { .eliminar-ventas-popup { padding: 20px; } }

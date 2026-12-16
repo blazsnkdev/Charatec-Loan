@@ -27,26 +27,37 @@ export class RegistroMercadoLibreComponent {
     private readonly servicio = inject(MercadoLibreService);
     private readonly router = inject(Router);
 
-    readonly estados = ['Pendiente', 'Enviado', 'Cancelado'];
+    readonly estados = ['Pendiente'];
     readonly hoy = fechaActualPeru();
     guardando = false;
     error = '';
     mensajeExito = '';
     registrado = false;
     popupRegistroVisible = false;
+
     errorPopup = '';
     pedidoConfirmacion: RegistroManualMercadoLibreInput | null = null;
+pedido: RegistroManualMercadoLibreInput = {
 
-    pedido: RegistroManualMercadoLibreInput = {
-        empresa: 'CHARATEC',
-        canal: 'MERCADO LIBRE',
-        numero_pedido: '',
-        fecha_compra: fechaActualPeru(),
-        fecha_envio: null,
-        estado_marketplace: 'Pendiente',
-        observaciones: '',
-        productos: [this.productoVacio()]
-    };
+    empresa: 'CHARATEC',
+
+    canal: 'MERCADO LIBRE',
+
+    numero_pedido: '',
+
+    fecha_compra: fechaActualPeru(),
+
+    tiempo_envio_prometido: null,
+
+    fecha_envio: null,
+
+    estado_marketplace: 'Pendiente',
+
+    observaciones: '',
+
+    productos: [this.productoVacio()]
+
+};
 
     get bloqueado(): boolean {
         return this.guardando || this.registrado || this.popupRegistroVisible;
@@ -108,6 +119,19 @@ export class RegistroMercadoLibreComponent {
         if (!/^\d{1,100}$/.test(p.numero_pedido.trim().replace(/^#\s*/, ''))) return 'Ingresa un número de pedido válido.';
         if (!this.estados.includes(p.estado_marketplace)) return 'Selecciona un estado válido.';
         if (!this.fechaValida(p.fecha_compra) || p.fecha_compra > this.hoy) return 'Revisa la fecha de venta.';
+        // VALIDAR FECHA LIMITE DE DESPACHO
+
+// VALIDAR FECHA LIMITE DE DESPACHO OBLIGATORIA
+
+if (
+    !p.tiempo_envio_prometido ||
+    !this.fechaValida(p.tiempo_envio_prometido) ||
+    p.tiempo_envio_prometido < p.fecha_compra
+) {
+
+    return 'Ingresa una fecha límite de despacho válida.';
+
+}
         if (p.fecha_envio && (!this.fechaValida(p.fecha_envio) || p.fecha_envio < p.fecha_compra || p.fecha_envio > this.hoy)) return 'Revisa la fecha real de envío.';
         if (p.estado_marketplace === 'Enviado' && !p.fecha_envio) return 'Ingresa la fecha real de envío.';
         if (p.estado_marketplace === 'Pendiente' && p.fecha_envio) return 'Selecciona Enviado si ya se realizó el despacho.';
@@ -127,22 +151,53 @@ export class RegistroMercadoLibreComponent {
         return '';
     }
 
-    // Abrir popup; todavía no se escribe en Supabase.
-    registrar(): void {
-        if (this.bloqueado) return;
-        this.error = this.validarPedido();
-        this.mensajeExito = '';
-        if (this.error) return;
-        this.errorPopup = '';
-        this.pedidoConfirmacion = {
-            ...this.pedido,
-            numero_pedido: this.pedido.numero_pedido.trim().replace(/^#\s*/, ''),
-            fecha_envio: this.pedido.fecha_envio || null,
-            productos: this.pedido.productos.map(p => ({ ...p, sku: p.sku.trim(), articulo: p.articulo.trim(),
-                cantidad: Number(p.cantidad), precio_unitario: p.precio_unitario === null ? null : Number(p.precio_unitario) }))
-        };
-        this.popupRegistroVisible = true;
-    }
+registrar(): void {
+
+    if (this.bloqueado) return;
+
+    this.error = this.validarPedido();
+
+    this.mensajeExito = '';
+
+    if (this.error) return;
+
+    this.errorPopup = '';
+
+    this.pedidoConfirmacion = {
+
+        ...this.pedido,
+
+        numero_pedido: this.pedido.numero_pedido
+            .trim()
+            .replace(/^#\s*/, ''),
+
+        tiempo_envio_prometido:
+            this.pedido.tiempo_envio_prometido || null,
+
+        fecha_envio: null,
+
+        productos: this.pedido.productos.map(p => ({
+
+            ...p,
+
+            sku: p.sku.trim(),
+
+            articulo: p.articulo.trim(),
+
+            cantidad: Number(p.cantidad),
+
+            precio_unitario:
+                p.precio_unitario === null
+                    ? null
+                    : Number(p.precio_unitario)
+
+        }))
+
+    };
+
+    this.popupRegistroVisible = true;
+
+}
 
     cerrarConfirmacion(): void {
         if (this.guardando) return;

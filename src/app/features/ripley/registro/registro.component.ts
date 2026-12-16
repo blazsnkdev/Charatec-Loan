@@ -52,10 +52,6 @@ fecha_envio: null,
     get bloqueado(): boolean {
         return this.guardando || this.registrado || this.popupRegistroVisible;
     }
-
-
-
-
     private productoVacio(): ProductoManualRipleyInput {
         return { sku: '', articulo: '', cantidad: 1, precio_unitario: null };
     }

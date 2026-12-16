@@ -489,7 +489,7 @@ export interface RegistroManualMercadoLibreInput {
     numero_pedido: string;
 
     fecha_compra: string;
-
+tiempo_envio_prometido: string | null;
     fecha_envio: string | null;
 
     estado_marketplace: string;

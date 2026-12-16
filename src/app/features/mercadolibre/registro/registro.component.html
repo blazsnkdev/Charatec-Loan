@@ -12,11 +12,7 @@
 
     </div>
 
-    <button
-        mat-stroked-button
-        type="button"
-        (click)="volver()"
-        [disabled]="guardando || popupRegistroVisible">
+    <button mat-stroked-button type="button" (click)="volver()" [disabled]="guardando || popupRegistroVisible">
 
         <mat-icon>arrow_back</mat-icon>
         Volver
@@ -50,10 +46,7 @@
 
                 <mat-label>Canal de venta</mat-label>
 
-                <input
-                    matInput
-                    value="MERCADO LIBRE"
-                    readonly>
+                <input matInput value="MERCADO LIBRE" readonly>
 
             </mat-form-field>
 
@@ -76,57 +69,41 @@
 
                 <mat-label>Número de pedido</mat-label>
 
-                <input
-                    matInput
-                    name="numeroPedido"
-                    [(ngModel)]="pedido.numero_pedido"
-                    maxlength="100"
-                    autocomplete="off"
-                    [disabled]="bloqueado"
-                    required>
+                <input matInput name="numeroPedido" [(ngModel)]="pedido.numero_pedido" maxlength="100"
+                    autocomplete="off" [disabled]="bloqueado" required>
 
             </mat-form-field>
 
-<mat-form-field appearance="outline">
+            <mat-form-field appearance="outline">
 
-    <mat-label>Estado Marketplace</mat-label>
+                <mat-label>Estado Marketplace</mat-label>
 
-    <input
-        matInput
-        value="Pendiente"
-        readonly>
+                <input matInput value="Pendiente" readonly>
 
-</mat-form-field>
+            </mat-form-field>
 
             <mat-form-field appearance="outline">
 
                 <mat-label>Fecha de venta</mat-label>
 
-                <input
-                    matInput
-                    type="date"
-                    name="fechaCompra"
-                    [(ngModel)]="pedido.fecha_compra"
-                    [max]="hoy"
-                    [disabled]="bloqueado"
-                    required>
+                <input matInput type="date" name="fechaCompra" [(ngModel)]="pedido.fecha_compra" [max]="hoy"
+                    [disabled]="bloqueado" required>
 
             </mat-form-field>
+<mat-form-field appearance="outline">
 
-            <mat-form-field appearance="outline">
+    <mat-label>Fecha límite de despacho</mat-label>
 
-                <mat-label>Fecha real de envío (opcional)</mat-label>
+    <input
+        matInput
+        type="date"
+        name="fechaDespacho"
+        [(ngModel)]="pedido.tiempo_envio_prometido"
+        [min]="pedido.fecha_compra"
+        [disabled]="bloqueado"
+        required>
 
-                <input
-                    matInput
-                    type="date"
-                    name="fechaDespacho"
-                    [(ngModel)]="pedido.fecha_envio"
-                    [min]="pedido.fecha_compra"
-                    [max]="hoy"
-                    [disabled]="bloqueado">
-
-            </mat-form-field>
+</mat-form-field>
 
         </div>
 
@@ -143,12 +120,7 @@
                 03 / PRODUCTOS
             </h2>
 
-            <button
-                mat-flat-button
-                class="primary"
-                type="button"
-                (click)="agregarProducto()"
-                [disabled]="
+            <button mat-flat-button class="primary" type="button" (click)="agregarProducto()" [disabled]="
                     bloqueado ||
                     pedido.productos.length >= 100
                 ">
@@ -180,102 +152,71 @@
                 <tbody>
 
                     @for(
-                        producto of pedido.productos;
-                        track producto;
-                        let i = $index
+                    producto of pedido.productos;
+                    track producto;
+                    let i = $index
                     ) {
 
-                        <tr>
+                    <tr>
 
-                            <td>
+                        <td>
 
-                                <input
-                                    class="input-tabla sku"
-                                    type="text"
-                                    [name]="'sku' + i"
-                                    [(ngModel)]="producto.sku"
-                                    placeholder="SKU (opcional)"
-                                    maxlength="150"
-                                    [disabled]="bloqueado">
+                            <input class="input-tabla sku" type="text" [name]="'sku' + i" [(ngModel)]="producto.sku"
+                                placeholder="SKU (opcional)" maxlength="150" [disabled]="bloqueado">
 
-                            </td>
+                        </td>
 
-                            <td>
+                        <td>
 
-                                <input
-                                    class="input-tabla articulo"
-                                    type="text"
-                                    [name]="'articulo' + i"
-                                    [(ngModel)]="producto.articulo"
-                                    placeholder="Nombre del producto"
-                                    maxlength="1000"
-                                    [disabled]="bloqueado"
-                                    required>
+                            <input class="input-tabla articulo" type="text" [name]="'articulo' + i"
+                                [(ngModel)]="producto.articulo" placeholder="Nombre del producto" maxlength="1000"
+                                [disabled]="bloqueado" required>
 
-                            </td>
+                        </td>
 
-                            <td>
+                        <td>
 
-                                <input
-                                    class="input-tabla cantidad"
-                                    type="number"
-                                    [name]="'cantidad' + i"
-                                    [(ngModel)]="producto.cantidad"
-                                    min="1"
-                                    max="100"
-                                    step="1"
-                                    [disabled]="bloqueado"
-                                    required>
+                            <input class="input-tabla cantidad" type="number" [name]="'cantidad' + i"
+                                [(ngModel)]="producto.cantidad" min="1" max="100" step="1" [disabled]="bloqueado"
+                                required>
 
-                            </td>
+                        </td>
 
-                            <td>
+                        <td>
 
-                                <div class="precio-input">
+                            <div class="precio-input">
 
-                                    <span>S/</span>
+                                <span>S/</span>
 
-                                    <input
-                                        class="input-tabla precio"
-                                        type="number"
-                                        [name]="'precio' + i"
-                                        [(ngModel)]="producto.precio_unitario"
-                                        min="0.01"
-                                        max="999999999999.99"
-                                        step="0.01"
-                                        placeholder="Opcional"
-                                        [disabled]="bloqueado">
+                                <input class="input-tabla precio" type="number" [name]="'precio' + i"
+                                    [(ngModel)]="producto.precio_unitario" min="0.01" max="999999999999.99" step="0.01"
+                                    placeholder="Opcional" [disabled]="bloqueado">
 
-                                </div>
+                            </div>
 
-                            </td>
+                        </td>
 
-                            <td class="subtotal">
+                        <td class="subtotal">
 
-                                {{ formatoPrecio(subtotal(producto)) }}
+                            {{ formatoPrecio(subtotal(producto)) }}
 
-                            </td>
+                        </td>
 
-                            <td>
+                        <td>
 
-                                <button
-                                    mat-icon-button
-                                    class="boton-eliminar"
-                                    type="button"
-                                    aria-label="Eliminar producto"
-                                    (click)="eliminarProducto(i)"
-                                    [disabled]="
+                            <button mat-icon-button class="boton-eliminar" type="button" aria-label="Eliminar producto"
+                                (click)="eliminarProducto(i)" [disabled]="
                                         bloqueado ||
                                         pedido.productos.length === 1
                                     ">
 
-                                    <mat-icon>delete_outline</mat-icon>
+                                <mat-icon>delete_outline</mat-icon>
 
-                                </button>
+                            </button>
 
-                            </td>
+                        </td>
 
-                        </tr>
+                    </tr>
 
                     }
 
@@ -318,18 +259,11 @@
             04 / OBSERVACIONES
         </h2>
 
-        <mat-form-field
-            appearance="outline"
-            class="campo-completo">
+        <mat-form-field appearance="outline" class="campo-completo">
 
             <mat-label>Observaciones del pedido</mat-label>
 
-            <textarea
-                matInput
-                name="observaciones"
-                [(ngModel)]="pedido.observaciones"
-                maxlength="1000"
-                rows="3"
+            <textarea matInput name="observaciones" [(ngModel)]="pedido.observaciones" maxlength="1000" rows="3"
                 [disabled]="bloqueado">
             </textarea>
 
@@ -342,25 +276,25 @@
 
     @if(error) {
 
-        <div class="mensaje-error" role="alert">
+    <div class="mensaje-error" role="alert">
 
-            <mat-icon>error_outline</mat-icon>
+        <mat-icon>error_outline</mat-icon>
 
-            {{ error }}
+        {{ error }}
 
-        </div>
+    </div>
 
     }
 
     @if(mensajeExito) {
 
-        <div class="mensaje-exito" role="status">
+    <div class="mensaje-exito" role="status">
 
-            <mat-icon>check_circle_outline</mat-icon>
+        <mat-icon>check_circle_outline</mat-icon>
 
-            {{ mensajeExito }}
+        {{ mensajeExito }}
 
-        </div>
+    </div>
 
     }
 
@@ -369,11 +303,7 @@
 
     <div class="acciones">
 
-        <button
-            mat-stroked-button
-            type="button"
-            (click)="volver()"
-            [disabled]="guardando || popupRegistroVisible">
+        <button mat-stroked-button type="button" (click)="volver()" [disabled]="guardando || popupRegistroVisible">
 
             {{ registrado ? 'Volver' : 'Cancelar' }}
 
@@ -381,31 +311,27 @@
 
         @if(!registrado) {
 
-            <button
-                mat-flat-button
-                class="primary"
-                type="submit"
-                [disabled]="
+        <button mat-flat-button class="primary" type="submit" [disabled]="
                     bloqueado ||
                     formulario.invalid ||
                     totalUnidades > 500
                 ">
 
-                @if(guardando) {
+            @if(guardando) {
 
-                    <mat-spinner diameter="18" />
+            <mat-spinner diameter="18" />
 
-                    Registrando...
+            Registrando...
 
-                } @else {
+            } @else {
 
-                    <mat-icon>save</mat-icon>
+            <mat-icon>save</mat-icon>
 
-                    Registrar pedido
+            Registrar pedido
 
-                }
+            }
 
-            </button>
+        </button>
 
         }
 
@@ -415,35 +341,37 @@
 
 <!-- CONFIRMACION PERSONALIZADA DE REGISTRO -->
 @if(pedidoConfirmacion; as resumenPedido) {
-    <div class="popup-backdrop" (keydown.escape)="cerrarConfirmacion()">
-        <section class="popup-registro" role="dialog" aria-modal="true"
-            aria-labelledby="titulo-confirmacion" cdkTrapFocus [cdkTrapFocusAutoCapture]="true"
-            [attr.aria-busy]="guardando">
-            <div class="popup-icono"><mat-icon>assignment_turned_in</mat-icon></div>
-            <h2 id="titulo-confirmacion">Confirmar registro del pedido</h2>
-            <p class="popup-mensaje">Verifica la información antes de registrar el pedido.</p>
-            <div class="popup-informacion">
-                <div class="popup-dato"><small>EMPRESA</small><strong>{{ resumenPedido.empresa }}</strong></div>
-                <div class="popup-dato"><small>NÚMERO DE PEDIDO</small><strong>{{ resumenPedido.numero_pedido }}</strong></div>
-                <div class="popup-dato"><small>PLATAFORMA</small><strong>MERCADO LIBRE</strong></div>
-                <div class="popup-totales">
-                    <div class="popup-dato"><small>UNIDADES</small><strong>{{ unidadesConfirmacion }}</strong></div>
-                    <div class="popup-dato popup-total"><small>TOTAL DEL PEDIDO</small><strong>{{ formatoPrecio(totalConfirmacion) }}</strong></div>
-                </div>
+<div class="popup-backdrop" (keydown.escape)="cerrarConfirmacion()">
+    <section class="popup-registro" role="dialog" aria-modal="true" aria-labelledby="titulo-confirmacion" cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true" [attr.aria-busy]="guardando">
+        <div class="popup-icono"><mat-icon>assignment_turned_in</mat-icon></div>
+        <h2 id="titulo-confirmacion">Confirmar registro del pedido</h2>
+        <p class="popup-mensaje">Verifica la información antes de registrar el pedido.</p>
+        <div class="popup-informacion">
+            <div class="popup-dato"><small>EMPRESA</small><strong>{{ resumenPedido.empresa }}</strong></div>
+            <div class="popup-dato"><small>NÚMERO DE PEDIDO</small><strong>{{ resumenPedido.numero_pedido }}</strong>
             </div>
-            @if(errorPopup) {
-                <div class="mensaje-error" role="alert"><mat-icon>error_outline</mat-icon><span>{{ errorPopup }}</span></div>
-            }
-            <div class="popup-acciones">
-                <button mat-stroked-button type="button" cdkFocusInitial (click)="cerrarConfirmacion()" [disabled]="guardando">Cancelar</button>
-                <button mat-flat-button class="primary" type="button" (click)="confirmarRegistro()" [disabled]="guardando">
-                    @if(guardando) {
-                        <mat-spinner diameter="18" /> Registrando...
-                    } @else {
-                        <mat-icon>check_circle_outline</mat-icon> Confirmar registro
-                    }
-                </button>
+            <div class="popup-dato"><small>PLATAFORMA</small><strong>MERCADO LIBRE</strong></div>
+            <div class="popup-totales">
+                <div class="popup-dato"><small>UNIDADES</small><strong>{{ unidadesConfirmacion }}</strong></div>
+                <div class="popup-dato popup-total"><small>TOTAL DEL PEDIDO</small><strong>{{
+                        formatoPrecio(totalConfirmacion) }}</strong></div>
             </div>
-        </section>
-    </div>
+        </div>
+        @if(errorPopup) {
+        <div class="mensaje-error" role="alert"><mat-icon>error_outline</mat-icon><span>{{ errorPopup }}</span></div>
+        }
+        <div class="popup-acciones">
+            <button mat-stroked-button type="button" cdkFocusInitial (click)="cerrarConfirmacion()"
+                [disabled]="guardando">Cancelar</button>
+            <button mat-flat-button class="primary" type="button" (click)="confirmarRegistro()" [disabled]="guardando">
+                @if(guardando) {
+                <mat-spinner diameter="18" /> Registrando...
+                } @else {
+                <mat-icon>check_circle_outline</mat-icon> Confirmar registro
+                }
+            </button>
+        </div>
+    </section>
+</div>
 }

@@ -36,7 +36,8 @@ import {
 import {
     VentasService,
     FiltrosVentas,
-    TipoFechaVenta
+    TipoFechaVenta,
+    IndicadoresVentas
 } from '../../../core/services/ventas.service';
 
 
@@ -238,6 +239,16 @@ filtros: FiltrosVentas = {
 
     totalRegistros = 0;
 
+    popupEliminarVisible = false;
+    guardandoEliminacion = false;
+    motivoEliminacion = '';
+    errorEliminacion = '';
+    mensajeEliminacion = '';
+    idsEliminar: string[] = [];
+
+    indicadores: IndicadoresVentas | null = null;
+    errorIndicadores = '';
+
 
     // ==========================================
     // CICLO DE VIDA
@@ -287,6 +298,8 @@ async cargar(): Promise<void> {
     if (
 
         this.destruido ||
+        this.popupEliminarVisible ||
+        this.guardandoEliminacion ||
 
         this.popupAmpliacionVisible ||
 
@@ -300,6 +313,8 @@ async cargar(): Promise<void> {
     const actual = ++this.solicitud;
 
         this.error = '';
+        this.indicadores = null;
+        this.errorIndicadores = '';
 
         const filtrosConsulta = this.obtenerFiltrosConsulta();
 
@@ -324,25 +339,29 @@ async cargar(): Promise<void> {
 
         try {
 
-const resultado = await this.servicio.listar(
-
-    filtrosConsulta,
-
-    this.pagina,
-
-    this.limite,
-
-    true,
-
-    'fecha_venta_desc'
-
-);
+            const [resultado, resumen] = await Promise.all([
+                this.servicio.listar(
+                    filtrosConsulta,
+                    this.pagina,
+                    this.limite,
+                    true,
+                    'fecha_venta_desc'
+                ),
+                this.servicio.obtenerIndicadores(filtrosConsulta, true)
+                    .then(indicadores => ({ indicadores, error: '' }))
+                    .catch(() => ({
+                        indicadores: null,
+                        error: 'No se pudieron calcular los indicadores.'
+                    }))
+            ]);
 
             if (actual !== this.solicitud) return;
 
             this.ventas = resultado.registros;
 
             this.totalRegistros = resultado.total;
+            this.indicadores = resumen.indicadores;
+            this.errorIndicadores = resumen.error;
 
             if (
 
@@ -522,68 +541,6 @@ limpiarFiltros(): void {
 }
 
     // ==========================================
-    // INDICADORES DE LA PAGINA ACTUAL
-    // ==========================================
-
-    get cantidadVentas(): number {
-
-        return this.ventas.filter(
-
-            v => v.tipo === 'VENTA' &&
-                v.estado_entrega !== 'CANCELADO'
-
-        ).length;
-
-    }
-
-
-    get cantidadSeparaciones(): number {
-
-        return this.ventas.filter(
-
-            v => v.tipo === 'SEPARACION' &&
-                v.estado_entrega !== 'CANCELADO'
-
-        ).length;
-
-    }
-
-
-    get importeTotal(): number {
-
-        return this.ventas
-
-            .filter(
-                v => v.estado_entrega !== 'CANCELADO'
-            )
-
-            .reduce(
-                (suma, v) =>
-                    suma + Math.round(Number(v.total) * 100),
-                0
-            ) / 100;
-
-    }
-
-
-    get importePendiente(): number {
-
-        return this.ventas
-
-            .filter(
-                v => v.estado_entrega !== 'CANCELADO'
-            )
-
-            .reduce(
-                (suma, v) =>
-                    suma + Math.round(saldoVenta(v) * 100),
-                0
-            ) / 100;
-
-    }
-
-
-    // ==========================================
     // CONTROL DE PAGINACION
     // ==========================================
 
@@ -716,6 +673,64 @@ fechaEntregaReal(valor: string | null): string {
 // AMPLIAR FECHA PROGRAMADA DE ENTREGA
 // ==========================================
 
+get puedeEliminarSeleccion(): boolean {
+    const seleccion = this.ventasSeleccionadas;
+    return !this.cargando && !this.popupArticulosVisible &&
+        !this.popupAmpliacionVisible && !this.guardandoAmpliacion &&
+        !this.popupEliminarVisible && !this.guardandoEliminacion &&
+        seleccion.length > 0 && seleccion.length <= 100 &&
+        seleccion.length === this.seleccionados.size &&
+        seleccion.every(v =>
+            (v.canal === 'TIKTOK' || v.canal === 'PAGINA WEB') &&
+            (v.tipo === 'VENTA' || v.tipo === 'SEPARACION') &&
+            (v.estado_entrega === 'PENDIENTE' || v.estado_entrega === 'CANCELADO') &&
+            !v.fecha_entregado && !(v.abonos || []).length
+        );
+}
+
+abrirEliminacion(): void {
+    if (!this.puedeEliminarSeleccion) return;
+    this.idsEliminar = this.ventasSeleccionadas.map(v => v.id);
+    this.motivoEliminacion = '';
+    this.errorEliminacion = '';
+    this.mensajeEliminacion = '';
+    this.popupEliminarVisible = true;
+}
+
+cerrarEliminacion(): void {
+    if (this.guardandoEliminacion) return;
+    this.popupEliminarVisible = false;
+    this.idsEliminar = [];
+    this.motivoEliminacion = '';
+    this.errorEliminacion = '';
+}
+
+async confirmarEliminacion(): Promise<void> {
+    if (!this.popupEliminarVisible || this.guardandoEliminacion ||
+        !this.idsEliminar.length || !this.motivoEliminacion.trim() ||
+        this.motivoEliminacion.trim().length > 1000) return;
+    this.guardandoEliminacion = true;
+    this.errorEliminacion = '';
+    try {
+        const cantidad = await this.servicio.eliminarSeleccionados(
+            [...this.idsEliminar], this.motivoEliminacion
+        );
+        if (this.destruido) return;
+        this.mensajeEliminacion = `${cantidad} registro(s) eliminado(s) correctamente.`;
+        this.guardandoEliminacion = false;
+        this.cerrarEliminacion();
+        this.seleccionados.clear();
+        await this.cargar();
+    } catch (e: unknown) {
+        if (this.destruido) return;
+        this.errorEliminacion = typeof e === 'object' && e !== null && 'message' in e
+            ? String(e.message) : 'No se pudo eliminar la selección.';
+    } finally {
+        this.guardandoEliminacion = false;
+        if (!this.destruido) this.cdr.markForCheck();
+    }
+}
+
 get ventasSeleccionadas(): Venta[] {
 
     return this.ventas.filter(
@@ -764,6 +779,8 @@ get puedeAmpliarEntrega(): boolean {
         !this.cargando &&
 
         !this.popupArticulosVisible &&
+        !this.popupEliminarVisible &&
+        !this.guardandoEliminacion &&
 
         !this.popupAmpliacionVisible &&
 
@@ -1015,6 +1032,8 @@ seleccionarVenta(v: Venta, checked: boolean): void {
     this.cargando ||
 
     this.popupArticulosVisible ||
+    this.popupEliminarVisible ||
+    this.guardandoEliminacion ||
 
     this.popupAmpliacionVisible ||
 
@@ -1041,6 +1060,8 @@ seleccionarTodos(checked: boolean): void {
     this.cargando ||
 
     this.popupArticulosVisible ||
+    this.popupEliminarVisible ||
+    this.guardandoEliminacion ||
 
     this.popupAmpliacionVisible ||
 
@@ -1074,6 +1095,8 @@ if (
     this.cargando ||
 
     this.popupArticulosVisible ||
+    this.popupEliminarVisible ||
+    this.guardandoEliminacion ||
 
     this.popupAmpliacionVisible ||
 

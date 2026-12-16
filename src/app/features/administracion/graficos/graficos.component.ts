@@ -1602,233 +1602,322 @@ export class GraficosComponent
     }
 
 
+// ==========================================
+// EXPORTAR GRAFICO PDF - DISEÑO CHARATEC
+// ==========================================
+
+async descargarPDF(): Promise<void> {
+
+    if (!this.chart || !this.resultado) return;
+
+    const resultado = this.resultado;
+    const metrica = this.nombreMetrica;
+    const agrupacion = this.agrupacion;
+    const generado = fechaActualPeru();
+
+    const imagen = this.chart.toBase64Image();
+
+    const canvas = this.canvas.nativeElement;
+
+    if (!canvas.width || !canvas.height) return;
+
+    const proporcion = canvas.width / canvas.height;
+
+    const pdf = new jsPDF({
+        orientation: 'landscape',
+        unit: 'mm',
+        format: 'a4'
+    });
+
+    const ancho = pdf.internal.pageSize.getWidth();
+    const alto = pdf.internal.pageSize.getHeight();
+
+    const margen = 12;
+    const derecha = ancho - margen;
+    const anchoUtil = ancho - margen * 2;
+
     // ==========================================
-    // EXPORTAR GRAFICO PDF
+    // FRANJA NEGRA SUPERIOR
     // ==========================================
 
-    descargarPDF(): void {
+    pdf.setFillColor(37, 37, 37);
 
-        if (!this.chart || !this.resultado) return;
+    pdf.rect(0, 0, ancho, 1, 'F');
 
-        const pdf = new jsPDF({
 
-            orientation: 'landscape',
+    // ==========================================
+    // LOGOTIPO CHARATEC
+    // ==========================================
 
-            unit: 'mm',
+    try {
 
-            format: 'a4'
+        const logo = new Image();
 
-        });
+        logo.src = '/logo_charatec.png';
 
-        const ancho =
+        await logo.decode();
 
-            pdf.internal.pageSize.getWidth();
-
-        const derecha = ancho - 12;
-
-        pdf.setFont('helvetica', 'bold');
-
-        pdf.setFontSize(24);
-
-        pdf.setTextColor(32, 32, 32);
-
-        pdf.text('CHARATEC', 12, 19);
-
-        pdf.setFontSize(15);
-
-        pdf.setTextColor(200, 16, 46);
-
-        pdf.text(
-
-            'REPORTE ESTADÍSTICO',
-
-            derecha,
-
-            19,
-
-            { align: 'right' }
-
+        const escala = Math.min(
+            35 / logo.naturalWidth,
+            35 / logo.naturalHeight
         );
-
-        pdf.setTextColor(105, 105, 105);
-
-        pdf.setFont('helvetica', 'normal');
-
-        pdf.setFontSize(9);
-
-        pdf.text(
-
-            `Generado: ${fechaActualPeru()}`,
-
-            derecha,
-
-            27,
-
-            { align: 'right' }
-
-        );
-
-        pdf.setDrawColor(220);
-
-        pdf.line(12, 32, derecha, 32);
-
-        pdf.setTextColor(32, 32, 32);
-
-        pdf.text(
-
-            `Métrica: ${this.nombreMetrica}`,
-
-            12,
-
-            40
-
-        );
-
-        pdf.text(
-
-            `Módulo: ${this.resultado.modulo}`,
-
-            12,
-
-            46
-
-        );
-
-        pdf.text(
-
-            this.resultado.modulo === 'PEDIDOS'
-                ? `Plataforma: ${this.resultado.filtros.canal === 'RIPLEY'
-                    ? 'RIPLEY PE'
-                    : (this.resultado.filtros.canal || 'TODOS')
-                }`
-                : `Canal: ${this.resultado.filtros.canal || 'TODOS'}`,
-
-            12,
-
-            52
-
-        );
-
-        pdf.text(
-
-            this.resultado.modulo === 'PEDIDOS'
-                ? `Empresa: ${this.resultado.filtros.empresa || 'TODAS'}`
-                : `Tipo: ${this.resultado.filtros.tipo || 'TODOS'}`,
-
-            12,
-
-            58
-
-        );
-
-        pdf.text(
-
-            `Desde: ${this.resultado.rango.desde || 'Sin límite'}`,
-
-            derecha,
-
-            40,
-
-            { align: 'right' }
-
-        );
-
-        pdf.text(
-
-            `Hasta: ${this.resultado.rango.hasta || 'Sin límite'}`,
-
-            derecha,
-
-            46,
-
-            { align: 'right' }
-
-        );
-
-        pdf.text(
-
-            `Agrupación: ${this.agrupacion}`,
-
-            derecha,
-
-            52,
-
-            { align: 'right' }
-
-        );
-
-        if (this.resultado.modulo === 'PEDIDOS') {
-            pdf.text(`Estado: ${this.resultado.filtros.estado || 'TODOS'}`, derecha, 58, { align: 'right' });
-        }
-
-        const imagen = this.chart.toBase64Image();
-
-        const canvas = this.canvas.nativeElement;
-
-        const proporcion = canvas.width / canvas.height;
-
-        const altoGrafico = Math.min(
-
-            112,
-
-            (ancho - 24) / proporcion
-
-        );
-
-        const anchoGrafico = altoGrafico * proporcion;
 
         pdf.addImage(
-
-            imagen,
-
+            logo,
             'PNG',
-
-            (ancho - anchoGrafico) / 2,
-
-            65,
-
-            anchoGrafico,
-
-            altoGrafico
-
+            margen,
+            10,
+            logo.naturalWidth * escala,
+            logo.naturalHeight * escala
         );
 
-        pdf.setDrawColor(220);
+    } catch {
 
-        pdf.line(12, 190, derecha, 190);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(22);
+        pdf.setTextColor(37, 37, 37);
 
-        pdf.setTextColor(105, 105, 105);
+        pdf.text('CHARATEC', margen, 25);
 
-        pdf.setFontSize(8);
+    }
+
+
+    // ==========================================
+    // TITULO DEL DOCUMENTO
+    // ==========================================
+
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(16);
+    pdf.setTextColor(200, 16, 46);
+
+    pdf.text(
+        'REPORTE ESTADÍSTICO',
+        derecha,
+        17,
+        { align: 'right' }
+    );
+
+    pdf.setFontSize(12);
+    pdf.setTextColor(37, 37, 37);
+
+    pdf.text(
+        'Gráficos y estadísticas',
+        derecha,
+        25,
+        { align: 'right' }
+    );
+
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(9);
+    pdf.setTextColor(105, 105, 105);
+
+    pdf.text(
+        `Generado: ${formatoFechaReporte(generado)}`,
+        derecha,
+        32,
+        { align: 'right' }
+    );
+
+
+    // ==========================================
+    // ENCABEZADOS DE INFORMACION
+    // ==========================================
+
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(11);
+    pdf.setTextColor(37, 37, 37);
+
+    pdf.text('CHARATEC', margen, 52);
+
+    pdf.text(
+        'PERIODO DEL REPORTE',
+        derecha,
+        52,
+        { align: 'right' }
+    );
+
+
+    // ==========================================
+    // INFORMACION IZQUIERDA
+    // ==========================================
+
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(9);
+    pdf.setTextColor(105, 105, 105);
+
+    pdf.text(
+        `Métrica: ${metrica}`,
+        margen,
+        58
+    );
+
+    pdf.text(
+        `Módulo: ${resultado.modulo === 'PEDIDOS'
+            ? 'MARKETPLACE'
+            : resultado.modulo}`,
+        margen,
+        63
+    );
+
+    pdf.text(
+        resultado.modulo === 'PEDIDOS'
+            ? `Plataforma: ${
+                resultado.filtros.canal === 'RIPLEY'
+                    ? 'RIPLEY PE'
+                    : resultado.filtros.canal || 'TODOS'
+            }`
+            : `Canal: ${resultado.filtros.canal || 'TODOS'}`,
+        margen,
+        68
+    );
+
+    pdf.text(
+        resultado.modulo === 'PEDIDOS'
+            ? `Empresa: ${resultado.filtros.empresa || 'TODAS'}`
+            : `Tipo: ${resultado.filtros.tipo || 'TODOS'}`,
+        margen,
+        73
+    );
+
+
+    // ==========================================
+    // INFORMACION DERECHA
+    // ==========================================
+
+    pdf.text(
+        `Desde: ${
+            resultado.rango.desde
+                ? formatoFechaReporte(resultado.rango.desde)
+                : 'Sin límite'
+        }`,
+        derecha,
+        58,
+        { align: 'right' }
+    );
+
+    pdf.text(
+        `Hasta: ${
+            resultado.rango.hasta
+                ? formatoFechaReporte(resultado.rango.hasta)
+                : 'Sin límite'
+        }`,
+        derecha,
+        63,
+        { align: 'right' }
+    );
+
+    pdf.text(
+        `Agrupación: ${
+            agrupacion === 'DIA'
+                ? 'Por día'
+                : agrupacion === 'SEMANA'
+                    ? 'Por semana'
+                    : 'Por mes'
+        }`,
+        derecha,
+        68,
+        { align: 'right' }
+    );
+
+    if (resultado.modulo === 'PEDIDOS') {
 
         pdf.text(
-
-            'Documento confidencial de uso administrativo interno.',
-
-            12,
-
-            197
-
-        );
-
-        pdf.text(
-
-            'Página 1 de 1',
-
+            `Estado: ${resultado.filtros.estado || 'TODOS'}`,
             derecha,
-
-            197,
-
+            73,
             { align: 'right' }
-
-        );
-
-        pdf.save(
-
-            `CHARATEC_ESTADISTICAS_${fechaActualPeru()}.pdf`
-
         );
 
     }
+
+
+    // ==========================================
+    // CABECERA NEGRA DEL GRAFICO
+    // ==========================================
+
+    pdf.setFillColor(37, 37, 37);
+
+    pdf.rect(
+        margen,
+        82,
+        anchoUtil,
+        9,
+        'F'
+    );
+
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(10);
+    pdf.setTextColor(255, 255, 255);
+
+    pdf.text(
+        resultado.modulo === 'PEDIDOS'
+            ? 'EVOLUCIÓN DE PEDIDOS'
+            : 'EVOLUCIÓN COMERCIAL',
+        margen + 4,
+        88
+    );
+
+
+    // ==========================================
+    // IMAGEN DEL GRAFICO
+    // ==========================================
+
+    const altoGrafico = Math.min(
+        90,
+        (anchoUtil - 4) / proporcion
+    );
+
+    const anchoGrafico = altoGrafico * proporcion;
+
+    pdf.addImage(
+        imagen,
+        'PNG',
+        (ancho - anchoGrafico) / 2,
+        96,
+        anchoGrafico,
+        altoGrafico
+    );
+
+
+    // ==========================================
+    // PIE DE PAGINA
+    // ==========================================
+
+    pdf.setDrawColor(215, 215, 215);
+
+    pdf.line(
+        margen,
+        alto - 15,
+        derecha,
+        alto - 15
+    );
+
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(8);
+    pdf.setTextColor(105, 105, 105);
+
+    pdf.text(
+        'Documento confidencial de uso administrativo interno.',
+        margen,
+        alto - 8
+    );
+
+    pdf.text(
+        '1/1',
+        derecha,
+        alto - 8,
+        { align: 'right' }
+    );
+
+
+    // ==========================================
+    // DESCARGAR DOCUMENTO
+    // ==========================================
+
+    pdf.save(
+        `CHARATEC_ESTADISTICAS_${generado}.pdf`
+    );
+
+}
 
 }

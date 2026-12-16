@@ -110,38 +110,38 @@ export class MercadoLibreService {
 
         }
 
-const { data, error } = await this.c.rpc(
+        const { data, error } = await this.c.rpc(
 
-    'listar_pedidos_mercadolibre_orden',
+            'listar_pedidos_mercadolibre_orden',
 
-    {
+            {
 
-        p_empresa: this.empresa,
+                p_empresa: this.empresa,
 
-        p_estado: filtros.estado || 'TODOS',
+                p_estado: filtros.estado || 'TODOS',
 
-        p_periodo_envio: filtros.fecha || 'TODOS',
+                p_periodo_envio: filtros.fecha || 'TODOS',
 
-        p_buscar: (filtros.buscar || '')
-            .trim()
-            .slice(0, 100),
+                p_buscar: (filtros.buscar || '')
+                    .trim()
+                    .slice(0, 100),
 
-        p_compra_desde:
-            rangoCompra.desde || null,
+                p_compra_desde:
+                    rangoCompra.desde || null,
 
-        p_compra_hasta:
-            rangoCompra.hasta || null,
+                p_compra_hasta:
+                    rangoCompra.hasta || null,
 
-        p_pagina: pagina,
+                p_pagina: pagina,
 
-        p_limite: limite,
+                p_limite: limite,
 
-        p_orden_compra:
-            filtros.ordenCompra ?? 'DESC'
+                p_orden_compra:
+                    filtros.ordenCompra ?? 'DESC'
 
-    }
+            }
 
-);
+        );
 
         if (error) throw error;
 
@@ -158,122 +158,122 @@ const { data, error } = await this.c.rpc(
 
     }
 
-// ==========================================
-// LISTAR PEDIDOS CON FILTROS DINAMICOS
-// ==========================================
+    // ==========================================
+    // LISTAR PEDIDOS CON FILTROS DINAMICOS
+    // ==========================================
 
-async listarFiltrado(
+    async listarFiltrado(
 
-    filtros: FiltrosMercadoLibre,
+        filtros: FiltrosMercadoLibre,
 
-    pagina: number,
+        pagina: number,
 
-    limite: number
+        limite: number
 
-): Promise<ResultadoMarketplace> {
+    ): Promise<ResultadoMarketplace> {
 
-    this.validarEmpresa(filtros.empresa);
+        this.validarEmpresa(filtros.empresa);
 
 
-    if (
+        if (
 
-        !Number.isInteger(pagina) ||
+            !Number.isInteger(pagina) ||
 
-        pagina < 0 ||
+            pagina < 0 ||
 
-        !Number.isInteger(limite) ||
+            !Number.isInteger(limite) ||
 
-        limite < 1 ||
+            limite < 1 ||
 
-        limite > 100
+            limite > 100
 
-    ) {
+        ) {
 
-        throw new Error('Paginación inválida.');
+            throw new Error('Paginación inválida.');
+
+        }
+
+
+        if (filtros.periodo === 'PERSONALIZADO') {
+
+            if (!filtros.desde || !filtros.hasta) {
+
+                throw new Error(
+                    'Completa el rango de fechas.'
+                );
+
+            }
+
+            if (filtros.desde > filtros.hasta) {
+
+                throw new Error(
+                    'Rango de fechas inválido.'
+                );
+
+            }
+
+        }
+
+
+        const { data, error } = await this.c.rpc(
+
+            'listar_pedidos_mercadolibre_filtros',
+
+            {
+
+                p_empresa: this.empresa,
+
+                p_estado: filtros.estado || 'TODOS',
+
+                p_tipo_fecha: filtros.tipoFecha,
+
+                p_periodo: filtros.periodo,
+
+                p_buscar: (filtros.buscar || '')
+                    .trim()
+                    .slice(0, 100),
+
+                p_desde:
+                    filtros.periodo === 'PERSONALIZADO'
+                        ? filtros.desde || null
+                        : null,
+
+                p_hasta:
+                    filtros.periodo === 'PERSONALIZADO'
+                        ? filtros.hasta || null
+                        : null,
+
+                p_mes: filtros.mes,
+
+                p_anio: filtros.anio,
+
+                p_pagina: pagina,
+
+                p_limite: limite,
+
+                p_orden: filtros.ordenCompra || 'DESC'
+
+            }
+
+        );
+
+
+        if (error) throw error;
+
+
+        const resultado =
+            data as ResultadoMarketplace | null;
+
+
+        return {
+
+            registros: resultado?.registros ?? [],
+
+            total: Number(resultado?.total ?? 0)
+
+        };
 
     }
-
-
-    if (filtros.periodo === 'PERSONALIZADO') {
-
-        if (!filtros.desde || !filtros.hasta) {
-
-            throw new Error(
-                'Completa el rango de fechas.'
-            );
-
-        }
-
-        if (filtros.desde > filtros.hasta) {
-
-            throw new Error(
-                'Rango de fechas inválido.'
-            );
-
-        }
-
-    }
-
-
-    const { data, error } = await this.c.rpc(
-
-        'listar_pedidos_mercadolibre_filtros',
-
-        {
-
-            p_empresa: this.empresa,
-
-            p_estado: filtros.estado || 'TODOS',
-
-            p_tipo_fecha: filtros.tipoFecha,
-
-            p_periodo: filtros.periodo,
-
-            p_buscar: (filtros.buscar || '')
-                .trim()
-                .slice(0, 100),
-
-            p_desde:
-                filtros.periodo === 'PERSONALIZADO'
-                    ? filtros.desde || null
-                    : null,
-
-            p_hasta:
-                filtros.periodo === 'PERSONALIZADO'
-                    ? filtros.hasta || null
-                    : null,
-
-            p_mes: filtros.mes,
-
-            p_anio: filtros.anio,
-
-            p_pagina: pagina,
-
-            p_limite: limite,
-
-            p_orden: filtros.ordenCompra || 'DESC'
-
-        }
-
-    );
-
-
-    if (error) throw error;
-
-
-    const resultado =
-        data as ResultadoMarketplace | null;
-
-
-    return {
-
-        registros: resultado?.registros ?? [],
-
-        total: Number(resultado?.total ?? 0)
-
-    };
-
-}
     // ==========================================
     // CONSULTAR DETALLE
     // ==========================================
@@ -342,6 +342,18 @@ async listarFiltrado(
 
         const fechaEnvio =
             pedido.fecha_envio?.trim() || null;
+        const fechaLimiteDespacho =
+            pedido.tiempo_envio_prometido?.trim() || null;
+
+        if (
+            !fechaLimiteDespacho ||
+            !this.fechaValida(fechaLimiteDespacho) ||
+            fechaLimiteDespacho < pedido.fecha_compra
+        ) {
+            throw new Error(
+                'Ingresa una fecha límite de despacho válida.'
+            );
+        }
 
 
         // VALIDAR NUMERO DE PEDIDO
@@ -528,6 +540,8 @@ async listarFiltrado(
                     numero_pedido: numeroPedido,
 
                     fecha_compra: pedido.fecha_compra,
+
+                    tiempo_envio_prometido: fechaLimiteDespacho,
 
                     fecha_envio: fechaEnvio,
 
