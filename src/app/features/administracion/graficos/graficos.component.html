@@ -106,7 +106,7 @@
 
             <mat-option [value]="p">
 
-                {{ p === 'RIPLEY' ? 'RIPLEY PE' : p }}
+                {{ !p ? 'TODOS' : p === 'RIPLEY' ? 'RIPLEY PE' : p }}
 
             </mat-option>
 
@@ -119,6 +119,7 @@
 
 <!-- EMPRESA MARKETPLACE -->
 
+@if(filtros.canal) {
 <mat-form-field appearance="outline">
 
     <mat-label>Empresa</mat-label>
@@ -147,6 +148,7 @@
     </mat-select>
 
 </mat-form-field>
+}
 
         <mat-form-field appearance="outline">
             <mat-label>Estado del pedido</mat-label>
@@ -158,7 +160,7 @@
             </mat-select>
         </mat-form-field>
 
-        } @else {
+        } @else if(!esTodos) {
 
         <!-- TIPO DE OPERACION -->
 
@@ -372,7 +374,9 @@
 
         <span class="text-muted">
 
-            @if(esMarketplace) {
+            @if(esTodos) {
+            Se comparan los módulos por separado, con sus fechas originales.
+            } @else if(esMarketplace) {
             Los pedidos se agrupan por fecha de compra. Se omiten los registros sin fecha válida.
             } @else {
             Los importes se presentan en su moneda original.
@@ -603,7 +607,11 @@
 
                     }
 
-                    @if(!esImporte) {
+                    @if(esComparativo) {
+                        @for(s of seriesComparativas; track s.clave) {
+                            <th class="align-right">{{ s.nombre }}</th>
+                        }
+                    } @else if(!esImporte) {
 
                     <th class="align-right">
                         {{ esMarketplace ? nombreMetrica : 'Cantidad' }}
@@ -646,7 +654,11 @@
 
                     }
 
-                    @if(!esImporte) {
+                    @if(esComparativo) {
+                        @for(s of seriesComparativas; track s.clave) {
+                            <td class="align-right">{{ f.series[s.clave] ?? 0 }}</td>
+                        }
+                    } @else if(!esImporte) {
 
                     <td class="align-right">
 
@@ -668,7 +680,7 @@
                                 1 +
                                 (mostrarPEN ? 1 : 0) +
                                 (mostrarUSD ? 1 : 0) +
-                                (!esImporte ? 1 : 0)
+                                (esComparativo ? seriesComparativas.length : (!esImporte ? 1 : 0))
                             ">
 
                         No hay información para mostrar.
@@ -710,7 +722,11 @@
 
                     }
 
-                    @if(!esImporte) {
+                    @if(esComparativo) {
+                        @for(s of seriesComparativas; track s.clave) {
+                            <td class="align-right">{{ totalSerie(s.clave) }}</td>
+                        }
+                    } @else if(!esImporte) {
 
                     <td class="align-right">
 

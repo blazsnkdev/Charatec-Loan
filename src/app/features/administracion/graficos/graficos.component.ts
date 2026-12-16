@@ -54,6 +54,24 @@ import {
 // MODELOS INTERNOS
 // ==========================================
 
+// TODOS es exclusivo de esta pantalla: el servicio recibe módulos concretos.
+type FiltrosGrafico = Omit<FiltrosReporte, 'modulo'> & {
+    modulo: FiltrosReporte['modulo'] | 'TODOS';
+};
+
+interface ResultadoGrafico {
+    modulo: FiltrosGrafico['modulo'];
+    filtros: FiltrosGrafico;
+    rango: ResultadoReporte['rango'];
+    cantidad: number;
+}
+
+interface SerieComparativa {
+    clave: string;
+    nombre: string;
+    color: string;
+}
+
 interface RegistroGrafico {
 
     fecha: string;
@@ -61,6 +79,8 @@ interface RegistroGrafico {
     valor: number;
 
     moneda?: MonedaReporte;
+
+    serie?: string;
 
 }
 
@@ -74,6 +94,8 @@ interface FilaGrafico {
     usd: number;
 
     cantidad: number;
+
+    series: Record<string, number>;
 
 }
 
@@ -122,7 +144,10 @@ export class GraficosComponent
     // CONFIGURACION
     // ==========================================
 
-    readonly modulos = MODULOS_REPORTE;
+    readonly modulos = [
+        { valor: 'TODOS' as const, nombre: 'TODOS' },
+        ...MODULOS_REPORTE
+    ];
 
     readonly periodos = PERIODOS_REPORTE;
 
@@ -131,6 +156,7 @@ export class GraficosComponent
     readonly canales = CANALES_REPORTE_VENTAS;
 
     readonly plataformasMarketplace = [
+        '', // TODOS (sin filtro de plataforma en la interfaz)
         'SAGA FALABELLA',
         'MERCADO LIBRE',
         'RIPLEY'
@@ -148,7 +174,7 @@ export class GraficosComponent
 
     get empresaMarketplaceFija(): boolean {
 
-        return this.esMarketplace &&
+        return this.esMarketplace && !!this.filtros.canal &&
             this.filtros.canal !== 'SAGA FALABELLA';
 
     }
@@ -168,6 +194,36 @@ export class GraficosComponent
 
     get esMarketplace(): boolean {
         return this.filtros.modulo === 'PEDIDOS';
+    }
+
+    get esTodos(): boolean {
+        return this.filtros.modulo === 'TODOS';
+    }
+
+    get esComparativo(): boolean {
+        return this.esTodos || (this.esMarketplace && !this.filtros.canal);
+    }
+
+    get seriesComparativas(): readonly SerieComparativa[] {
+        if (this.esTodos) {
+            return [
+                { clave: 'VENTAS', nombre: 'Ventas y separaciones', color: '#C8102E' },
+                { clave: 'MOVIMIENTOS', nombre: 'Movimientos', color: '#858585' },
+                { clave: 'PEDIDOS', nombre: 'Marketplace', color: '#2563EB' }
+            ];
+        }
+        if (this.esMarketplace && !this.filtros.canal) {
+            return [
+                { clave: 'SAGA FALABELLA', nombre: 'Saga Falabella', color: '#65A30D' },
+                { clave: 'MERCADO LIBRE', nombre: 'Mercado Libre', color: '#CA8A04' },
+                { clave: 'RIPLEY', nombre: 'Ripley PE', color: '#9333EA' }
+            ];
+        }
+        return [];
+    }
+
+    totalSerie(clave: string): number {
+        return this.filas.reduce((s, f) => s + (f.series[clave] ?? 0), 0);
     }
 
     readonly tiposMovimiento = [
@@ -212,7 +268,7 @@ export class GraficosComponent
     // ESTADOS
     // ==========================================
 
-    filtros: FiltrosReporte =
+    filtros: FiltrosGrafico =
         filtrosIniciales();
 
     metrica: MetricaGrafico =
@@ -224,10 +280,12 @@ export class GraficosComponent
     agrupacion: AgrupacionGrafico =
         'SEMANA';
 
-    resultado: ResultadoReporte | null =
+    resultado: ResultadoGrafico | null =
         null;
 
     filas: FilaGrafico[] = [];
+
+    private registrosConsultados: RegistroGrafico[] = [];
 
     busy = false;
 
@@ -273,6 +331,13 @@ export class GraficosComponent
     // ==========================================
 
     get metricasDisponibles() {
+
+        if (this.esTodos) {
+            return [
+                { valor: 'OPERACIONES' as const, nombre: 'Cantidad de operaciones' },
+                { valor: 'UNIDADES' as const, nombre: 'Unidades registradas' }
+            ];
+        }
 
         if (this.esMarketplace) {
             return [
@@ -321,7 +386,7 @@ export class GraficosComponent
 
     get esImporte(): boolean {
 
-        return !this.esMarketplace && (this.metrica === 'IMPORTE' ||
+        return !this.esTodos && !this.esMarketplace && (this.metrica === 'IMPORTE' ||
             this.metrica === 'ABONOS');
 
     }
@@ -411,7 +476,7 @@ export class GraficosComponent
             this.filtros.canal = 'SAGA FALABELLA';
         }
 
-        this.metrica = this.esMarketplace ? 'OPERACIONES' : 'IMPORTE';
+        this.metrica = (this.esMarketplace || this.esTodos) ? 'OPERACIONES' : 'IMPORTE';
 
         this.limpiarResultado();
 
@@ -483,6 +548,8 @@ export class GraficosComponent
         this.resultado = null;
 
         this.filas = [];
+
+        this.registrosConsultados = [];
 
         this.error = '';
 
@@ -913,7 +980,9 @@ export class GraficosComponent
 
                 usd: 0,
 
-                cantidad: 0
+                cantidad: 0,
+
+                series: {}
 
             });
 
@@ -931,6 +1000,10 @@ export class GraficosComponent
             const fila = mapa.get(clave);
 
             if (!fila) continue;
+
+            if (r.serie) {
+                fila.series[r.serie] = (fila.series[r.serie] ?? 0) + r.valor;
+            }
 
             if (this.esImporte) {
 
@@ -986,67 +1059,110 @@ export class GraficosComponent
 
         try {
 
-            const filtros = {
+            const filtros = { ...this.filtros };
 
-                ...this.filtros
-
+            // La pantalla puede comparar varios módulos/plataformas sin
+            // introducir TODOS en las consultas existentes del servicio.
+            const consultas: { serie?: string; filtros: FiltrosReporte }[] = [];
+            const agregarPedidos = (compararModulos: boolean): void => {
+                for (const canal of this.plataformasMarketplace) {
+                    if (!canal) continue;
+                    consultas.push({
+                        serie: compararModulos ? 'PEDIDOS' : canal,
+                        filtros: {
+                            ...filtros,
+                            modulo: 'PEDIDOS',
+                            canal,
+                            empresa: canal === 'SAGA FALABELLA' ? '' : 'CHARATEC',
+                            tipo: '',
+                            moneda: '',
+                            estado: compararModulos ? '' : filtros.estado
+                        }
+                    });
+                }
             };
 
-
-            if (filtros.modulo === 'PEDIDOS') {
-
-                filtros.canal = filtros.canal || 'SAGA FALABELLA';
-
-                filtros.tipo = '';
-
-                filtros.moneda = '';
-
-                if (filtros.canal !== 'SAGA FALABELLA') {
-
-                    filtros.empresa = 'CHARATEC';
-
-                }
-
-                if (
-                    this.metrica !== 'OPERACIONES' &&
-                    this.metrica !== 'UNIDADES'
-                ) {
-
+            if (filtros.modulo === 'TODOS') {
+                if (this.metrica !== 'OPERACIONES' && this.metrica !== 'UNIDADES') {
                     this.metrica = 'OPERACIONES';
+                }
+                for (const modulo of ['VENTAS', 'MOVIMIENTOS'] as const) {
+                    consultas.push({
+                        serie: modulo,
+                        filtros: {
+                            ...filtros,
+                            modulo,
+                            canal: '',
+                            empresa: '',
+                            estado: '',
+                            tipo: '',
+                            moneda: ''
+                        }
+                    });
+                }
+                agregarPedidos(true);
+            } else if (filtros.modulo === 'PEDIDOS' && !filtros.canal) {
+                if (this.metrica !== 'OPERACIONES' && this.metrica !== 'UNIDADES') {
+                    this.metrica = 'OPERACIONES';
+                }
+                agregarPedidos(false);
+            } else {
+                const consulta: FiltrosReporte = { ...filtros, modulo: filtros.modulo };
 
+                if (consulta.modulo === 'PEDIDOS') {
+                    consulta.tipo = '';
+                    consulta.moneda = '';
+                    if (consulta.canal !== 'SAGA FALABELLA') {
+                        consulta.empresa = 'CHARATEC';
+                    }
+                    if (this.metrica !== 'OPERACIONES' && this.metrica !== 'UNIDADES') {
+                        this.metrica = 'OPERACIONES';
+                    }
                 }
 
+                // PAGOS SEGUN SU FECHA REAL
+                if (consulta.modulo === 'VENTAS' && this.metrica === 'ABONOS') {
+                    consulta.modulo = 'ABONOS';
+                    consulta.estado = '';
+                }
+                consultas.push({ filtros: consulta });
             }
 
-            // PAGOS SEGUN SU FECHA REAL
-
-            if (
-
-                filtros.modulo === 'VENTAS' &&
-
-                this.metrica === 'ABONOS'
-
-            ) {
-
-                filtros.modulo = 'ABONOS';
-
-                filtros.estado = '';
-
-            }
-
-            const resultado =
-
-                await this.servicio.consultar(filtros);
+            const resultados = await Promise.all(consultas.map(async c => ({
+                serie: c.serie,
+                resultado: await this.servicio.consultar(c.filtros)
+            })));
 
             if (this.destruido) return;
 
-            this.resultado = resultado;
+            const primero = resultados[0].resultado;
+            if (this.esComparativo) {
+                // Un único eje temporal para todas las series. Si un límite
+                // no existe, construirFilas lo deduce de los registros.
+                const limite = (campo: 'desde' | 'hasta') => {
+                    const valores = resultados.map(r => r.resultado.rango[campo]);
+                    const sinLimite = valores.findIndex(v => !v);
+                    if (sinLimite >= 0) return valores[sinLimite];
+                    valores.sort();
+                    return valores[campo === 'desde' ? 0 : valores.length - 1];
+                };
+                this.resultado = {
+                    modulo: filtros.modulo,
+                    filtros,
+                    cantidad: resultados.reduce((s, r) => s + r.resultado.cantidad, 0),
+                    rango: { ...primero.rango, desde: limite('desde'), hasta: limite('hasta') }
+                };
+            } else {
+                this.resultado = primero;
+            }
 
-            const registros =
-
-                this.obtenerRegistros(resultado);
-
-            this.construirFilas(registros);
+            this.registrosConsultados = resultados.flatMap(r =>
+                this.obtenerRegistros(r.resultado).map(registro => ({
+                    ...registro,
+                    serie: r.serie
+                }))
+            );
+            this.construirFilas(this.registrosConsultados);
 
             this.cdr.detectChanges();
 
@@ -1124,7 +1240,7 @@ export class GraficosComponent
 
             this.construirFilas(
 
-                this.obtenerRegistros(this.resultado)
+                this.registrosConsultados
 
             );
 
@@ -1157,7 +1273,21 @@ export class GraficosComponent
 
         const datasets = [];
 
-        if (this.mostrarPEN) {
+        if (this.esComparativo) {
+            for (const serie of this.seriesComparativas) {
+                datasets.push({
+                    label: serie.nombre,
+                    data: this.filas.map(f => f.series[serie.clave] ?? 0),
+                    borderColor: serie.color,
+                    backgroundColor: lineal ? `${serie.color}14` : serie.color,
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    tension: 0,
+                    fill: lineal
+                });
+            }
+        } else if (this.mostrarPEN) {
 
             datasets.push({
 
@@ -1179,7 +1309,7 @@ export class GraficosComponent
 
                 pointHoverRadius: 6,
 
-                tension: 0.25,
+                tension: 0,
 
                 fill: lineal
 
@@ -1209,7 +1339,7 @@ export class GraficosComponent
 
                 pointHoverRadius: 6,
 
-                tension: 0.25,
+                tension: 0,
 
                 fill: lineal
 
@@ -1217,7 +1347,7 @@ export class GraficosComponent
 
         }
 
-        if (!this.esImporte) {
+        if (!this.esImporte && !this.esComparativo) {
 
             datasets.push({
 
@@ -1239,7 +1369,7 @@ export class GraficosComponent
 
                 pointHoverRadius: 6,
 
-                tension: 0.25,
+                tension: 0,
 
                 fill: lineal
 
@@ -1569,7 +1699,7 @@ export class GraficosComponent
             this.resultado.modulo === 'PEDIDOS'
                 ? `Plataforma: ${this.resultado.filtros.canal === 'RIPLEY'
                     ? 'RIPLEY PE'
-                    : this.resultado.filtros.canal
+                    : (this.resultado.filtros.canal || 'TODOS')
                 }`
                 : `Canal: ${this.resultado.filtros.canal || 'TODOS'}`,
 

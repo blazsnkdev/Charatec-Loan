@@ -669,3 +669,8 @@ option, small, strong {
         transform: translateY(0) scale(1);
     }
 }
+/* SELECTORES ANGULAR MATERIAL SOBRE POPUPS */
+
+.cdk-overlay-container {
+    z-index: 1100 !important;
+}
