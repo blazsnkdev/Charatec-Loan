@@ -899,7 +899,7 @@ async ampliarFechaEntrega(
 
         throw new Error(
 
-            'Selecciona entre 1 y 100 separaciones.'
+            'Selecciona entre 1 y 100 registros.'
 
         );
 

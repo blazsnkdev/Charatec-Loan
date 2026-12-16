@@ -740,7 +740,7 @@ puedeAmpliarVenta(v: Venta): boolean {
             v.canal === 'PAGINA WEB'
         ) &&
 
-        v.tipo === 'SEPARACION' &&
+        (v.tipo === 'VENTA' || v.tipo === 'SEPARACION') &&
 
         v.estado_entrega === 'PENDIENTE' &&
 
@@ -786,63 +786,44 @@ get puedeAmpliarEntrega(): boolean {
 // CALCULAR FECHA MINIMA PERMITIDA
 // ==========================================
 
-get fechaMinimaAmpliacion(): string {
-
-    let minima = hoyPeru();
-
-    for (const venta of this.separacionesAmpliar) {
-
-        const fecha = new Date(
-
-            `${venta.fecha_entrega}T00:00:00Z`
-
-        );
-
-        fecha.setUTCDate(
-
-            fecha.getUTCDate() + 1
-
-        );
-
-        const siguiente = fecha
-
-            .toISOString()
-
-            .slice(0, 10);
-
-
-        if (siguiente > minima) {
-
-            minima = siguiente;
-
-        }
-
-    }
-
-    return minima;
-
+get hayEntregasVencidas(): boolean {
+    const hoy = hoyPeru();
+    return this.separacionesAmpliar.some(v => v.fecha_entrega < hoy);
 }
 
+get fechaMinimaAmpliacion(): string {
+    const hoy = hoyPeru();
+    let minima = hoy;
+
+    // Si hay algún plazo vencido, exigir una fecha futura (desde mañana).
+    if (this.hayEntregasVencidas) {
+        const manana = new Date(`${hoy}T00:00:00Z`);
+        manana.setUTCDate(manana.getUTCDate() + 1);
+        minima = manana.toISOString().slice(0, 10);
+    }
+
+    // Nunca programar la entrega antes de la venta.
+    for (const venta of this.separacionesAmpliar) {
+        if (venta.fecha_venta > minima) minima = venta.fecha_venta;
+    }
+    return minima;
+}
 
 // ==========================================
 // VALIDAR NUEVA FECHA
 // ==========================================
 
 get fechaAmpliacionValida(): boolean {
+    const nueva = this.nuevaFechaEntrega;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(nueva)) return false;
+    const fecha = new Date(`${nueva}T00:00:00Z`);
+    if (!Number.isFinite(fecha.getTime()) ||
+        fecha.toISOString().slice(0, 10) !== nueva) return false;
 
-    return (
-
-        this.separacionesAmpliar.length > 0 &&
-
-        /^\d{4}-\d{2}-\d{2}$/.test(
-            this.nuevaFechaEntrega
-        ) &&
-
-        this.nuevaFechaEntrega >=
-            this.fechaMinimaAmpliacion
-
-    );
-
+    return this.separacionesAmpliar.length > 0 &&
+        nueva >= this.fechaMinimaAmpliacion &&
+        this.separacionesAmpliar.every(v => this.puedeAmpliarVenta(v)) &&
+        this.separacionesAmpliar.some(v => v.fecha_entrega !== nueva);
 }
 
 
@@ -933,20 +914,19 @@ async confirmarAmpliacionEntrega(): Promise<void> {
 
         this.errorAmpliacion =
 
-            'Solo se pueden ampliar separaciones pendientes.';
+            'Solo se pueden editar ventas o separaciones pendientes de entrega.';
 
         return;
 
     }
 
 
-    const cambios = this.separacionesAmpliar.map(v => ({
-
-        id: v.id,
-
-        fecha_anterior: v.fecha_entrega
-
-    }));
+    const cambios = this.separacionesAmpliar
+        .filter(v => v.fecha_entrega !== this.nuevaFechaEntrega)
+        .map(v => ({
+            id: v.id,
+            fecha_anterior: v.fecha_entrega
+        }));
 
 
     const nuevaFecha = this.nuevaFechaEntrega;
@@ -982,7 +962,7 @@ async confirmarAmpliacionEntrega(): Promise<void> {
 
         this.mensajeAmpliacion =
 
-            `${cantidad} separación(es) actualizada(s) correctamente. ` +
+            `${cantidad} registro(s) actualizado(s) correctamente. ` +
 
             `Nueva fecha de entrega: ${this.fecha(nuevaFecha)}.`;
 
@@ -999,7 +979,7 @@ async confirmarAmpliacionEntrega(): Promise<void> {
 
             (e as { message?: string })?.message ||
 
-            'No fue posible ampliar la fecha de entrega.';
+            'No fue posible editar la fecha de entrega.';
 
 
     } finally {

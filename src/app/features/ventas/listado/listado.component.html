@@ -350,7 +350,7 @@
 
             <mat-icon>event_repeat</mat-icon>
 
-            Ampliar entrega ({{ seleccionados.size }})
+            Editar fecha de entrega ({{ seleccionados.size }})
 
         </button>
 
@@ -951,7 +951,7 @@
 
                 <h2 id="titulo-ampliacion">
 
-                    Ampliar fecha de entrega
+                    Editar fecha de entrega
 
                 </h2>
 
@@ -959,7 +959,7 @@
 
                     {{ separacionesAmpliar.length }}
 
-                    separaciones seleccionadas
+                    registros seleccionados
 
                 </p>
 
@@ -1115,8 +1115,11 @@
 
                         <small class="plazo-vencido">
 
-                            Selecciona una fecha igual o posterior
-                            a la fecha mínima permitida.
+                            @if (nuevaFechaEntrega < fechaMinimaAmpliacion) {
+                                Selecciona una fecha igual o posterior a la fecha mínima permitida.
+                            } @else {
+                                Selecciona una fecha válida que modifique al menos un registro.
+                            }
 
                         </small>
 
@@ -1133,9 +1136,12 @@
 
                     <span>
 
-                        Se actualizará únicamente la fecha
-                        programada de entrega de las
-                        separaciones seleccionadas.
+                        @if (hayEntregasVencidas) {
+                            Hay plazos vencidos. Selecciona una fecha futura.
+                        } @else {
+                            Puedes adelantar o ampliar la fecha programada de entrega.
+                        }
+                        Se actualizará únicamente la fecha programada de los registros seleccionados.
 
                         Los pagos, productos y estados
                         permanecerán sin cambios.
