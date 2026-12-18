@@ -24,7 +24,8 @@ import {
 export type TipoFechaVenta =
     'VENTA' |
     'PROGRAMADA' |
-    'REAL';
+    'REAL' |
+    'ACTUALIZACION';
 
 export interface FiltrosVentas {
 
@@ -156,7 +157,11 @@ export class VentasService {
                 ? 'fecha_entrega'
                 : tipoFecha === 'REAL'
                     ? 'fecha_entregado'
-                    : 'fecha_venta';
+                    : tipoFecha === 'ACTUALIZACION'
+                        ? 'actualizado_at'
+                        : 'fecha_venta';
+
+        const fechaConHora = tipoFecha === 'REAL' || tipoFecha === 'ACTUALIZACION';
 
 
         // ENTREGA REAL: SOLO EQUIPOS ENTREGADOS
@@ -180,7 +185,7 @@ export class VentasService {
 
                 campoFecha,
 
-                tipoFecha === 'REAL'
+                fechaConHora
 
                     ? `${filtros.desde}T00:00:00-05:00`
 
@@ -195,7 +200,7 @@ export class VentasService {
 
         if (filtros.hasta) {
 
-            if (tipoFecha === 'REAL') {
+            if (fechaConHora) {
 
                 const siguiente = new Date(
 

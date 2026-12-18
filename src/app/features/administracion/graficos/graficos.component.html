@@ -256,6 +256,31 @@
         }
 
 
+        <!-- FILTRAR POR FECHA: A2 EN VENTAS (4 COLUMNAS) -->
+
+        @if (filtros.modulo === 'VENTAS') {
+
+            <mat-form-field appearance="outline">
+                <mat-label>Filtrar por fecha</mat-label>
+
+                @if (esFechaAbono) {
+                    <mat-select value="ABONO" [disabled]="true">
+                        <mat-option value="ABONO">Fecha del abono</mat-option>
+                    </mat-select>
+                } @else {
+                    <mat-select [(ngModel)]="filtros.criterioFecha"
+                        (selectionChange)="limpiarResultado()" [disabled]="busy">
+                        @for (criterio of criteriosFechaVentas; track criterio.valor) {
+                            <mat-option [value]="criterio.valor">
+                                {{ criterio.nombre }}
+                            </mat-option>
+                        }
+                    </mat-select>
+                }
+            </mat-form-field>
+
+        }
+
         <!-- PERIODO -->
 
         <mat-form-field appearance="outline">
@@ -378,6 +403,15 @@
             Se comparan los módulos por separado, con sus fechas originales.
             } @else if(esMarketplace) {
             Los pedidos se agrupan por fecha de compra. Se omiten los registros sin fecha válida.
+            } @else if (esFechaAbono) {
+            Los pagos se agrupan por la fecha real de cada abono.
+            } @else if (filtros.modulo === 'VENTAS') {
+                @if (filtros.criterioFecha === 'ACTUALIZACION') {
+                    Se agrupan las ventas por su última actividad, no por cada abono.
+                } @else {
+                    Se agrupan las ventas por: {{ nombreCriterioFecha }}.
+                }
+                Los importes se presentan en su moneda original.
             } @else {
             Los importes se presentan en su moneda original.
             }
@@ -425,6 +459,10 @@
                 {{ nombreMetrica }}
 
                 @if(resultado) {
+
+                @if (resultado.modulo === 'VENTAS' || resultado.modulo === 'ABONOS') {
+                    · {{ nombreCriterioFecha }}
+                }
 
                 ·
 

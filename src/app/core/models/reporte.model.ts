@@ -119,8 +119,28 @@ export const CRITERIOS_FECHA_REPORTE = [
 
 ] as const;
 
+// Criterios del gráfico de ventas: los reportes conservan su lista anterior.
+export const CRITERIOS_FECHA_GRAFICO_VENTAS = [
+    { valor: 'VENTA', nombre: 'Fecha de venta' },
+    { valor: 'PROGRAMADA', nombre: 'Fecha de entrega límite' },
+    { valor: 'ENTREGA', nombre: 'Fecha de entrega real' },
+    { valor: 'ACTUALIZACION', nombre: 'Última actualización' }
+] as const;
+
 export type CriterioFechaReporte =
-    typeof CRITERIOS_FECHA_REPORTE[number]['valor'];
+    typeof CRITERIOS_FECHA_REPORTE[number]['valor'] |
+    typeof CRITERIOS_FECHA_GRAFICO_VENTAS[number]['valor'];
+
+// Una sola correspondencia para consultar y agrupar ventas.
+export function columnaFechaVentaReporte(criterio?: CriterioFechaReporte):
+    'fecha_venta' | 'fecha_entrega' | 'fecha_entregado' | 'actualizado_at' {
+    switch (criterio) {
+        case 'PROGRAMADA': return 'fecha_entrega';
+        case 'ENTREGA': return 'fecha_entregado';
+        case 'ACTUALIZACION': return 'actualizado_at';
+        default: return 'fecha_venta';
+    }
+}
 
 // ==========================================
 // METRICAS DE GRAFICOS

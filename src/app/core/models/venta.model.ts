@@ -332,6 +332,7 @@ export interface Venta {
 
     creado_por: string;
     creado_at: string;
+    actualizado_at?: string | null;
 
     items: VentaItem[];
     abonos: VentaAbono[];

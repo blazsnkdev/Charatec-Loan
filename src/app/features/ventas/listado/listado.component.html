@@ -86,146 +86,80 @@
 
     <div class="filtros-grid">
 
-
-        <!-- CANAL -->
-
+        <!-- ESTADO DE ENTREGA -->
         <mat-form-field appearance="outline">
-
-            <mat-label>Canal de venta</mat-label>
-
-            <mat-select [(ngModel)]="filtros.canal"
-    (selectionChange)="aplicarFiltros()">
-
-                <mat-option value="">
-                    TODOS LOS CANALES
-                </mat-option>
-
-                @for(c of canales; track c) {
-
-                @if(
-                c !== 'SAGA FALABELLA' &&
-                c !== 'MERCADO LIBRE' &&
-                c !== 'RIPLEY'
-                ) {
-
-                <mat-option [value]="c">
-
-                    {{ c }}
-
-                </mat-option>
-
+            <mat-label>Estado de entrega</mat-label>
+            <mat-select [(ngModel)]="filtros.estado" (selectionChange)="aplicarFiltros()">
+                <mat-option value="">TODOS LOS ESTADOS</mat-option>
+                @for (estado of estadosDisponibles; track estado) {
+                    <mat-option [value]="estado">{{ estado }}</mat-option>
                 }
-
-                }
-
             </mat-select>
-
         </mat-form-field>
 
-
-        <!-- TIPO DE OPERACION -->
-
+        <!-- FILTRAR POR FECHA -->
         <mat-form-field appearance="outline">
-
-            <mat-label>Tipo de operación</mat-label>
-
-            <mat-select [(ngModel)]="filtros.tipo"
-    (selectionChange)="cambiarTipoOperacion()">
-
-                <mat-option value="">
-                    TODOS
-                </mat-option>
-
-                @for(t of tipos; track t) {
-
-                <mat-option [value]="t">
-
-                    {{ t === 'SEPARACION'
-                    ? 'SEPARACIÓN'
-                    : t }}
-
-                </mat-option>
-
+            <mat-label>Filtrar por fecha</mat-label>
+            <mat-select [ngModel]="filtros.tipoFecha"
+                (selectionChange)="cambiarTipoFecha($event.value)">
+                @for (tipo of tiposFecha; track tipo.valor) {
+                    <mat-option [value]="tipo.valor">{{ tipo.nombre }}</mat-option>
                 }
-
             </mat-select>
-
-        </mat-form-field>
-<!-- ESTADO DE ENTREGA -->
-
-<mat-form-field appearance="outline">
-
-    <mat-label>Estado de entrega</mat-label>
-
-    <mat-select
-        [(ngModel)]="filtros.estado"
-        (selectionChange)="aplicarFiltros()">
-
-        <mat-option value="">
-
-            TODOS LOS ESTADOS
-
-        </mat-option>
-
-        @for (estado of estadosDisponibles; track estado) {
-
-            <mat-option [value]="estado">
-
-                {{ estado }}
-
-            </mat-option>
-
-        }
-
-    </mat-select>
-
-</mat-form-field>
-
-        <!-- BUSCADOR -->
-
-        <mat-form-field appearance="outline">
-
-            <mat-label>Buscar venta</mat-label>
-
-            <input matInput placeholder="Cliente, DNI, orden..." [ngModel]="filtros.buscar"
-                (ngModelChange)="buscar($event)">
-
         </mat-form-field>
 
-<!-- TIPO DE FECHA -->
-
-<mat-form-field appearance="outline">
-
-    <mat-label>Tipo de fecha</mat-label>
-
-    <mat-select
-        [ngModel]="filtros.tipoFecha"
-        (selectionChange)="cambiarTipoFecha($event.value)">
-
-        @for(tipo of tiposFecha; track tipo.valor) {
-
-            <mat-option [value]="tipo.valor">
-
-                {{ tipo.nombre }}
-
-            </mat-option>
-
-        }
-
-    </mat-select>
-
-</mat-form-field>
-        <!-- PERIODO DE VENTA -->
-
+        <!-- PERIODO -->
         <mat-form-field appearance="outline">
-            <mat-label>Periodo de consulta</mat-label>
+            <mat-label>Periodo</mat-label>
             <mat-select [ngModel]="periodoVenta"
                 (selectionChange)="cambiarPeriodoVenta($event.value)">
                 <mat-option value="TODAS">TODAS LAS FECHAS</mat-option>
+                <mat-option value="HOY">HOY</mat-option>
                 <mat-option value="ESTE_MES">ESTE MES</mat-option>
                 <mat-option value="MES_ESPECIFICO">MES ESPECÍFICO</mat-option>
                 <mat-option value="ESTE_ANIO">ESTE AÑO</mat-option>
                 <mat-option value="RANGO">RANGO DE FECHAS</mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <!-- BUSCADOR -->
+        <mat-form-field appearance="outline">
+            <mat-label>Buscar venta</mat-label>
+            <input matInput placeholder="Cliente, DNI, orden..."
+                [ngModel]="filtros.buscar" (ngModelChange)="buscar($event)">
+            <mat-icon matIconSuffix aria-hidden="true">search</mat-icon>
+        </mat-form-field>
+
+        <!-- ORDEN DE FECHA -->
+        <mat-form-field appearance="outline">
+            <mat-label>Orden de fecha</mat-label>
+            <mat-select [(ngModel)]="ordenFecha" (selectionChange)="aplicarFiltros()">
+                <mat-option value="fecha_venta_desc">DESCENDENTE</mat-option>
+                <mat-option value="fecha_venta_asc">ASCENDENTE</mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <!-- CANAL -->
+        <mat-form-field appearance="outline">
+            <mat-label>Canal de venta</mat-label>
+            <mat-select [(ngModel)]="filtros.canal" (selectionChange)="aplicarFiltros()">
+                <mat-option value="">TODOS LOS CANALES</mat-option>
+                @for (c of canales; track c) {
+                    @if (c !== 'SAGA FALABELLA' && c !== 'MERCADO LIBRE' && c !== 'RIPLEY') {
+                        <mat-option [value]="c">{{ c }}</mat-option>
+                    }
+                }
+            </mat-select>
+        </mat-form-field>
+
+        <!-- TIPO DE OPERACION -->
+        <mat-form-field appearance="outline">
+            <mat-label>Tipo de operación</mat-label>
+            <mat-select [(ngModel)]="filtros.tipo" (selectionChange)="cambiarTipoOperacion()">
+                <mat-option value="">TODOS</mat-option>
+                @for (t of tipos; track t) {
+                    <mat-option [value]="t">{{ t === 'SEPARACION' ? 'SEPARACIÓN' : t }}</mat-option>
+                }
             </mat-select>
         </mat-form-field>
 
@@ -448,12 +382,10 @@
 
                     <th>Fecha de entrega real</th>
 
-                    <th class="text-right">
-                        Total
-                    </th>
+                    <th>Última actualización</th>
 
                     <th class="text-right">
-                        Saldo
+                        Total
                     </th>
 
                     <th>Pago</th>
@@ -595,41 +527,23 @@
                     </td>
 
 
-                    <!-- TOTAL -->
+                    <!-- ULTIMA ACTUALIZACION -->
 
-                    <td class="text-right monto-cell">
+                    <td class="fecha-cell">
+                        {{ fechaEntregaReal(v.actualizado_at ?? null) }}
 
-                        <strong>
-
-                            {{ soles(v.total) }}
-
-                        </strong>
-
-                        <small>Incl. IGV</small>
-
+                        @if (v.actualizado_at) {
+                            <small>{{ horaActualizacion(v.actualizado_at) }}</small>
+                        }
                     </td>
 
-
-                    <!-- SALDO -->
+                    <!-- TOTAL Y ABONADO -->
 
                     <td class="text-right monto-cell">
-
-                        @if(v.estado_entrega === 'CANCELADO') {
-
-                        —
-
-                        } @else {
-
-                        <strong [class.importe-rojo]="
-                                            saldoVenta(v) > 0
-                                        ">
-
-                            {{ soles(saldoVenta(v)) }}
-
-                        </strong>
-
-                        }
-
+                        <strong>{{ soles(v.total) }}</strong>
+                        <small class="monto-abonado">
+                            Abonado: {{ soles(totalAbonado(v)) }}
+                        </small>
                     </td>
 
 

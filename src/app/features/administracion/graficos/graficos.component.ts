@@ -28,6 +28,8 @@ import {
 
 import {
     CANALES_REPORTE_VENTAS,
+    CRITERIOS_FECHA_GRAFICO_VENTAS,
+    columnaFechaVentaReporte,
     MODULOS_REPORTE,
     PERIODOS_REPORTE,
     METRICAS_GRAFICO,
@@ -150,6 +152,25 @@ export class GraficosComponent
     ];
 
     readonly periodos = PERIODOS_REPORTE;
+
+    readonly criteriosFechaVentas = CRITERIOS_FECHA_GRAFICO_VENTAS;
+
+    get esFechaAbono(): boolean {
+        return this.filtros.modulo === 'ABONOS' ||
+            (this.filtros.modulo === 'VENTAS' && this.metrica === 'ABONOS');
+    }
+
+    get nombreCriterioFecha(): string {
+        const modulo = this.resultado?.modulo ?? this.filtros.modulo;
+        if (modulo === 'ABONOS' || this.esFechaAbono) return 'Fecha del abono';
+        if (modulo === 'PEDIDOS') return 'Fecha de compra';
+        if (modulo === 'MOVIMIENTOS') return 'Fecha de registro';
+        if (modulo === 'TODOS') return 'Fechas originales de cada módulo';
+        const criterio = this.resultado?.filtros.criterioFecha ??
+            this.filtros.criterioFecha;
+        return this.criteriosFechaVentas.find(c => c.valor === criterio)?.nombre
+            ?? 'Fecha de venta';
+    }
 
     readonly meses = MESES;
 
@@ -463,6 +484,8 @@ export class GraficosComponent
 
     cambiarModulo(): void {
 
+        // No arrastrar el criterio de ventas a los demás módulos.
+        this.filtros.criterioFecha = 'VENTA';
         this.filtros.tipo = '';
 
         this.filtros.canal = '';
@@ -822,6 +845,8 @@ export class GraficosComponent
 
         if (resultado.modulo === 'VENTAS') {
 
+            const columnaFecha = columnaFechaVentaReporte(resultado.filtros.criterioFecha);
+
             return resultado.ventas
 
                 .filter(
@@ -830,7 +855,14 @@ export class GraficosComponent
 
                 )
 
-                .map(v => {
+                .flatMap(v => {
+
+                    // actualizado_at se incorpora en el modelo de ventas V3.
+                    const venta = v as typeof v & { actualizado_at?: string | null };
+                    const fechaRegistro = venta[columnaFecha];
+                    if (!fechaRegistro || !Number.isFinite(Date.parse(fechaRegistro))) {
+                        return [];
+                    }
 
                     let valor = 0;
 
@@ -863,15 +895,15 @@ export class GraficosComponent
 
                     }
 
-                    return {
+                    return [{
 
-                        fecha: v.fecha_venta,
+                        fecha: this.fechaPeru(fechaRegistro),
 
                         valor,
 
                         moneda: 'PEN' as const
 
-                    };
+                    }];
 
                 });
 
@@ -1072,6 +1104,7 @@ export class GraficosComponent
                         filtros: {
                             ...filtros,
                             modulo: 'PEDIDOS',
+                            criterioFecha: 'COMPRA',
                             canal,
                             empresa: canal === 'SAGA FALABELLA' ? '' : 'CHARATEC',
                             tipo: '',
@@ -1092,6 +1125,7 @@ export class GraficosComponent
                         filtros: {
                             ...filtros,
                             modulo,
+                            criterioFecha: 'VENTA',
                             canal: '',
                             empresa: '',
                             estado: '',
@@ -1110,6 +1144,7 @@ export class GraficosComponent
                 const consulta: FiltrosReporte = { ...filtros, modulo: filtros.modulo };
 
                 if (consulta.modulo === 'PEDIDOS') {
+                    consulta.criterioFecha = 'COMPRA';
                     consulta.tipo = '';
                     consulta.moneda = '';
                     if (consulta.canal !== 'SAGA FALABELLA') {
@@ -1613,6 +1648,7 @@ async descargarPDF(): Promise<void> {
     const resultado = this.resultado;
     const metrica = this.nombreMetrica;
     const agrupacion = this.agrupacion;
+    const criterioFechaPDF = this.nombreCriterioFecha;
     const generado = fechaActualPeru();
 
     const imagen = this.chart.toBase64Image();
@@ -1828,6 +1864,15 @@ async descargarPDF(): Promise<void> {
             { align: 'right' }
         );
 
+    } else if (resultado.modulo === 'VENTAS' || resultado.modulo === 'ABONOS') {
+
+        pdf.text(
+            `Filtrar por fecha: ${criterioFechaPDF}`,
+            derecha,
+            73,
+            { align: 'right' }
+        );
+
     }
 
 
@@ -1909,10 +1954,6 @@ async descargarPDF(): Promise<void> {
         { align: 'right' }
     );
 
-
-    // ==========================================
-    // DESCARGAR DOCUMENTO
-    // ==========================================
 
     pdf.save(
         `CHARATEC_ESTADISTICAS_${generado}.pdf`

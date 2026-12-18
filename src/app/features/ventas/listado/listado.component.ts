@@ -28,7 +28,6 @@ import {
     soles,
     fechaVenta,
     totalAbonado,
-    saldoVenta,
     estadoPago,
     hoyPeru
 } from '../../../core/models/venta.model';
@@ -42,7 +41,7 @@ import {
 
 
 type PeriodoVenta =
-    'TODAS' | 'ESTE_MES' | 'MES_ESPECIFICO' | 'ESTE_ANIO' | 'RANGO';
+    'TODAS' | 'HOY' | 'ESTE_MES' | 'MES_ESPECIFICO' | 'ESTE_ANIO' | 'RANGO';
 
 @Component({
 
@@ -112,8 +111,6 @@ get estadosDisponibles() {
 
     totalAbonado = totalAbonado;
 
-    saldoVenta = saldoVenta;
-
     estadoPago = estadoPago;
 
 
@@ -172,6 +169,8 @@ private solicitudArticulos = 0;
 
     periodoVenta: PeriodoVenta = 'TODAS';
 
+    ordenFecha: 'fecha_venta_asc' | 'fecha_venta_desc' = 'fecha_venta_desc';
+
     mesVenta = Number(hoyPeru().slice(5, 7));
 
     anioVenta = Number(hoyPeru().slice(0, 4));
@@ -196,6 +195,11 @@ readonly tiposFecha: {
     {
         valor: 'REAL',
         nombre: 'FECHA DE ENTREGA REAL'
+    },
+
+    {
+        valor: 'ACTUALIZACION',
+        nombre: 'ÚLTIMA ACTUALIZACIÓN'
     }
 
 ];
@@ -345,7 +349,7 @@ async cargar(): Promise<void> {
                     this.pagina,
                     this.limite,
                     true,
-                    'fecha_venta_desc'
+                    this.ordenFecha
                 ),
                 this.servicio.obtenerIndicadores(filtrosConsulta, true)
                     .then(indicadores => ({ indicadores, error: '' }))
@@ -458,6 +462,9 @@ cambiarTipoOperacion(): void {
         const mes = Number(hoy.slice(5, 7));
 
         switch (this.periodoVenta) {
+            case 'HOY':
+                return { ...filtros, desde: hoy, hasta: hoy };
+
             case 'ESTE_MES':
                 return { ...filtros, ...this.rangoMesVenta(anio, mes) };
 
@@ -511,6 +518,7 @@ cambiarTipoOperacion(): void {
 limpiarFiltros(): void {
 
     this.periodoVenta = 'TODAS';
+    this.ordenFecha = 'fecha_venta_desc';
 
     const hoy = hoyPeru();
 
@@ -667,6 +675,23 @@ fechaEntregaReal(valor: string | null): string {
 
     ).format(fecha);
 
+}
+
+// ==========================================
+// FORMATO HORA DE ULTIMA ACTUALIZACION
+// ==========================================
+
+horaActualizacion(valor: string | null): string {
+    if (!valor) return '—';
+    const fecha = new Date(valor);
+    if (!Number.isFinite(fecha.getTime())) return '—';
+
+    return new Intl.DateTimeFormat('es-PE', {
+        timeZone: 'America/Lima',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+    }).format(fecha);
 }
 
 // ==========================================

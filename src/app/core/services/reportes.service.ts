@@ -22,7 +22,9 @@ import {
     obtenerRango,
     sumarDias,
     CANALES_REPORTE_VENTAS,
-    PLATAFORMAS_REPORTE
+    PLATAFORMAS_REPORTE,
+    CRITERIOS_FECHA_GRAFICO_VENTAS,
+    columnaFechaVentaReporte
 } from '../models/reporte.model';
 
 import { PedidoMarketplace } from '../models/marketplace.model';
@@ -264,18 +266,24 @@ export class ReportesService {
                 // CRITERIO DE FECHA - VENTAS
                 // ==========================================
 
-                const porEntrega =
-                    filtros.criterioFecha === 'ENTREGA';
+                const columnaFecha = columnaFechaVentaReporte(filtros.criterioFecha);
+                const esTimestamp = columnaFecha === 'fecha_entregado' ||
+                    columnaFecha === 'actualizado_at';
 
-                const columnaFecha = porEntrega
-                    ? 'fecha_entregado'
-                    : 'fecha_venta';
+                // Sin fecha no existe un periodo al cual asignar el registro.
+                if (columnaFecha !== 'fecha_venta') {
+                    query = query.not(columnaFecha, 'is', null);
+                }
+
+                if (columnaFecha === 'fecha_entregado') {
+                    query = query.eq('estado_entrega', 'ENTREGADO');
+                }
 
                 if (rango.desde) {
 
                     query = query.gte(
                         columnaFecha,
-                        porEntrega
+                        esTimestamp
                             ? this.inicioDia(rango.desde)
                             : rango.desde
                     );
@@ -284,7 +292,7 @@ export class ReportesService {
 
                 if (rango.hasta) {
 
-                    query = porEntrega
+                    query = esTimestamp
 
                         ? query.lt(
                             columnaFecha,
@@ -1072,7 +1080,9 @@ export class ReportesService {
 
         if (configuracion.modulo === 'VENTAS') {
 
-            if (configuracion.criterioFecha !== 'ENTREGA') {
+            if (!CRITERIOS_FECHA_GRAFICO_VENTAS.some(
+                c => c.valor === configuracion.criterioFecha
+            )) {
 
                 configuracion.criterioFecha = 'VENTA';
 
