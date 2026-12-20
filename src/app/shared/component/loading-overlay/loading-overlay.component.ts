@@ -9,7 +9,6 @@ import {
 import {
     LoadingService
 } from '../../../core/services/loading.service';
-
 @Component({
 
     selector: 'app-loading-overlay',

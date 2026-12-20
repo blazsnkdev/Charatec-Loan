@@ -967,53 +967,51 @@ export class VentasService {
     }
 
 
-    // ==========================================
-    // CONFIRMAR ENTREGA CON SERIES
-    // ==========================================
+async confirmarEntregaConSeries(
+    ventaId: string,
+    series: VentaSerieInput[] = [],
+    fechaEntrega?: string
+): Promise<void> {
+    const argumentos = {
+        p_venta_id: ventaId,
+        p_series: this.prepararSeries(series)
+    };
 
-    async confirmarEntregaConSeries(
-
-        ventaId: string,
-
-        series: VentaSerieInput[] = []
-
-    ): Promise<void> {
-
-        const { error } = await this.c
-
-            .rpc(
-
-                'confirmar_entrega_venta_con_series',
-
-                {
-
-                    p_venta_id: ventaId,
-
-                    p_series: this.prepararSeries(
-                        series
-                    )
-
-                }
-
-            );
-
-
-        if (error) throw error;
-
-    }
-
-    async confirmarEntregaPendiente(
-        ventaId: string, series: VentaSerieInput[], cierre: CierreVentaInput
-    ): Promise<void> {
-        const { error } = await this.c.rpc('confirmar_entrega_venta_pendiente', {
-            p_venta_id: ventaId,
-            p_series: this.prepararSeries(series),
-            p_metodo_entrega: cierre.metodo_entrega,
-            p_agencia_envio: cierre.agencia_envio || null,
-            p_agencia_otra: cierre.agencia_otra.trim() || null
+    const respuesta = fechaEntrega === undefined
+        ? await this.c.rpc('confirmar_entrega_venta_con_series', argumentos)
+        : await this.c.rpc('confirmar_entrega_venta_con_series_fecha', {
+            ...argumentos,
+            p_fecha_entrega: fechaEntrega
         });
-        if (error) throw error;
-    }
+
+    if (respuesta.error) throw respuesta.error;
+}
+
+
+ async confirmarEntregaPendiente(
+    ventaId: string,
+    series: VentaSerieInput[],
+    cierre: CierreVentaInput,
+    fechaEntrega?: string
+): Promise<void> {
+    const argumentos = {
+        p_venta_id: ventaId,
+        p_series: this.prepararSeries(series),
+        p_metodo_entrega: cierre.metodo_entrega,
+        p_agencia_envio: cierre.agencia_envio || null,
+        p_agencia_otra: cierre.agencia_otra.trim() || null
+    };
+
+    const respuesta = fechaEntrega === undefined
+        ? await this.c.rpc('confirmar_entrega_venta_pendiente', argumentos)
+        : await this.c.rpc('confirmar_entrega_venta_pendiente_fecha', {
+            ...argumentos,
+            p_fecha_entrega: fechaEntrega
+        });
+
+    if (respuesta.error) throw respuesta.error;
+}
+
 
     // ==========================================
 // AMPLIAR FECHA PROGRAMADA DE ENTREGA

@@ -753,8 +753,7 @@
 
         <p>
 
-            Se registrará automáticamente la fecha
-            y hora de entrega de esta operación.
+            Selecciona la fecha real de entrega de esta operación. Por defecto se muestra hoy.
 
         </p>
 
@@ -870,7 +869,18 @@
             </table>
         </div>
 
-        <div class="actions">
+        @if(errorFechaEntregaReal) {
+        <p class="rojo" role="alert">{{ errorFechaEntregaReal }}</p>
+        }
+        <div class="actions" style="flex-wrap: wrap; align-items: center; gap: 12px;">
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic"
+                style="width: 210px; max-width: 100%;">
+                <mat-label>Fecha de entrega real</mat-label>
+                <input matInput type="date" [(ngModel)]="fechaEntregaReal"
+                    [min]="fechaMinimaEntregaReal" [max]="fechaMaximaEntregaReal"
+                    [disabled]="busy" required>
+            </mat-form-field>
 
             <button mat-stroked-button type="button" [disabled]="busy" (click)="cancelarConfirmacion()">
 
@@ -880,7 +890,7 @@
 
 
             <button mat-flat-button type="button" class="primary"
-                [disabled]="busy || !!errorMetodoEntrega || (!seriesCompletas && !!errorSeries)"
+                [disabled]="busy || !!errorFechaEntregaReal || !!errorMetodoEntrega || (!seriesCompletas && !!errorSeries)"
                 (click)="confirmarEntrega()">
 
                 {{ busy

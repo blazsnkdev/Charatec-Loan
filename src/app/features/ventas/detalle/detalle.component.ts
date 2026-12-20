@@ -121,6 +121,45 @@ export class DetalleComponent implements OnInit {
 
 
     mostrarConfirmacion = false;
+    fechaEntregaReal = hoyPeru();
+
+    get fechaMaximaEntregaReal(): string {
+        return hoyPeru();
+    }
+
+    get fechaMinimaEntregaReal(): string {
+        const valor = this.venta?.fecha_venta;
+        if (!valor) return '';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(valor)) return valor;
+        const fecha = new Date(valor);
+        if (!Number.isFinite(fecha.getTime())) return '';
+        const partes = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit'
+        }).formatToParts(fecha);
+        const parte = (tipo: string) => partes.find(p => p.type === tipo)?.value || '';
+        return `${parte('year')}-${parte('month')}-${parte('day')}`;
+    }
+
+    get errorFechaEntregaReal(): string | null {
+        const valor = this.fechaEntregaReal;
+        if (!valor || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
+            return 'Selecciona una fecha de entrega válida.';
+        }
+        const fecha = new Date(valor + 'T00:00:00Z');
+        if (!Number.isFinite(fecha.getTime()) || fecha.toISOString().slice(0, 10) !== valor) {
+            return 'Selecciona una fecha de entrega válida.';
+        }
+        if (valor > this.fechaMaximaEntregaReal) {
+            return 'La fecha de entrega no puede ser futura.';
+        }
+        if (!this.fechaMinimaEntregaReal) {
+            return 'No se pudo verificar la fecha de venta.';
+        }
+        if (valor < this.fechaMinimaEntregaReal) {
+            return 'La fecha de entrega no puede ser anterior a la venta.';
+        }
+        return null;
+    }
 
     filasSeries: VentaSerieInput[] = [];
 
@@ -796,6 +835,7 @@ get requiereCierre(): boolean {
         this.abonoGuardado = false;
         this.mostrarAbono = false;
         this.reiniciarCierre();
+        this.fechaEntregaReal = hoyPeru();
         this.mostrarConfirmacion = true;
 
     }
@@ -825,6 +865,11 @@ get requiereCierre(): boolean {
 
         ) return;
 
+        if (this.errorFechaEntregaReal) {
+            this.error = this.errorFechaEntregaReal;
+            return;
+        }
+
         if (this.errorMetodoEntrega) {
             this.error = this.errorMetodoEntrega;
             return;
@@ -845,9 +890,9 @@ get requiereCierre(): boolean {
 
             const series = this.seriesCompletas ? [] : this.filasSeries;
             if (this.necesitaMetodoEntrega) {
-                await this.servicio.confirmarEntregaPendiente(this.venta.id, series, this.cierre);
+                await this.servicio.confirmarEntregaPendiente(this.venta.id, series, this.cierre, this.fechaEntregaReal);
             } else {
-                await this.servicio.confirmarEntregaConSeries(this.venta.id, series);
+                await this.servicio.confirmarEntregaConSeries(this.venta.id, series, this.fechaEntregaReal);
             }
 
         } catch (e) {
