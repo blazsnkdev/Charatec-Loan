@@ -614,15 +614,12 @@ ngOnDestroy(): void {
 
 async cargarIndicadores(): Promise<void> {
 
-    const base = {
-
-        ...filtrosInicialesMovimiento(),
-
-        estado: '' as const,
-
-        estadoPago: '' as const
-
-    };
+const base = {
+    ...filtrosInicialesMovimiento(),
+    tipo: '' as const,
+    estado: '' as const,
+    estadoPago: '' as const
+};
 
     const [
 

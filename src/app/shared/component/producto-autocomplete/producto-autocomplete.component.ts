@@ -127,7 +127,7 @@ export class ProductoAutocompleteComponent
 
                     }
 
-                    return timer(250).pipe(
+                    return timer(1250).pipe(
 
                         switchMap(() =>
                             this.servicio.buscar(buscar)

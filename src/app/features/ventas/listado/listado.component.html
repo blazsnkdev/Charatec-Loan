@@ -1,175 +1,177 @@
 <div [attr.inert]="(popupAmpliacionVisible || popupEliminarVisible) ? '' : null">
-<!-- ==========================================
+    <!-- ==========================================
      ENCABEZADO
 ========================================== -->
 
-<div class="page-heading">
+    <div class="page-heading">
 
-    <div>
+        <div>
 
-        <div class="eyebrow">
-            CONTROL INTERNO / VENTAS
+            <div class="eyebrow">
+                CONTROL INTERNO / VENTAS
+            </div>
+
+            <h1>Ventas y separaciones</h1>
+
+            <p>
+                Gestiona las operaciones comerciales de Charatec.
+            </p>
+
         </div>
 
-        <h1>Ventas y separaciones</h1>
+        <a mat-flat-button class="primary" routerLink="/ventas/nuevo">
 
-        <p>
-            Gestiona las operaciones comerciales de Charatec.
-        </p>
+            + Nuevo registro
+
+        </a>
 
     </div>
 
-    <a mat-flat-button class="primary" routerLink="/ventas/nuevo">
 
-        + Nuevo registro
-
-    </a>
-
-</div>
-
-
-<!-- ==========================================
+    <!-- ==========================================
      INDICADORES
 ========================================== -->
 
-<div class="indicadores-grid" [attr.aria-busy]="cargando">
+    <div class="indicadores-grid" [attr.aria-busy]="cargando">
 
-    <section class="indicador">
-        <span>ENTREGADOS</span>
-        <strong style="color: #19733b">{{ indicadores?.entregados ?? '—' }}</strong>
-        <small>Registros entregados · Según filtros</small>
-    </section>
+        <section class="indicador">
+            <span>ENTREGADOS</span>
+            <strong style="color: #19733b">{{ indicadores?.entregados ?? '—' }}</strong>
+            <small>Registros entregados · Según filtros</small>
+        </section>
 
-    <section class="indicador">
-        <span>PENDIENTES</span>
-        <strong>{{ indicadores?.pendientes ?? '—' }}</strong>
-        <small>Registros por entregar · Según filtros</small>
-    </section>
+        <section class="indicador">
+            <span>PENDIENTES</span>
+            <strong>{{ indicadores?.pendientes ?? '—' }}</strong>
+            <small>Registros por entregar · Según filtros</small>
+        </section>
 
-    <section class="indicador">
-        <span>UNIDADES REGISTRADAS</span>
-        <strong>{{ indicadores?.unidades ?? '—' }}</strong>
-        <small>Total de productos · Según filtros</small>
-    </section>
+        <section class="indicador">
+            <span>UNIDADES REGISTRADAS</span>
+            <strong>{{ indicadores?.unidades ?? '—' }}</strong>
+            <small>Total de productos · Según filtros</small>
+        </section>
 
-    <section class="indicador">
-        <span>VENCIDAS</span>
-        <strong class="importe-rojo">{{ indicadores?.vencidas ?? '—' }}</strong>
-        <small>Fuera del plazo de entrega · Según filtros</small>
-    </section>
-
-</div>
-
-@if (errorIndicadores) {
-    <div class="mensaje-error" role="alert">{{ errorIndicadores }}</div>
-}
-
-
-<!-- ==========================================
-     FILTROS
-========================================== -->
-
-<section class="island">
-
-    <div class="section-head">
-
-        <h2>Filtros de búsqueda</h2>
-
-        <button mat-stroked-button type="button" (click)="limpiarFiltros()">
-
-            Limpiar filtros
-
-        </button>
+        <section class="indicador">
+            <span>VENCIDAS</span>
+            <strong class="importe-rojo">{{ indicadores?.vencidas ?? '—' }}</strong>
+            <small>Fuera del plazo de entrega · Según filtros</small>
+        </section>
 
     </div>
 
+    @if (errorIndicadores) {
+    <div class="mensaje-error" role="alert">{{ errorIndicadores }}</div>
+    }
 
-    <div class="filtros-grid">
 
-        <!-- ESTADO DE ENTREGA -->
-        <mat-form-field appearance="outline">
-            <mat-label>Estado de entrega</mat-label>
-            <mat-select [(ngModel)]="filtros.estado" (selectionChange)="aplicarFiltros()">
-                <mat-option value="">TODOS LOS ESTADOS</mat-option>
-                @for (estado of estadosDisponibles; track estado) {
-                    <mat-option [value]="estado">{{ estado }}</mat-option>
-                }
-            </mat-select>
-        </mat-form-field>
+    <!-- ==========================================
+     FILTROS
+========================================== -->
 
-        <!-- FILTRAR POR FECHA -->
-        <mat-form-field appearance="outline">
-            <mat-label>Filtrar por fecha</mat-label>
-            <mat-select [ngModel]="filtros.tipoFecha"
-                (selectionChange)="cambiarTipoFecha($event.value)">
-                @for (tipo of tiposFecha; track tipo.valor) {
-                    <mat-option [value]="tipo.valor">{{ tipo.nombre }}</mat-option>
-                }
-            </mat-select>
-        </mat-form-field>
+    <section class="island">
 
-        <!-- PERIODO -->
-        <mat-form-field appearance="outline">
-            <mat-label>Periodo</mat-label>
-            <mat-select [ngModel]="periodoVenta"
-                (selectionChange)="cambiarPeriodoVenta($event.value)">
-                <mat-option value="TODAS">TODAS LAS FECHAS</mat-option>
-                <mat-option value="HOY">HOY</mat-option>
-                <mat-option value="ESTE_MES">ESTE MES</mat-option>
-                <mat-option value="MES_ESPECIFICO">MES ESPECÍFICO</mat-option>
-                <mat-option value="ESTE_ANIO">ESTE AÑO</mat-option>
-                <mat-option value="RANGO">RANGO DE FECHAS</mat-option>
-            </mat-select>
-        </mat-form-field>
+        <div class="section-head">
 
-        <!-- BUSCADOR -->
-        <mat-form-field appearance="outline">
-            <mat-label>Buscar venta</mat-label>
-            <input matInput placeholder="Cliente, DNI, orden..."
-                [ngModel]="filtros.buscar" (ngModelChange)="buscar($event)">
-            <mat-icon matIconSuffix aria-hidden="true">search</mat-icon>
-        </mat-form-field>
+            <h2>Filtros de búsqueda</h2>
 
-        <!-- ORDEN DE FECHA -->
-        <mat-form-field appearance="outline">
-            <mat-label>Orden de fecha</mat-label>
-            <mat-select [(ngModel)]="ordenFecha" (selectionChange)="aplicarFiltros()">
-                <mat-option value="fecha_venta_desc">DESCENDENTE</mat-option>
-                <mat-option value="fecha_venta_asc">ASCENDENTE</mat-option>
-            </mat-select>
-        </mat-form-field>
+            <button mat-stroked-button type="button" (click)="limpiarFiltros()">
 
-        <!-- CANAL -->
-        <mat-form-field appearance="outline">
-            <mat-label>Canal de venta</mat-label>
-            <mat-select [(ngModel)]="filtros.canal" (selectionChange)="aplicarFiltros()">
-                <mat-option value="">TODOS LOS CANALES</mat-option>
-                @for (c of canales; track c) {
-                    @if (c !== 'SAGA FALABELLA' && c !== 'MERCADO LIBRE' && c !== 'RIPLEY') {
-                        <mat-option [value]="c">{{ c }}</mat-option>
+                Limpiar filtros
+
+            </button>
+
+        </div>
+
+
+        <div class="filtros-grid">
+
+            <!-- ESTADO DE ENTREGA -->
+            <mat-form-field appearance="outline">
+                <mat-label>Estado de entrega</mat-label>
+                <mat-select [(ngModel)]="filtros.estado" (selectionChange)="aplicarFiltros()">
+                    <mat-option value="">TODOS LOS ESTADOS</mat-option>
+                    @for (estado of estadosDisponibles; track estado) {
+                    <mat-option [value]="estado">
+                        {{ estado === 'NOTA DE CREDITO'
+                        ? 'NOTA DE CRÉDITO'
+                        : estado }}
+                    </mat-option>
                     }
-                }
-            </mat-select>
-        </mat-form-field>
+                </mat-select>
+            </mat-form-field>
 
-        <!-- TIPO DE OPERACION -->
-        <mat-form-field appearance="outline">
-            <mat-label>Tipo de operación</mat-label>
-            <mat-select [(ngModel)]="filtros.tipo" (selectionChange)="cambiarTipoOperacion()">
-                <mat-option value="">TODOS</mat-option>
-                @for (t of tipos; track t) {
+            <!-- FILTRAR POR FECHA -->
+            <mat-form-field appearance="outline">
+                <mat-label>Filtrar por fecha</mat-label>
+                <mat-select [ngModel]="filtros.tipoFecha" (selectionChange)="cambiarTipoFecha($event.value)">
+                    @for (tipo of tiposFecha; track tipo.valor) {
+                    <mat-option [value]="tipo.valor">{{ tipo.nombre }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <!-- PERIODO -->
+            <mat-form-field appearance="outline">
+                <mat-label>Periodo</mat-label>
+                <mat-select [ngModel]="periodoVenta" (selectionChange)="cambiarPeriodoVenta($event.value)">
+                    <mat-option value="TODAS">TODAS LAS FECHAS</mat-option>
+                    <mat-option value="HOY">HOY</mat-option>
+                    <mat-option value="ESTE_MES">ESTE MES</mat-option>
+                    <mat-option value="MES_ESPECIFICO">MES ESPECÍFICO</mat-option>
+                    <mat-option value="ESTE_ANIO">ESTE AÑO</mat-option>
+                    <mat-option value="RANGO">RANGO DE FECHAS</mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <!-- BUSCADOR -->
+            <mat-form-field appearance="outline">
+                <mat-label>Buscar venta</mat-label>
+                <input matInput placeholder="Cliente, DNI, orden..." [ngModel]="filtros.buscar"
+                    (ngModelChange)="buscar($event)">
+                <mat-icon matIconSuffix aria-hidden="true">search</mat-icon>
+            </mat-form-field>
+
+            <!-- ORDEN DE FECHA -->
+            <mat-form-field appearance="outline">
+                <mat-label>Orden de fecha</mat-label>
+                <mat-select [(ngModel)]="ordenFecha" (selectionChange)="aplicarFiltros()">
+                    <mat-option value="fecha_venta_desc">DESCENDENTE</mat-option>
+                    <mat-option value="fecha_venta_asc">ASCENDENTE</mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <!-- CANAL -->
+            <mat-form-field appearance="outline">
+                <mat-label>Canal de venta</mat-label>
+                <mat-select [(ngModel)]="filtros.canal" (selectionChange)="aplicarFiltros()">
+                    <mat-option value="">TODOS LOS CANALES</mat-option>
+                    @for (c of canales; track c) {
+                    @if (c !== 'SAGA FALABELLA' && c !== 'MERCADO LIBRE' && c !== 'RIPLEY') {
+                    <mat-option [value]="c">{{ c }}</mat-option>
+                    }
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <!-- TIPO DE OPERACION -->
+            <mat-form-field appearance="outline">
+                <mat-label>Tipo de operación</mat-label>
+                <mat-select [(ngModel)]="filtros.tipo" (selectionChange)="cambiarTipoOperacion()">
+                    <mat-option value="">TODOS</mat-option>
+                    @for (t of tipos; track t) {
                     <mat-option [value]="t">{{ t === 'SEPARACION' ? 'SEPARACIÓN' : t }}</mat-option>
-                }
-            </mat-select>
-        </mat-form-field>
+                    }
+                </mat-select>
+            </mat-form-field>
 
-        @if (periodoVenta === 'MES_ESPECIFICO') {
+            @if (periodoVenta === 'MES_ESPECIFICO') {
 
             <mat-form-field appearance="outline">
                 <mat-label>Mes</mat-label>
                 <mat-select [(ngModel)]="mesVenta" (selectionChange)="aplicarFiltros()">
                     @for (mes of mesesVenta; track $index) {
-                        <mat-option [value]="$index + 1">{{ mes }}</mat-option>
+                    <mat-option [value]="$index + 1">{{ mes }}</mat-option>
                     }
                 </mat-select>
             </mat-form-field>
@@ -178,380 +180,371 @@
                 <mat-label>Año</mat-label>
                 <mat-select [(ngModel)]="anioVenta" (selectionChange)="aplicarFiltros()">
                     @for (anio of aniosVenta; track anio) {
-                        <mat-option [value]="anio">{{ anio }}</mat-option>
+                    <mat-option [value]="anio">{{ anio }}</mat-option>
                     }
                 </mat-select>
             </mat-form-field>
 
-        } @else if (periodoVenta === 'RANGO') {
+            } @else if (periodoVenta === 'RANGO') {
 
             <mat-form-field appearance="outline">
                 <mat-label>Fecha desde</mat-label>
-                <input matInput type="date" [(ngModel)]="filtros.desde"
-                    [max]="filtros.hasta || ''" (change)="aplicarFiltros()">
+                <input matInput type="date" [(ngModel)]="filtros.desde" [max]="filtros.hasta || ''"
+                    (change)="aplicarFiltros()">
             </mat-form-field>
 
             <mat-form-field appearance="outline">
                 <mat-label>Fecha hasta</mat-label>
-                <input matInput type="date" [(ngModel)]="filtros.hasta"
-                    [min]="filtros.desde || ''" (change)="aplicarFiltros()">
+                <input matInput type="date" [(ngModel)]="filtros.hasta" [min]="filtros.desde || ''"
+                    (change)="aplicarFiltros()">
             </mat-form-field>
 
-        }
-
-    </div>
-
-</section>
-
-
-<!-- ==========================================
-     HISTORIAL DE VENTAS
-========================================== -->
-
-<section class="island">
-
-    <div class="section-head">
-
-        <div>
-
-            <h2>Historial de ventas</h2>
-
-            <p class="section-description">
-
-                Consulta las ventas y separaciones registradas.
-
-            </p>
+            }
 
         </div>
 
-        <button mat-stroked-button type="button" [disabled]="cargando" (click)="cargar()">
+    </section>
 
-            Actualizar
 
-        </button>
+    <!-- ==========================================
+     HISTORIAL DE VENTAS
+========================================== -->
 
-    </div>
+    <section class="island">
 
-<!-- ==========================================
+        <div class="section-head">
+
+            <div>
+
+                <h2>Historial de ventas</h2>
+
+                <p class="section-description">
+
+                    Consulta las ventas y separaciones registradas.
+
+                </p>
+
+            </div>
+
+            <button mat-stroked-button type="button" [disabled]="cargando" (click)="cargar()">
+
+                Actualizar
+
+            </button>
+
+        </div>
+
+        <!-- ==========================================
      BARRA DE SELECCION
 ========================================== -->
 
-<div class="seleccion-barra">
+        <div class="seleccion-barra">
 
-    <span>
+            <span>
 
-        {{ seleccionados.size }}
+                {{ seleccionados.size }}
 
-        ventas seleccionadas en esta página
+                ventas seleccionadas en esta página
 
-    </span>
-
-
-    <div class="seleccion-acciones">
+            </span>
 
 
-        <!-- AMPLIAR FECHA DE ENTREGA -->
-
-        <button
-            mat-flat-button
-            class="boton-ampliar"
-            type="button"
-            [disabled]="!puedeAmpliarEntrega"
-            (click)="abrirAmpliacionEntrega()">
-
-            <mat-icon>event_repeat</mat-icon>
-
-            Editar fecha de entrega ({{ seleccionados.size }})
-
-        </button>
+            <div class="seleccion-acciones">
 
 
-        <!-- VER ARTICULOS -->
+                <!-- AMPLIAR FECHA DE ENTREGA -->
 
-        <button
-            mat-flat-button
-            class="primary boton-ver"
-            type="button"
-            [disabled]="
+                <button mat-flat-button class="boton-ampliar" type="button" [disabled]="!puedeAmpliarEntrega"
+                    (click)="abrirAmpliacionEntrega()">
+
+                    <mat-icon>event_repeat</mat-icon>
+
+                    Editar fecha de entrega ({{ seleccionados.size }})
+
+                </button>
+
+
+                <!-- VER ARTICULOS -->
+
+                <button mat-flat-button class="primary boton-ver" type="button" [disabled]="
                 cargando ||
                 popupArticulosVisible ||
                 popupAmpliacionVisible ||
                 guardandoAmpliacion ||
                 !seleccionados.size
-            "
-            (click)="abrirArticulos()">
+            " (click)="abrirArticulos()">
 
-            <mat-icon>visibility</mat-icon>
+                    <mat-icon>visibility</mat-icon>
 
-            Ver ({{ seleccionados.size }})
+                    Ver ({{ seleccionados.size }})
 
-        </button>
+                </button>
 
-        <button mat-flat-button class="boton-eliminar-ventas" type="button"
-            [disabled]="!puedeEliminarSeleccion" (click)="abrirEliminacion()"
-            title="Solo registros sin abonos ni entregas; las series se verifican al confirmar">
-            <mat-icon>delete_outline</mat-icon>
-            Eliminar ({{ seleccionados.size }})
-        </button>
+                <button mat-flat-button class="boton-eliminar-ventas" type="button" [disabled]="!puedeEliminarSeleccion"
+                    (click)="abrirEliminacion()"
+                    title="Solo registros sin abonos ni entregas; las series se verifican al confirmar">
+                    <mat-icon>delete_outline</mat-icon>
+                    Eliminar ({{ seleccionados.size }})
+                </button>
 
 
-    </div>
+            </div>
 
-</div>
-
+        </div>
 
 
 
 
-@if (mensajeEliminacion) {
-    <div class="mensaje-ampliacion-exito" role="status">
-        <mat-icon>check_circle</mat-icon>{{ mensajeEliminacion }}
-    </div>
-}
 
-<!-- CONFIRMACION DE ACTUALIZACION -->
+        @if (mensajeEliminacion) {
+        <div class="mensaje-ampliacion-exito" role="status">
+            <mat-icon>check_circle</mat-icon>{{ mensajeEliminacion }}
+        </div>
+        }
 
-@if (mensajeAmpliacion) {
+        <!-- CONFIRMACION DE ACTUALIZACION -->
 
-    <div class="mensaje-ampliacion-exito" role="status">
+        @if (mensajeAmpliacion) {
 
-        <mat-icon>check_circle</mat-icon>
+        <div class="mensaje-ampliacion-exito" role="status">
 
-        {{ mensajeAmpliacion }}
+            <mat-icon>check_circle</mat-icon>
 
-    </div>
+            {{ mensajeAmpliacion }}
 
-}
-    <!-- MENSAJE DE ERROR -->
+        </div>
 
-    @if(error) {
+        }
+        <!-- MENSAJE DE ERROR -->
 
-    <div class="mensaje-error" role="alert">
+        @if(error) {
 
-        {{ error }}
+        <div class="mensaje-error" role="alert">
 
-    </div>
+            {{ error }}
 
-    }
+        </div>
 
-
-    <!-- CARGANDO -->
-
-    @if(cargando) {
-
-    <div class="estado-carga">
-
-        Consultando registros...
-
-    </div>
-
-    }
+        }
 
 
-    <!-- TABLA -->
+        <!-- CARGANDO -->
 
-    @if(!cargando && !error) {
+        @if(cargando) {
 
-    <div class="tabla-contenedor">
+        <div class="estado-carga">
 
-        <table class="ventas-table">
+            Consultando registros...
 
-            <thead>
+        </div>
 
-                <tr>
+        }
 
-                    <th class="celda-check">
 
-                        <input type="checkbox" aria-label="Seleccionar todas las ventas" [checked]="todosSeleccionados"
-                            [indeterminate]="
+        <!-- TABLA -->
+
+        @if(!cargando && !error) {
+
+        <div class="tabla-contenedor">
+
+            <table class="ventas-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th class="celda-check">
+
+                            <input type="checkbox" aria-label="Seleccionar todas las ventas"
+                                [checked]="todosSeleccionados" [indeterminate]="
             seleccionados.size > 0 &&
             !todosSeleccionados
         " [disabled]="cargando || !ventas.length" (change)="seleccionarTodos(
             $any($event.target).checked
         )">
 
-                    </th>
+                        </th>
 
-                    <th>Canal / Tipo</th>
+                        <th>Canal / Tipo</th>
 
-                    <th>Cliente</th>
+                        <th>Cliente</th>
 
-                    <th>Responsable</th>
+                        <th>Responsable</th>
 
-                    <th>Fecha de venta</th>
+                        <th>Fecha de venta</th>
 
-                    <th>Fecha de entrega real</th>
+                        <th>Fecha de entrega real</th>
 
-                    <th>Última actualización</th>
+                        <th>Última actualización</th>
 
-                    <th class="text-right">
-                        Total
-                    </th>
+                        <th class="text-right">
+                            Total
+                        </th>
 
-                    <th>Pago</th>
+                        <th>Pago</th>
 
-                    <th>Entrega</th>
+                        <th>Entrega</th>
 
-                    <th>Acciones</th>
+                        <th>Acciones</th>
 
-                </tr>
+                    </tr>
 
-            </thead>
-
-
-            <tbody>
-
-                @for(v of ventas; track v.id) {
-
-                <tr>
+                </thead>
 
 
-                    <!-- NUMERO -->
+                <tbody>
 
-                    <!-- SELECCION -->
+                    @for(v of ventas; track v.id) {
 
-                    <td class="celda-check">
+                    <tr>
 
-                        <input type="checkbox" [attr.aria-label]="
+
+                        <!-- NUMERO -->
+
+                        <!-- SELECCION -->
+
+                        <td class="celda-check">
+
+                            <input type="checkbox" [attr.aria-label]="
             'Seleccionar venta ' + numero(v)
         " [checked]="seleccionados.has(v.id)" [disabled]="cargando || popupArticulosVisible" (change)="seleccionarVenta(
             v,
             $any($event.target).checked
         )">
 
-                    </td>
+                        </td>
 
 
-                    <!-- CANAL -->
+                        <!-- CANAL -->
 
-                    <td>
+                        <td>
 
-                        <strong>{{ v.canal }}</strong>
+                            <strong>{{ v.canal }}</strong>
 
-                        <small>
+                            <small>
 
-                            {{ v.tipo === 'SEPARACION'
-                            ? 'SEPARACIÓN'
-                            : 'VENTA' }}
+                                {{ v.tipo === 'SEPARACION'
+                                ? 'SEPARACIÓN'
+                                : 'VENTA' }}
 
-                        </small>
+                            </small>
 
-                    </td>
-
-
-                    <!-- CLIENTE -->
-
-                    <td>
-
-                        <strong>
-
-                            {{ v.nombres }}
-                            {{ v.apellidos }}
-
-                        </strong>
-
-                        <small>
-
-                            {{ v.tipo_documento }}:
-                            {{ v.documento }}
-
-                        </small>
-
-                    </td>
+                        </td>
 
 
-                    <!-- RESPONSABLE -->
+                        <!-- CLIENTE -->
 
-                    <td>
+                        <td>
 
-                        {{ v.responsable }}
+                            <strong>
 
-                        @if(v.numero_orden) {
+                                {{ v.nombres }}
+                                {{ v.apellidos }}
 
-                        <small>
+                            </strong>
 
-                            Orden: {{ v.numero_orden }}
+                            <small>
 
-                        </small>
+                                {{ v.tipo_documento }}:
+                                {{ v.documento }}
 
-                        }
+                            </small>
 
-                        @if(v.canal_whatsapp) {
-
-                        <small>
-
-                            {{ v.canal_whatsapp }}
-
-                        </small>
-
-                        }
-
-                    </td>
+                        </td>
 
 
-                    <!-- FECHA DE VENTA -->
+                        <!-- RESPONSABLE -->
 
-                    <td class="fecha-cell">
+                        <td>
 
-                        {{ fecha(v.fecha_venta) }}
+                            {{ v.responsable }}
 
-                    </td>
+                            @if(v.numero_orden) {
 
+                            <small>
 
-                    <!-- FECHA ENTREGA -->
+                                Orden: {{ v.numero_orden }}
 
-                    <td class="fecha-cell">
+                            </small>
 
-                        {{ fechaEntregaReal(v.fecha_entregado) }}
+                            }
 
-                        @if(entregaVencida(v)) {
+                            @if(v.canal_whatsapp) {
 
-                        <small class="vencido">
+                            <small>
 
-                            PLAZO VENCIDO
+                                {{ v.canal_whatsapp }}
 
-                        </small>
+                            </small>
 
-                        }
+                            }
 
-                        @if(entregaHoy(v)) {
-
-                        <small class="entrega-hoy">
-
-                            ENTREGA HOY
-
-                        </small>
-
-                        }
-
-                    </td>
+                        </td>
 
 
-                    <!-- ULTIMA ACTUALIZACION -->
+                        <!-- FECHA DE VENTA -->
 
-                    <td class="fecha-cell">
-                        {{ fechaEntregaReal(v.actualizado_at ?? null) }}
+                        <td class="fecha-cell">
 
-                        @if (v.actualizado_at) {
+                            {{ fecha(v.fecha_venta) }}
+
+                        </td>
+
+
+                        <!-- FECHA ENTREGA -->
+
+                        <td class="fecha-cell">
+
+                            {{ fechaEntregaReal(v.fecha_entregado) }}
+
+                            @if(entregaVencida(v)) {
+
+                            <small class="vencido">
+
+                                PLAZO VENCIDO
+
+                            </small>
+
+                            }
+
+                            @if(entregaHoy(v)) {
+
+                            <small class="entrega-hoy">
+
+                                ENTREGA HOY
+
+                            </small>
+
+                            }
+
+                        </td>
+
+
+                        <!-- ULTIMA ACTUALIZACION -->
+
+                        <td class="fecha-cell">
+                            {{ fechaEntregaReal(v.actualizado_at ?? null) }}
+
+                            @if (v.actualizado_at) {
                             <small>{{ horaActualizacion(v.actualizado_at) }}</small>
-                        }
-                    </td>
+                            }
+                        </td>
 
-                    <!-- TOTAL Y ABONADO -->
+                        <!-- TOTAL Y ABONADO -->
 
-                    <td class="text-right monto-cell">
-                        <strong>{{ soles(v.total) }}</strong>
-                        <small class="monto-abonado">
-                            Abonado: {{ soles(totalAbonado(v)) }}
-                        </small>
-                    </td>
+                        <td class="text-right monto-cell">
+                            <strong>{{ soles(v.total) }}</strong>
+                            <small class="monto-abonado">
+                                Abonado: {{ soles(totalAbonado(v)) }}
+                            </small>
+                        </td>
 
 
-                    <!-- ESTADO DE PAGO -->
+                        <!-- ESTADO DE PAGO -->
 
-                    <td>
+                        <td>
 
-                        <span class="estado" [class.pagado]="
+                            <span class="estado" [class.pagado]="
                                         estadoPago(v) === 'PAGADO'
                                     " [class.parcial]="
                                         estadoPago(v) === 'PARCIAL'
@@ -559,18 +552,18 @@
                                         estadoPago(v) === 'PENDIENTE'
                                     ">
 
-                            {{ estadoPago(v) }}
+                                {{ estadoPago(v) }}
 
-                        </span>
+                            </span>
 
-                    </td>
+                        </td>
 
 
-                    <!-- ESTADO DE ENTREGA -->
+                        <!-- ESTADO DE ENTREGA -->
 
-                    <td>
+                        <td>
 
-                        <span class="estado" [class.pagado]="
+                            <span class="estado" [class.pagado]="
                                         v.estado_entrega === 'ENTREGADO'
                                     " [class.pendiente]="
                                         v.estado_entrega === 'PENDIENTE'
@@ -578,210 +571,22 @@
                                         v.estado_entrega === 'CANCELADO'
                                     ">
 
-                            {{ v.estado_entrega }}
+                                {{ v.estado_entrega }}
 
-                        </span>
+                            </span>
 
-                    </td>
-
-
-                    <!-- ACCIONES -->
-
-                    <td>
-
-                        <a mat-stroked-button class="detalle-btn" [routerLink]="['/ventas', v.id]">
-
-                            Ver detalle
-
-                        </a>
-
-                    </td>
-
-                </tr>
-
-                } @empty {
-
-                <tr>
-
-                    <td colspan="11" class="sin-registros">
-
-                        No se encontraron ventas registradas.
-
-                    </td>
-
-                </tr>
-
-                }
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-
-    <!-- ==================================
-             PAGINACION
-        =================================== -->
-
-    <div class="paginacion">
-
-
-        <div class="registros-info">
-
-            Mostrando
-
-            <strong>{{ desdeRegistro }}</strong>
-
-            -
-
-            <strong>{{ hastaRegistro }}</strong>
-
-            de
-
-            <strong>{{ totalRegistros }}</strong>
-
-            registros
-
-        </div>
-
-
-        <div class="paginacion-controles">
-
-            <span>Filas por página:</span>
-
-            <mat-form-field appearance="outline" class="selector-pagina" subscriptSizing="dynamic">
-
-                <mat-select [ngModel]="limite" (ngModelChange)="cambiarLimite($event)">
-
-                    @for(t of tamanosPagina; track t) {
-
-                    <mat-option [value]="t">
-
-                        {{ t }}
-
-                    </mat-option>
-
-                    }
-
-                </mat-select>
-
-            </mat-form-field>
-
-
-            <button mat-stroked-button type="button" aria-label="Página anterior" [disabled]="pagina === 0 || cargando"
-                (click)="anterior()">
-
-                ‹
-
-            </button>
-
-
-            <span class="pagina-numero">
-
-                {{ pagina + 1 }} / {{ totalPaginas }}
-
-            </span>
-
-
-            <button mat-stroked-button type="button" aria-label="Página siguiente" [disabled]="
-                        pagina + 1 >= totalPaginas ||
-                        cargando
-                    " (click)="siguiente()">
-
-                ›
-
-            </button>
-
-        </div>
-
-    </div>
-
-    }
-
-</section>
-
-
-<!-- ==========================================
-     POPUP DE ARTICULOS SELECCIONADOS
-========================================== -->
-
-@if(popupArticulosVisible) {
-
-<div class="popup-articulos-backdrop" (keydown.escape)="cerrarArticulos()">
-
-    <section class="popup-articulos" role="dialog" aria-modal="true" aria-labelledby="titulo-articulos" cdkTrapFocus
-        [cdkTrapFocusAutoCapture]="true">
-
-        <div class="popup-articulos-icono">
-
-            <mat-icon>inventory_2</mat-icon>
-
-        </div>
-
-        <h2 id="titulo-articulos">
-            Artículos de las ventas
-        </h2>
-
-        <p class="popup-articulos-descripcion">
-
-            {{ seleccionados.size }}
-            ventas seleccionadas
-
-        </p>
-
-        @if(cargandoArticulos) {
-
-        <div class="estado-carga">
-
-            Consultando artículos...
-
-        </div>
-
-        } @else if(errorArticulos) {
-
-        <div class="mensaje-error">
-
-            {{ errorArticulos }}
-
-        </div>
-
-        } @else {
-
-        <div class="popup-articulos-tabla">
-
-            <table class="tabla-articulos">
-
-                <thead>
-
-                    <tr>
-
-                        <th>Artículo</th>
-
-                        <th class="text-right">
-                            Precio de venta
-                        </th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    @for(
-                    item of articulosSeleccionados;
-                    track $index
-                    ) {
-
-                    <tr>
-
-                        <td>
-                            {{ item.nombre }}
                         </td>
 
-                        <td class="precio-articulo">
 
-                            {{ soles(item.precio) }}
+                        <!-- ACCIONES -->
+
+                        <td>
+
+                            <a mat-stroked-button class="detalle-btn" [routerLink]="['/ventas', v.id]">
+
+                                Ver detalle
+
+                            </a>
 
                         </td>
 
@@ -791,9 +596,9 @@
 
                     <tr>
 
-                        <td colspan="2" class="sin-registros">
+                        <td colspan="11" class="sin-registros">
 
-                            No se encontraron artículos.
+                            No se encontraron ventas registradas.
 
                         </td>
 
@@ -807,15 +612,447 @@
 
         </div>
 
+
+        <!-- ==================================
+             PAGINACION
+        =================================== -->
+
+        <div class="paginacion">
+
+
+            <div class="registros-info">
+
+                Mostrando
+
+                <strong>{{ desdeRegistro }}</strong>
+
+                -
+
+                <strong>{{ hastaRegistro }}</strong>
+
+                de
+
+                <strong>{{ totalRegistros }}</strong>
+
+                registros
+
+            </div>
+
+
+            <div class="paginacion-controles">
+
+                <span>Filas por página:</span>
+
+                <mat-form-field appearance="outline" class="selector-pagina" subscriptSizing="dynamic">
+
+                    <mat-select [ngModel]="limite" (ngModelChange)="cambiarLimite($event)">
+
+                        @for(t of tamanosPagina; track t) {
+
+                        <mat-option [value]="t">
+
+                            {{ t }}
+
+                        </mat-option>
+
+                        }
+
+                    </mat-select>
+
+                </mat-form-field>
+
+
+                <button mat-stroked-button type="button" aria-label="Página anterior"
+                    [disabled]="pagina === 0 || cargando" (click)="anterior()">
+
+                    ‹
+
+                </button>
+
+
+                <span class="pagina-numero">
+
+                    {{ pagina + 1 }} / {{ totalPaginas }}
+
+                </span>
+
+
+                <button mat-stroked-button type="button" aria-label="Página siguiente" [disabled]="
+                        pagina + 1 >= totalPaginas ||
+                        cargando
+                    " (click)="siguiente()">
+
+                    ›
+
+                </button>
+
+            </div>
+
+        </div>
+
         }
 
-        <div class="popup-articulos-acciones">
+    </section>
 
-            <button mat-flat-button class="primary" type="button" cdkFocusInitial (click)="cerrarArticulos()">
 
-                <mat-icon>close</mat-icon>
+    <!-- ==========================================
+     POPUP DE ARTICULOS SELECCIONADOS
+========================================== -->
 
-                Cerrar
+    @if(popupArticulosVisible) {
+
+    <div class="popup-articulos-backdrop" (keydown.escape)="cerrarArticulos()">
+
+        <section class="popup-articulos" role="dialog" aria-modal="true" aria-labelledby="titulo-articulos" cdkTrapFocus
+            [cdkTrapFocusAutoCapture]="true">
+
+            <div class="popup-articulos-icono">
+
+                <mat-icon>inventory_2</mat-icon>
+
+            </div>
+
+            <h2 id="titulo-articulos">
+                Artículos de las ventas
+            </h2>
+
+            <p class="popup-articulos-descripcion">
+
+                {{ seleccionados.size }}
+                ventas seleccionadas
+
+            </p>
+
+            @if(cargandoArticulos) {
+
+            <div class="estado-carga">
+
+                Consultando artículos...
+
+            </div>
+
+            } @else if(errorArticulos) {
+
+            <div class="mensaje-error">
+
+                {{ errorArticulos }}
+
+            </div>
+
+            } @else {
+
+            <div class="popup-articulos-tabla">
+
+                <table class="tabla-articulos">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Artículo</th>
+
+                            <th class="text-right">
+                                Precio de venta
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @for(
+                        item of articulosSeleccionados;
+                        track $index
+                        ) {
+
+                        <tr>
+
+                            <td>
+                                {{ item.nombre }}
+                            </td>
+
+                            <td class="precio-articulo">
+
+                                {{ soles(item.precio) }}
+
+                            </td>
+
+                        </tr>
+
+                        } @empty {
+
+                        <tr>
+
+                            <td colspan="2" class="sin-registros">
+
+                                No se encontraron artículos.
+
+                            </td>
+
+                        </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            }
+
+            <div class="popup-articulos-acciones">
+
+                <button mat-flat-button class="primary" type="button" cdkFocusInitial (click)="cerrarArticulos()">
+
+                    <mat-icon>close</mat-icon>
+
+                    Cerrar
+
+                </button>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    }
+
+</div>
+@if (popupAmpliacionVisible) {
+
+<div class="ampliacion-overlay" (keydown.escape)="cerrarAmpliacionEntrega()">
+
+    <section class="ampliacion-popup" role="dialog" aria-modal="true" aria-labelledby="titulo-ampliacion" cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true">
+
+
+        <!-- ENCABEZADO -->
+
+        <div class="ampliacion-header">
+
+            <div class="ampliacion-icono">
+
+                <mat-icon>event_repeat</mat-icon>
+
+            </div>
+
+            <h2 id="titulo-ampliacion">
+
+                Editar fecha de entrega
+
+            </h2>
+
+            <p>
+
+                {{ separacionesAmpliar.length }}
+
+                registros seleccionados
+
+            </p>
+
+        </div>
+
+
+        <!-- CONTENIDO -->
+
+        <div class="ampliacion-body">
+
+
+            <!-- ERROR -->
+
+            @if (errorAmpliacion) {
+
+            <div class="mensaje-error" role="alert">
+
+                {{ errorAmpliacion }}
+
+            </div>
+
+            }
+
+
+            <!-- TABLA DE SEPARACIONES -->
+
+            <div class="ampliacion-tabla-contenedor">
+
+                <table class="ampliacion-tabla">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Cliente / Registro</th>
+
+                            <th>Fecha programada</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @for (
+
+                        venta of separacionesAmpliar;
+
+                        track venta.id
+
+                        ) {
+
+                        <tr>
+
+                            <td>
+
+                                <strong>
+
+                                    {{ venta.nombres }}
+
+                                    {{ venta.apellidos }}
+
+                                </strong>
+
+                                <small>
+
+                                    #{{ numero(venta) }}
+
+                                    · {{ venta.canal }}
+
+                                </small>
+
+                            </td>
+
+                            <td class="fecha-cell">
+
+                                <strong>
+
+                                    {{ fecha(venta.fecha_entrega) }}
+
+                                </strong>
+
+                                @if (entregaVencida(venta)) {
+
+                                <small class="plazo-vencido">
+
+                                    PLAZO VENCIDO
+
+                                </small>
+
+                                }
+
+                            </td>
+
+                        </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- NUEVA FECHA -->
+
+            <div class="ampliacion-campo">
+
+                <mat-form-field appearance="outline">
+
+                    <mat-label>
+
+                        Nueva fecha de entrega
+
+                    </mat-label>
+
+                    <input matInput type="date" [(ngModel)]="nuevaFechaEntrega" [min]="fechaMinimaAmpliacion"
+                        [disabled]="guardandoAmpliacion" (ngModelChange)="errorAmpliacion = ''" cdkFocusInitial
+                        required>
+
+                </mat-form-field>
+
+
+                <small>
+
+                    Fecha mínima permitida:
+
+                    <strong>
+
+                        {{ fecha(fechaMinimaAmpliacion) }}
+
+                    </strong>
+
+                </small>
+
+
+                @if (
+
+                nuevaFechaEntrega &&
+
+                !fechaAmpliacionValida
+
+                ) {
+
+                <small class="plazo-vencido">
+
+                    @if (nuevaFechaEntrega < fechaMinimaAmpliacion) { Selecciona una fecha igual o posterior a la fecha
+                        mínima permitida. } @else { Selecciona una fecha válida que modifique al menos un registro. }
+                        </small>
+
+                        }
+
+            </div>
+
+
+            <!-- AVISO -->
+
+            <div class="ampliacion-aviso">
+
+                <mat-icon>info_outline</mat-icon>
+
+                <span>
+
+                    @if (hayEntregasVencidas) {
+                    Hay plazos vencidos. Selecciona una fecha futura.
+                    } @else {
+                    Puedes adelantar o ampliar la fecha programada de entrega.
+                    }
+                    Se actualizará únicamente la fecha programada de los registros seleccionados.
+
+                    Los pagos, productos y estados
+                    permanecerán sin cambios.
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- BOTONES -->
+
+        <div class="ampliacion-footer">
+
+            <button mat-stroked-button type="button" [disabled]="guardandoAmpliacion"
+                (click)="cerrarAmpliacionEntrega()">
+
+                Cancelar
+
+            </button>
+
+
+            <button mat-flat-button class="boton-ampliar" type="button" [disabled]="
+                        guardandoAmpliacion ||
+                        !fechaAmpliacionValida
+                    " (click)="confirmarAmpliacionEntrega()">
+
+                <mat-icon>save</mat-icon>
+
+                {{ guardandoAmpliacion
+                ? 'Guardando...'
+                : 'Guardar cambios' }}
 
             </button>
 
@@ -827,313 +1064,42 @@
 
 }
 
-</div>
-@if (popupAmpliacionVisible) {
-
-    <div
-        class="ampliacion-overlay"
-        (keydown.escape)="cerrarAmpliacionEntrega()">
-
-        <section
-            class="ampliacion-popup"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="titulo-ampliacion"
-            cdkTrapFocus
-            [cdkTrapFocusAutoCapture]="true">
-
-
-            <!-- ENCABEZADO -->
-
-            <div class="ampliacion-header">
-
-                <div class="ampliacion-icono">
-
-                    <mat-icon>event_repeat</mat-icon>
-
-                </div>
-
-                <h2 id="titulo-ampliacion">
-
-                    Editar fecha de entrega
-
-                </h2>
-
-                <p>
-
-                    {{ separacionesAmpliar.length }}
-
-                    registros seleccionados
-
-                </p>
-
-            </div>
-
-
-            <!-- CONTENIDO -->
-
-            <div class="ampliacion-body">
-
-
-                <!-- ERROR -->
-
-                @if (errorAmpliacion) {
-
-                    <div
-                        class="mensaje-error"
-                        role="alert">
-
-                        {{ errorAmpliacion }}
-
-                    </div>
-
-                }
-
-
-                <!-- TABLA DE SEPARACIONES -->
-
-                <div class="ampliacion-tabla-contenedor">
-
-                    <table class="ampliacion-tabla">
-
-                        <thead>
-
-                            <tr>
-
-                                <th>Cliente / Registro</th>
-
-                                <th>Fecha programada</th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            @for (
-
-                                venta of separacionesAmpliar;
-
-                                track venta.id
-
-                            ) {
-
-                                <tr>
-
-                                    <td>
-
-                                        <strong>
-
-                                            {{ venta.nombres }}
-
-                                            {{ venta.apellidos }}
-
-                                        </strong>
-
-                                        <small>
-
-                                            #{{ numero(venta) }}
-
-                                            · {{ venta.canal }}
-
-                                        </small>
-
-                                    </td>
-
-                                    <td class="fecha-cell">
-
-                                        <strong>
-
-                                            {{ fecha(venta.fecha_entrega) }}
-
-                                        </strong>
-
-                                        @if (entregaVencida(venta)) {
-
-                                            <small class="plazo-vencido">
-
-                                                PLAZO VENCIDO
-
-                                            </small>
-
-                                        }
-
-                                    </td>
-
-                                </tr>
-
-                            }
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-
-                <!-- NUEVA FECHA -->
-
-                <div class="ampliacion-campo">
-
-                    <mat-form-field appearance="outline">
-
-                        <mat-label>
-
-                            Nueva fecha de entrega
-
-                        </mat-label>
-
-                        <input
-                            matInput
-                            type="date"
-                            [(ngModel)]="nuevaFechaEntrega"
-                            [min]="fechaMinimaAmpliacion"
-                            [disabled]="guardandoAmpliacion"
-                            (ngModelChange)="errorAmpliacion = ''"
-                            cdkFocusInitial
-                            required>
-
-                    </mat-form-field>
-
-
-                    <small>
-
-                        Fecha mínima permitida:
-
-                        <strong>
-
-                            {{ fecha(fechaMinimaAmpliacion) }}
-
-                        </strong>
-
-                    </small>
-
-
-                    @if (
-
-                        nuevaFechaEntrega &&
-
-                        !fechaAmpliacionValida
-
-                    ) {
-
-                        <small class="plazo-vencido">
-
-                            @if (nuevaFechaEntrega < fechaMinimaAmpliacion) {
-                                Selecciona una fecha igual o posterior a la fecha mínima permitida.
-                            } @else {
-                                Selecciona una fecha válida que modifique al menos un registro.
-                            }
-
-                        </small>
-
-                    }
-
-                </div>
-
-
-                <!-- AVISO -->
-
-                <div class="ampliacion-aviso">
-
-                    <mat-icon>info_outline</mat-icon>
-
-                    <span>
-
-                        @if (hayEntregasVencidas) {
-                            Hay plazos vencidos. Selecciona una fecha futura.
-                        } @else {
-                            Puedes adelantar o ampliar la fecha programada de entrega.
-                        }
-                        Se actualizará únicamente la fecha programada de los registros seleccionados.
-
-                        Los pagos, productos y estados
-                        permanecerán sin cambios.
-
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <!-- BOTONES -->
-
-            <div class="ampliacion-footer">
-
-                <button
-                    mat-stroked-button
-                    type="button"
-                    [disabled]="guardandoAmpliacion"
-                    (click)="cerrarAmpliacionEntrega()">
-
-                    Cancelar
-
-                </button>
-
-
-                <button
-                    mat-flat-button
-                    class="boton-ampliar"
-                    type="button"
-                    [disabled]="
-                        guardandoAmpliacion ||
-                        !fechaAmpliacionValida
-                    "
-                    (click)="confirmarAmpliacionEntrega()">
-
-                    <mat-icon>save</mat-icon>
-
-                    {{ guardandoAmpliacion
-                        ? 'Guardando...'
-                        : 'Guardar cambios' }}
-
-                </button>
-
-            </div>
-
-        </section>
-
-    </div>
-
-}
-
 <!-- ELIMINACION LOGICA DE VENTAS -->
 @if (popupEliminarVisible) {
-    <div class="eliminar-ventas-overlay" (keydown.escape)="cerrarEliminacion()">
-        <section class="eliminar-ventas-popup" role="dialog" aria-modal="true"
-            aria-labelledby="titulo-eliminar-ventas" [attr.aria-busy]="guardandoEliminacion"
-            cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
-            <div class="eliminar-ventas-icono"><mat-icon>delete_outline</mat-icon></div>
-            <h2 id="titulo-eliminar-ventas">Eliminar registros</h2>
-            <p class="eliminar-ventas-descripcion">¿Estás seguro de eliminar los registros seleccionados?</p>
-            <div class="eliminar-ventas-resumen">
-                <small>REGISTROS SELECCIONADOS</small>
-                <strong>{{ idsEliminar.length }}</strong>
-            </div>
-            <mat-form-field appearance="outline" class="eliminar-ventas-campo">
-                <mat-label>Motivo de eliminación</mat-label>
-                <textarea matInput [(ngModel)]="motivoEliminacion" maxlength="1000" rows="4"
-                    [disabled]="guardandoEliminacion" (ngModelChange)="errorEliminacion = ''" required></textarea>
-                <mat-hint align="end">{{ motivoEliminacion.length }}/1000</mat-hint>
-            </mat-form-field>
-            <div class="eliminar-ventas-aviso">
-                <mat-icon>info_outline</mat-icon>
-                <span>Los registros dejarán de aparecer en el listado principal, pero se conservarán en la base de datos. No se permite eliminar registros con pagos, entregas o series asignadas.</span>
-            </div>
-            @if (errorEliminacion) {
-                <div class="mensaje-error" role="alert">{{ errorEliminacion }}</div>
-            }
-            <div class="eliminar-ventas-acciones">
-                <button mat-stroked-button type="button" cdkFocusInitial [disabled]="guardandoEliminacion"
-                    (click)="cerrarEliminacion()">Cancelar</button>
-                <button mat-flat-button class="boton-eliminar-ventas" type="button"
-                    [disabled]="guardandoEliminacion || !motivoEliminacion.trim() || motivoEliminacion.trim().length > 1000"
-                    (click)="confirmarEliminacion()">
-                    <mat-icon>delete_outline</mat-icon>
-                    {{ guardandoEliminacion ? 'Eliminando...' : 'Confirmar eliminación' }}
-                </button>
-            </div>
-        </section>
-    </div>
+<div class="eliminar-ventas-overlay" (keydown.escape)="cerrarEliminacion()">
+    <section class="eliminar-ventas-popup" role="dialog" aria-modal="true" aria-labelledby="titulo-eliminar-ventas"
+        [attr.aria-busy]="guardandoEliminacion" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+        <div class="eliminar-ventas-icono"><mat-icon>delete_outline</mat-icon></div>
+        <h2 id="titulo-eliminar-ventas">Eliminar registros</h2>
+        <p class="eliminar-ventas-descripcion">¿Estás seguro de eliminar los registros seleccionados?</p>
+        <div class="eliminar-ventas-resumen">
+            <small>REGISTROS SELECCIONADOS</small>
+            <strong>{{ idsEliminar.length }}</strong>
+        </div>
+        <mat-form-field appearance="outline" class="eliminar-ventas-campo">
+            <mat-label>Motivo de eliminación</mat-label>
+            <textarea matInput [(ngModel)]="motivoEliminacion" maxlength="1000" rows="4"
+                [disabled]="guardandoEliminacion" (ngModelChange)="errorEliminacion = ''" required></textarea>
+            <mat-hint align="end">{{ motivoEliminacion.length }}/1000</mat-hint>
+        </mat-form-field>
+        <div class="eliminar-ventas-aviso">
+            <mat-icon>info_outline</mat-icon>
+            <span>Los registros dejarán de aparecer en el listado principal, pero se conservarán en la base de datos. No
+                se permite eliminar registros con pagos, entregas o series asignadas.</span>
+        </div>
+        @if (errorEliminacion) {
+        <div class="mensaje-error" role="alert">{{ errorEliminacion }}</div>
+        }
+        <div class="eliminar-ventas-acciones">
+            <button mat-stroked-button type="button" cdkFocusInitial [disabled]="guardandoEliminacion"
+                (click)="cerrarEliminacion()">Cancelar</button>
+            <button mat-flat-button class="boton-eliminar-ventas" type="button"
+                [disabled]="guardandoEliminacion || !motivoEliminacion.trim() || motivoEliminacion.trim().length > 1000"
+                (click)="confirmarEliminacion()">
+                <mat-icon>delete_outline</mat-icon>
+                {{ guardandoEliminacion ? 'Eliminando...' : 'Confirmar eliminación' }}
+            </button>
+        </div>
+    </section>
+</div>
 }

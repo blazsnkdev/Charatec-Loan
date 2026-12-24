@@ -34,7 +34,7 @@
 
             </a>
 
-            @if(venta && esSeparacion) {
+            @if(puedeDescargarPdf) {
 
             <button mat-flat-button type="button" class="primary" [disabled]="descargandoPdf || busy || cargando"
                 (click)="descargarPdf()">

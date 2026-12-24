@@ -233,19 +233,12 @@ export function filtrosInicialesMovimiento(): FiltrosMovimiento {
     return {
 
         buscar: '',
-
         emisor: '',
-
         receptor: '',
-
-        tipo: '',
-
-        estado: 'RECIBIDO',
-
+        tipo: 'VENTA',
+        estado: '',
         estadoPago: '',
-
         desde: '',
-
         hasta: ''
 
     };

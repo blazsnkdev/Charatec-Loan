@@ -271,7 +271,10 @@ series?: NuevaVentaSerieInput[];
 
 }
 
-
+export type EstadoDevolucion =
+    'PENDIENTE' |
+    'DEVUELTO' |
+    'NO_DEVUELTO';
 // ==========================================
 // VENTA REGISTRADA
 // ==========================================
@@ -307,6 +310,12 @@ export interface Venta {
     incluye_igv: boolean;
 
     estado_entrega: EstadoEntrega;
+    
+    nota_credito_fecha?: string | null;
+nota_credito_motivo?: string | null;
+nota_credito_devolucion?: EstadoDevolucion | null;
+nota_credito_at?: string | null;
+
 
 
     // ==========================================

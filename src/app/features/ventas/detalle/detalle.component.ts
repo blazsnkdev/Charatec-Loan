@@ -314,7 +314,7 @@ export class DetalleComponent implements OnInit {
 
             !this.venta ||
 
-            !this.esSeparacion ||
+            !this.puedeDescargarPdf ||
 
             this.descargandoPdf ||
 
@@ -514,6 +514,11 @@ get puedeEntregar(): boolean {
             this.saldo === 0;
 
     }
+    get puedeDescargarPdf(): boolean {
+    return !!this.venta &&
+        this.venta.estado_entrega !== 'CANCELADO' &&
+        (this.esSeparacion || this.ventaPagada);
+}
 
 
     // ==========================================

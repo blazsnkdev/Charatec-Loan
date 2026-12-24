@@ -73,13 +73,13 @@ export class RegistroComponent {
     readonly responsablesWeb = RESPONSABLES_WEB;
 
 
-get responsablesDisponibles(): readonly string[] {
+    get responsablesDisponibles(): readonly string[] {
 
-    return this.esTikTok
-        ? this.responsablesTikTok
-        : this.responsablesWeb;
+        return this.esTikTok
+            ? this.responsablesTikTok
+            : this.responsablesWeb;
 
-}
+    }
 
     readonly documentos = TIPOS_DOCUMENTO;
 
@@ -157,12 +157,12 @@ get responsablesDisponibles(): readonly string[] {
         return '';
     }
 
-get requiereCierre(): boolean {
+    get requiereCierre(): boolean {
 
-    return this.esCanalDirecto &&
-        this.form.tipo === 'VENTA';
+        return this.esCanalDirecto &&
+            this.form.tipo === 'VENTA';
 
-}
+    }
 
     get montoPagado(): number {
 
@@ -247,66 +247,66 @@ get requiereCierre(): boolean {
     mostrarPago = false;
     mostrarErrores = false;
 
-erroresValidacion: {
-    titulo: string;
-    errores: string[];
-}[] = [];
+    erroresValidacion: {
+        titulo: string;
+        errores: string[];
+    }[] = [];
 
-get cantidadErrores(): number {
+    get cantidadErrores(): number {
 
-    return this.erroresValidacion.reduce(
-        (total, grupo) => total + grupo.errores.length,
-        0
-    );
+        return this.erroresValidacion.reduce(
+            (total, grupo) => total + grupo.errores.length,
+            0
+        );
 
-}
+    }
 
-cerrarErrores(): void {
+    cerrarErrores(): void {
 
-    this.mostrarErrores = false;
+        this.mostrarErrores = false;
 
-}
+    }
     registroGuardadoId = '';
     registroPorVerificar = false;
-abrirPago(): void {
+    abrirPago(): void {
 
-    if (
-        this.busy ||
-        this.mostrarPago ||
-        this.mostrarErrores ||
-        this.registroGuardadoId ||
-        this.registroPorVerificar
-    ) return;
+        if (
+            this.busy ||
+            this.mostrarPago ||
+            this.mostrarErrores ||
+            this.registroGuardadoId ||
+            this.registroPorVerificar
+        ) return;
 
 
-    this.error = '';
+        this.error = '';
 
-    if (this.usarFechaHoy) {
-        this.form.fecha_venta = hoyPeru();
+        if (this.usarFechaHoy) {
+            this.form.fecha_venta = hoyPeru();
+        }
+
+        this.validarFechaEntrega();
+
+
+        // VALIDAR TODOS LOS CAMPOS
+
+        this.erroresValidacion = this.obtenerErrores(false);
+
+
+        if (this.erroresValidacion.length > 0) {
+
+            this.mostrarErrores = true;
+
+            return;
+
+        }
+
+
+        // ABRIR POPUP DE PAGO
+
+        this.mostrarPago = true;
+
     }
-
-    this.validarFechaEntrega();
-
-
-    // VALIDAR TODOS LOS CAMPOS
-
-    this.erroresValidacion = this.obtenerErrores(false);
-
-
-    if (this.erroresValidacion.length > 0) {
-
-        this.mostrarErrores = true;
-
-        return;
-
-    }
-
-
-    // ABRIR POPUP DE PAGO
-
-    this.mostrarPago = true;
-
-}
     cerrarPago(): void {
         if (this.busy || this.registroPorVerificar) return;
         if (this.registroGuardadoId) { void this.irDetalle(false); return; }
@@ -333,7 +333,7 @@ abrirPago(): void {
 
     usarFechaHoy = true;
 
-    plazoUnaSemana = false;
+plazoEntrega: 'HOY' | 'MANANA' | 'SEMANA' | null = null;
 
     hoy = hoyPeru();
 
@@ -355,8 +355,7 @@ abrirPago(): void {
         responsable: 'YONI',
 
         numero_orden: '',
-
-        canal_whatsapp: '',
+        canal_whatsapp: 'CHARATEC - 964142745',
 
         nombres: '',
 
@@ -398,73 +397,73 @@ abrirPago(): void {
     }
     get esCanalDirecto(): boolean {
 
-    return this.form.canal === 'TIKTOK' ||
-        this.form.canal === 'PAGINA WEB';
+        return this.form.canal === 'TIKTOK' ||
+            this.form.canal === 'PAGINA WEB';
 
-}
+    }
 
 
-get esSeparacion(): boolean {
+    get esSeparacion(): boolean {
 
-    return this.esCanalDirecto &&
-        this.form.tipo === 'SEPARACION';
+        return this.esCanalDirecto &&
+            this.form.tipo === 'SEPARACION';
 
-}
+    }
 
 
     // ==========================================
     // CAMBIO DE CANAL
     // ==========================================
-cambiarCanal(canal: CanalVenta): void {
+    cambiarCanal(canal: CanalVenta): void {
 
-    if (this.busy) return;
+        if (this.busy) return;
 
-    if (
-        canal !== 'TIKTOK' &&
-        canal !== 'PAGINA WEB'
-    ) return;
+        if (
+            canal !== 'TIKTOK' &&
+            canal !== 'PAGINA WEB'
+        ) return;
 
-    this.form.canal = canal;
+        this.form.canal = canal;
 
-    this.form.numero_orden = '';
+        this.form.numero_orden = '';
 
-    this.form.canal_whatsapp = '';
-
-    this.form.monto_separacion = 0;
-
-    this.form.numero_operacion = '';
-
-    this.form.tipo = 'VENTA';
-
-    this.form.responsable = 'YONI';
-
-    this.reiniciarCierre();
-
-}
-
-
-    // ==========================================
-    // CAMBIO DE TIPO DE OPERACION
-    // ==========================================
-cambiarTipo(tipo: TipoVenta): void {
-
-    if (this.busy) return;
-
-    this.form.tipo = this.esCanalDirecto
-        ? tipo
-        : 'VENTA';
-
-    this.reiniciarCierre();
-
-    if (!this.esSeparacion) {
+this.form.canal_whatsapp = 'CHARATEC - 964142745';
 
         this.form.monto_separacion = 0;
 
         this.form.numero_operacion = '';
 
+        this.form.tipo = 'VENTA';
+
+        this.form.responsable = 'YONI';
+
+        this.reiniciarCierre();
+
     }
 
-}
+
+    // ==========================================
+    // CAMBIO DE TIPO DE OPERACION
+    // ==========================================
+    cambiarTipo(tipo: TipoVenta): void {
+
+        if (this.busy) return;
+
+        this.form.tipo = this.esCanalDirecto
+            ? tipo
+            : 'VENTA';
+
+        this.reiniciarCierre();
+
+        if (!this.esSeparacion) {
+
+            this.form.monto_separacion = 0;
+
+            this.form.numero_operacion = '';
+
+        }
+
+    }
 
 
     // ==========================================
@@ -493,31 +492,46 @@ cambiarTipo(tipo: TipoVenta): void {
         this.validarFechaEntrega();
     }
 
-    cambiarPlazoUnaSemana(valor: boolean): void {
-        this.plazoUnaSemana = valor;
-        this.validarFechaEntrega();
-    }
+cambiarPlazoEntrega(
+    plazo: 'HOY' | 'MANANA' | 'SEMANA',
+    marcado: boolean
+): void {
 
-    validarFechaEntrega(): void {
-        if (this.plazoUnaSemana) {
-            const fecha = this.form.fecha_venta;
-            const limite = new Date(`${fecha}T00:00:00Z`);
+    this.plazoEntrega = marcado ? plazo : null;
 
-            if (!fecha || !Number.isFinite(limite.getTime())) {
-                this.form.fecha_entrega = '';
-                return;
-            }
+    this.validarFechaEntrega();
+}
 
-            limite.setUTCDate(limite.getUTCDate() + 7);
-            this.form.fecha_entrega = limite.toISOString().slice(0, 10);
+validarFechaEntrega(): void {
+
+    if (this.plazoEntrega !== null) {
+
+        const fecha = this.form.fecha_venta;
+        const limite = new Date(`${fecha}T00:00:00Z`);
+
+        if (!fecha || !Number.isFinite(limite.getTime())) {
+            this.form.fecha_entrega = '';
             return;
         }
 
-        if (this.form.fecha_entrega &&
-            this.form.fecha_entrega < this.form.fecha_venta) {
-            this.form.fecha_entrega = '';
-        }
+        const dias =
+            this.plazoEntrega === 'HOY' ? 0 :
+            this.plazoEntrega === 'MANANA' ? 1 : 7;
+
+        limite.setUTCDate(limite.getUTCDate() + dias);
+
+        this.form.fecha_entrega = limite.toISOString().slice(0, 10);
+
+        return;
     }
+
+    if (
+        this.form.fecha_entrega &&
+        this.form.fecha_entrega < this.form.fecha_venta
+    ) {
+        this.form.fecha_entrega = '';
+    }
+}
 
 
     // ==========================================
@@ -687,10 +701,6 @@ cambiarTipo(tipo: TipoVenta): void {
 
     }
 
-    // ==========================================
-    // VALIDAR CELULAR
-    // ==========================================
-
     limpiarCelular(valor: string): void {
 
         this.form.celular = valor
@@ -700,214 +710,203 @@ cambiarTipo(tipo: TipoVenta): void {
     }
 
 
-private obtenerErrores(incluirPago = true): {
-    titulo: string;
-    errores: string[];
-}[] {
+    private obtenerErrores(incluirPago = true): {
+        titulo: string;
+        errores: string[];
+    }[] {
 
-    const f = this.form;
+        const f = this.form;
 
-    const comerciales: string[] = [];
-    const cliente: string[] = [];
-    const productos: string[] = [];
-    const pago: string[] = [];
-
-
-    // ==========================================
-    // DATOS COMERCIALES
-    // ==========================================
-
-    if (!this.esCanalDirecto) {
-        comerciales.push('Selecciona el canal de venta.');
-    }
-
-    if (!['VENTA', 'SEPARACION'].includes(f.tipo)) {
-        comerciales.push('Selecciona el tipo de operación.');
-    }
-
-    if (!f.responsable) {
-        comerciales.push('Selecciona el responsable de venta.');
-    }
-
-    if (this.esCanalDirecto && !f.canal_whatsapp) {
-        comerciales.push('Selecciona el canal de WhatsApp.');
-    }
-
-    if (!f.fecha_venta || f.fecha_venta > hoyPeru()) {
-        comerciales.push('Ingresa una fecha de venta válida.');
-    }
-
-    if (!f.fecha_entrega) {
-
-        comerciales.push('Ingresa la fecha límite de entrega.');
-
-    } else if (f.fecha_entrega < f.fecha_venta) {
-
-        comerciales.push(
-            'La fecha de entrega no puede ser anterior a la venta.'
-        );
-
-    }
+        const comerciales: string[] = [];
+        const cliente: string[] = [];
+        const productos: string[] = [];
+        const pago: string[] = [];
 
 
-    // ==========================================
-    // DATOS DEL CLIENTE
-    // ==========================================
+        // ==========================================
+        // DATOS COMERCIALES
+        // ==========================================
 
-    if (!this.esRuc) {
-
-        if (f.nombres.trim().length < 2) {
-            cliente.push('Ingresa los nombres completos.');
+        if (!this.esCanalDirecto) {
+            comerciales.push('Selecciona el canal de venta.');
         }
 
-        if (f.apellidos.trim().length < 2) {
-            cliente.push('Ingresa los apellidos completos.');
+        if (!['VENTA', 'SEPARACION'].includes(f.tipo)) {
+            comerciales.push('Selecciona el tipo de operación.');
         }
 
-    }
+        if (!f.responsable) {
+            comerciales.push('Selecciona el responsable de venta.');
+        }
 
-    if (!this.documentoValido) {
+        if (this.esCanalDirecto && !f.canal_whatsapp) {
+            comerciales.push('Selecciona el canal de WhatsApp.');
+        }
 
-        cliente.push(
-            this.esRuc
-                ? 'Ingresa un RUC válido de 11 dígitos.'
-                : 'Ingresa un documento válido de 8 dígitos.'
-        );
+        if (!f.fecha_venta || f.fecha_venta > hoyPeru()) {
+            comerciales.push('Ingresa una fecha de venta válida.');
+        }
 
-    }
+        if (!f.fecha_entrega) {
 
-    if (f.celular && !/^9\d{8}$/.test(f.celular)) {
+            comerciales.push('Ingresa la fecha límite de entrega.');
 
-        cliente.push(
-            'El celular debe tener 9 dígitos y comenzar con 9.'
-        );
+        } else if (f.fecha_entrega < f.fecha_venta) {
 
-    }
+            comerciales.push(
+                'La fecha de entrega no puede ser anterior a la venta.'
+            );
 
-    if (
-        f.correo &&
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.correo)
-    ) {
-
-        cliente.push('Ingresa un correo electrónico válido.');
-
-    }
+        }
 
 
-    // ==========================================
-    // PRODUCTOS
-    // ==========================================
+        // ==========================================
+        // DATOS DEL CLIENTE
+        // ==========================================
 
-    if (!f.items.length) {
-        productos.push('Agrega al menos un producto.');
-    }
+        if (!this.esRuc) {
 
-    f.items.forEach((item, index) => {
+            if (f.nombres.trim().length < 2) {
+                cliente.push('Ingresa los nombres completos.');
+            }
 
-        const numero = index + 1;
+            if (f.apellidos.trim().length < 2) {
+                cliente.push('Ingresa los apellidos completos.');
+            }
 
-        if (item.nombre.trim().length < 2) {
+        }
 
-            productos.push(
-                `Producto ${numero}: ingresa la descripción.`
+        if (!this.documentoValido) {
+
+            cliente.push(
+                this.esRuc
+                    ? 'Ingresa un RUC válido de 11 dígitos.'
+                    : 'Ingresa un documento válido de 8 dígitos.'
+            );
+
+        }
+
+        if (f.celular && !/^9\d{8}$/.test(f.celular)) {
+
+            cliente.push(
+                'El celular debe tener 9 dígitos y comenzar con 9.'
             );
 
         }
 
         if (
-            !Number.isInteger(item.cantidad) ||
-            item.cantidad < 1 ||
-            item.cantidad > 100
+            f.correo &&
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.correo)
         ) {
 
-            productos.push(
-                `Producto ${numero}: cantidad inválida.`
-            );
+            cliente.push('Ingresa un correo electrónico válido.');
 
         }
 
-        if (
-            !Number.isFinite(item.precio) ||
-            item.precio <= 0 ||
-            item.precio > 1000000
-        ) {
 
-            productos.push(
-                `Producto ${numero}: ingresa un precio válido.`
-            );
+        // ==========================================
+        // PRODUCTOS
+        // ==========================================
+
+        if (!f.items.length) {
+            productos.push('Agrega al menos un producto.');
+        }
+
+        f.items.forEach((item, index) => {
+
+            const numero = index + 1;
+
+            if (item.nombre.trim().length < 2) {
+
+                productos.push(
+                    `Producto ${numero}: ingresa la descripción.`
+                );
+
+            }
+
+            if (
+                !Number.isInteger(item.cantidad) ||
+                item.cantidad < 1 ||
+                item.cantidad > 100
+            ) {
+
+                productos.push(
+                    `Producto ${numero}: cantidad inválida.`
+                );
+
+            }
+
+            if (
+                !Number.isFinite(item.precio) ||
+                item.precio <= 0 ||
+                item.precio > 1000000
+            ) {
+
+                productos.push(
+                    `Producto ${numero}: ingresa un precio válido.`
+                );
+
+            }
+
+        });
+
+
+        if (incluirPago) {
+
+            if (!this.separacionValida) {
+
+                pago.push(
+                    'El monto de separación debe ser mayor a cero y menor al total.'
+                );
+
+            }
+
+            if (!this.cierreValido) {
+
+                pago.push(
+                    'Completa correctamente los datos de cierre de venta.'
+                );
+
+            }
 
         }
 
-    });
 
+        return [
 
-    // ==========================================
-    // VALIDACIONES DE PAGO
-    // ==========================================
+            {
+                titulo: '01 / Datos comerciales',
+                errores: comerciales
+            },
 
-    if (incluirPago) {
+            {
+                titulo: '02 / Datos del cliente',
+                errores: cliente
+            },
 
-        if (!this.separacionValida) {
+            {
+                titulo: '03 / Productos',
+                errores: productos
+            },
 
-            pago.push(
-                'El monto de separación debe ser mayor a cero y menor al total.'
-            );
+            {
+                titulo: '04 / Datos del pago',
+                errores: pago
+            }
 
-        }
-
-        if (!this.cierreValido) {
-
-            pago.push(
-                'Completa correctamente los datos de cierre de venta.'
-            );
-
-        }
+        ].filter(grupo => grupo.errores.length > 0);
 
     }
 
 
-    // ==========================================
-    // AGRUPAR ERRORES
-    // ==========================================
+    private validar(incluirPago = true): string | null {
 
-    return [
+        const grupos = this.obtenerErrores(incluirPago);
 
-        {
-            titulo: '01 / Datos comerciales',
-            errores: comerciales
-        },
+        return grupos[0]?.errores[0] ?? null;
 
-        {
-            titulo: '02 / Datos del cliente',
-            errores: cliente
-        },
+    }
 
-        {
-            titulo: '03 / Productos',
-            errores: productos
-        },
-
-        {
-            titulo: '04 / Datos del pago',
-            errores: pago
-        }
-
-    ].filter(grupo => grupo.errores.length > 0);
-
-}
-
-
-private validar(incluirPago = true): string | null {
-
-    const grupos = this.obtenerErrores(incluirPago);
-
-    return grupos[0]?.errores[0] ?? null;
-
-}
-
-    // ==========================================
-    // GUARDAR VENTA
-    // ==========================================
 
     async guardar(): Promise<void> {
 
@@ -955,11 +954,11 @@ private validar(incluirPago = true): string | null {
 
                 celular: f.celular.trim(),
 
-numero_orden: '',
+                numero_orden: '',
 
-canal_whatsapp: f.canal_whatsapp,
+                canal_whatsapp: f.canal_whatsapp,
 
-responsable: f.responsable,
+                responsable: f.responsable,
 
                 monto_separacion: this.esSeparacion
                     ? this.montoSeparado

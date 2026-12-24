@@ -8,6 +8,7 @@ import {
     VentaInput,
     MedioPago,
     CanalVenta,
+    EstadoDevolucion,
     TipoVenta,
     EstadoEntrega,
     CierreVentaInput,
@@ -33,7 +34,7 @@ export interface FiltrosVentas {
 
     tipo?: TipoVenta | '';
 
-    estado?: EstadoEntrega | '';
+    estado?: EstadoEntrega | 'NOTA DE CREDITO' | '';
 
     desde?: string;
 
@@ -135,15 +136,26 @@ export class VentasService {
 
 
         // FILTRO POR ESTADO DE ENTREGA
+if (filtros.estado === 'NOTA DE CREDITO') {
 
-        if (filtros.estado) {
+    query = query
+        .eq('estado_entrega', 'CANCELADO')
+        .not('nota_credito_at', 'is', null);
 
-            query = query.eq(
-                'estado_entrega',
-                filtros.estado
-            );
+} else if (filtros.estado === 'CANCELADO') {
 
-        }
+    query = query
+        .eq('estado_entrega', 'CANCELADO')
+        .is('nota_credito_at', null);
+
+} else if (filtros.estado) {
+
+    query = query.eq(
+        'estado_entrega',
+        filtros.estado
+    );
+
+}
 
 
         // ==========================================
@@ -290,7 +302,29 @@ export class VentasService {
     // ==========================================
     // LISTAR VENTAS CON FILTROS
     // ==========================================
+async registrarNotaCredito(
+    ventaId: string,
+    fecha: string,
+    motivo: string,
+    devolucion: EstadoDevolucion,
+    abonadoEsperado: number
+): Promise<string> {
 
+    const { data, error } = await this.c.rpc(
+        'registrar_nota_credito_venta',
+        {
+            p_venta_id: ventaId,
+            p_fecha: fecha,
+            p_motivo: motivo.trim(),
+            p_devolucion: devolucion,
+            p_abonado_esperado: abonadoEsperado
+        }
+    );
+
+    if (error) throw error;
+
+    return data as string;
+}
     async listar(
 
         filtros: FiltrosVentas = {},
@@ -1091,4 +1125,5 @@ async ampliarFechaEntrega(
     return data;
 
 }
+
 }

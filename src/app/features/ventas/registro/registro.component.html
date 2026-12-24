@@ -141,18 +141,37 @@
                     </div>
 
                     <div class="fecha-columna">
-                        <div class="fecha-check">
-                            <mat-checkbox name="plazoUnaSemana" [ngModel]="plazoUnaSemana"
-                                (ngModelChange)="cambiarPlazoUnaSemana($event)">
-                                Plazo de entrega: 1 semana
+
+                        <div class="fecha-check plazos-entrega">
+
+                            <span>Plazo de entrega:</span>
+
+                            <mat-checkbox [checked]="plazoEntrega === 'HOY'"
+                                (change)="cambiarPlazoEntrega('HOY', $event.checked)">
+                                Hoy
                             </mat-checkbox>
+
+                            <mat-checkbox [checked]="plazoEntrega === 'MANANA'"
+                                (change)="cambiarPlazoEntrega('MANANA', $event.checked)">
+                                Mañana
+                            </mat-checkbox>
+
+                            <mat-checkbox [checked]="plazoEntrega === 'SEMANA'"
+                                (change)="cambiarPlazoEntrega('SEMANA', $event.checked)">
+                                1 semana
+                            </mat-checkbox>
+
                         </div>
 
                         <mat-form-field appearance="outline">
+
                             <mat-label>Fecha límite de entrega</mat-label>
+
                             <input matInput type="date" name="fecha_entrega" [(ngModel)]="form.fecha_entrega"
-                                [min]="form.fecha_venta" [readonly]="plazoUnaSemana" required>
+                                [min]="form.fecha_venta" [readonly]="plazoEntrega !== null" required>
+
                         </mat-form-field>
+
                     </div>
 
                 </div>
