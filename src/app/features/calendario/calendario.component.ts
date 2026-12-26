@@ -202,8 +202,7 @@ export class CalendarioComponent
         mostrarCancelados: false
 
     };
-
-    tipoFecha: VistaFechaCalendario = 'VENTA';
+tipoFecha: VistaFechaCalendario = 'LIMITE';
 
 
     // ==========================================
@@ -679,8 +678,7 @@ limpiarSeleccionCanales(): void {
             mostrarCancelados: false
 
         };
-
-        this.tipoFecha = 'VENTA';
+this.tipoFecha = 'LIMITE';
 
         this.aplicarFiltros();
 
