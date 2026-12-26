@@ -325,6 +325,25 @@ async registrarNotaCredito(
 
     return data as string;
 }
+async cancelarVenta(
+    ventaId: string,
+    motivo: string,
+    abonadoEsperado: number
+): Promise<string> {
+
+    const { data, error } = await this.c.rpc(
+        'cancelar_venta',
+        {
+            p_venta_id: ventaId,
+            p_motivo: motivo.trim(),
+            p_abonado_esperado: abonadoEsperado
+        }
+    );
+
+    if (error) throw error;
+
+    return data as string;
+}
     async listar(
 
         filtros: FiltrosVentas = {},

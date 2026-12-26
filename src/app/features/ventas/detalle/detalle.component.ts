@@ -109,7 +109,9 @@ export class DetalleComponent implements OnInit {
     abonoPorVerificar = false;
     importeGuardado = 0;
     indiceSerie = 0;
-
+    mostrarCancelacion = false;
+    motivoCancelacion = '';
+    errorCancelacion = '';
     get filaSerieActual(): VentaSerieInput | undefined {
         return this.filasSeries[this.indiceSerie];
     }
@@ -119,7 +121,14 @@ export class DetalleComponent implements OnInit {
         this.indiceSerie = Math.max(0, Math.min(this.filasSeries.length - 1, this.indiceSerie + delta));
     }
 
+    get puedeCancelar(): boolean {
 
+        return this.venta?.estado_entrega === 'PENDIENTE'
+            && this.esCanalDirecto
+            && !this.venta?.fecha_entregado
+            && !this.abonoPorVerificar;
+
+    }
     mostrarConfirmacion = false;
     fechaEntregaReal = hoyPeru();
 
@@ -254,13 +263,13 @@ export class DetalleComponent implements OnInit {
         operacion: string;
     } = {
 
-        monto: 0,
+            monto: 0,
 
-        medio: 'TRANSFERENCIA',
+            medio: 'TRANSFERENCIA',
 
-        operacion: ''
+            operacion: ''
 
-    };
+        };
 
 
     // ==========================================
@@ -416,10 +425,10 @@ export class DetalleComponent implements OnInit {
     }
     get esCanalDirecto(): boolean {
 
-    return this.venta?.canal === 'TIKTOK' ||
-        this.venta?.canal === 'PAGINA WEB';
+        return this.venta?.canal === 'TIKTOK' ||
+            this.venta?.canal === 'PAGINA WEB';
 
-}
+    }
 
 
     get total(): number {
@@ -495,12 +504,12 @@ export class DetalleComponent implements OnInit {
     }
 
 
-get puedeEntregar(): boolean {
+    get puedeEntregar(): boolean {
 
-    return !this.abonoPorVerificar && this.venta?.estado_entrega === 'PENDIENTE' &&
-        (!this.esCanalDirecto || this.saldo === 0);
+        return !this.abonoPorVerificar && this.venta?.estado_entrega === 'PENDIENTE' &&
+            (!this.esCanalDirecto || this.saldo === 0);
 
-}
+    }
 
 
     // ==========================================
@@ -515,10 +524,10 @@ get puedeEntregar(): boolean {
 
     }
     get puedeDescargarPdf(): boolean {
-    return !!this.venta &&
-        this.venta.estado_entrega !== 'CANCELADO' &&
-        (this.esSeparacion || this.ventaPagada);
-}
+        return !!this.venta &&
+            this.venta.estado_entrega !== 'CANCELADO' &&
+            (this.esSeparacion || this.ventaPagada);
+    }
 
 
     // ==========================================
@@ -533,25 +542,25 @@ get puedeEntregar(): boolean {
 
     }
 
-get requiereCierre(): boolean {
+    get requiereCierre(): boolean {
 
-    return (
+        return (
 
-        this.esCanalDirecto &&
+            this.esCanalDirecto &&
 
-        this.puedeAbonar &&
+            this.puedeAbonar &&
 
-        this.abonoValido &&
+            this.abonoValido &&
 
-        Math.round(
-            Number(this.abono.monto) * 100
-        ) === Math.round(
-            this.saldo * 100
-        )
+            Math.round(
+                Number(this.abono.monto) * 100
+            ) === Math.round(
+                this.saldo * 100
+            )
 
-    );
+        );
 
-}
+    }
 
     // ==========================================
     // REINICIAR FORMULARIO DE CIERRE
@@ -650,11 +659,11 @@ get requiereCierre(): boolean {
 
     get necesitaMetodoEntrega(): boolean {
 
-    return this.esCanalDirecto &&
-        this.puedeEntregar &&
-        !this.venta?.metodo_entrega;
+        return this.esCanalDirecto &&
+            this.puedeEntregar &&
+            !this.venta?.metodo_entrega;
 
-}
+    }
 
     get errorMetodoEntrega(): string | null {
         if (!this.necesitaMetodoEntrega) return null;
@@ -743,7 +752,7 @@ get requiereCierre(): boolean {
             Math.round(monto * 100) > 0 &&
 
             Math.round(monto * 100) <=
-                Math.round(this.saldo * 100);
+            Math.round(this.saldo * 100);
 
     }
 
@@ -926,5 +935,62 @@ get requiereCierre(): boolean {
         this.cdr.markForCheck();
 
     }
+    abrirCancelacion(): void {
 
+        if (!this.puedeCancelar || this.busy || this.cargando) return;
+
+        this.motivoCancelacion = '';
+        this.errorCancelacion = '';
+        this.mostrarCancelacion = true;
+    }
+
+    cerrarCancelacion(): void {
+
+        if (this.busy) return;
+
+        this.mostrarCancelacion = false;
+        this.motivoCancelacion = '';
+        this.errorCancelacion = '';
+    }
+
+    async confirmarCancelacion(): Promise<void> {
+
+        if (!this.venta ||
+            !this.puedeCancelar ||
+            !this.mostrarCancelacion ||
+            this.busy ||
+            !this.motivoCancelacion.trim()) return;
+
+        this.busy = true;
+        this.errorCancelacion = '';
+        this.mensaje = '';
+
+        try {
+
+            await this.servicio.cancelarVenta(
+                this.venta.id,
+                this.motivoCancelacion,
+                this.abonado
+            );
+
+            this.mostrarCancelacion = false;
+            this.venta = null;
+
+            await this.cargar();
+
+            this.mensaje = 'Operación cancelada correctamente.';
+
+        } catch (e) {
+
+            this.errorCancelacion =
+                (e as { message?: string }).message ||
+                'No fue posible cancelar la operación.';
+
+        } finally {
+
+            this.busy = false;
+            this.cdr.markForCheck();
+
+        }
+    }
 }

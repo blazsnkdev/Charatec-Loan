@@ -345,7 +345,9 @@ nota_credito_at?: string | null;
 
     items: VentaItem[];
     abonos: VentaAbono[];
-
+cancelado_at?: string | null;
+cancelado_por?: string | null;
+motivo_cancelacion?: string | null;
 }
 
 // ==========================================

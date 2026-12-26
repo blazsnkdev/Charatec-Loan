@@ -1,5 +1,6 @@
-<div [attr.inert]="(mostrarConfirmacion || mostrarAbono) ? '' : null">
-
+<div [attr.inert]="
+    (mostrarConfirmacion || mostrarAbono || mostrarCancelacion)
+    ? '' : null">
 
     <div class="page-heading">
 
@@ -33,7 +34,16 @@
                 Volver
 
             </a>
+            @if(puedeCancelar) {
 
+            <button mat-stroked-button type="button" class="btn-cancelar-operacion"
+                [disabled]="busy || cargando || descargandoPdf" (click)="abrirCancelacion()">
+
+                Cancelar operación
+
+            </button>
+
+            }
             @if(puedeDescargarPdf) {
 
             <button mat-flat-button type="button" class="primary" [disabled]="descargandoPdf || busy || cargando"
@@ -141,7 +151,7 @@
 
             <strong class="estado-texto" [class.verde]="
                     v.estado_entrega === 'ENTREGADO'
-                " [class.rojo]="entregaVencida">
+                " [class.rojo]="entregaVencida || v.estado_entrega === 'CANCELADO'">
 
                 {{ v.estado_entrega }}
 
@@ -874,12 +884,10 @@
         }
         <div class="actions" style="flex-wrap: wrap; align-items: center; gap: 12px;">
 
-            <mat-form-field appearance="outline" subscriptSizing="dynamic"
-                style="width: 210px; max-width: 100%;">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" style="width: 210px; max-width: 100%;">
                 <mat-label>Fecha de entrega real</mat-label>
-                <input matInput type="date" [(ngModel)]="fechaEntregaReal"
-                    [min]="fechaMinimaEntregaReal" [max]="fechaMaximaEntregaReal"
-                    [disabled]="busy" required>
+                <input matInput type="date" [(ngModel)]="fechaEntregaReal" [min]="fechaMinimaEntregaReal"
+                    [max]="fechaMaximaEntregaReal" [disabled]="busy" required>
             </mat-form-field>
 
             <button mat-stroked-button type="button" [disabled]="busy" (click)="cancelarConfirmacion()">
@@ -944,7 +952,7 @@
         <div class="actions"><button mat-flat-button class="primary" type="button" [disabled]="busy"
                 (click)="verificarAbono()">Actualizar información</button></div>
         } @else {
-        
+
         <div class="popup-resumen">
             <div><span>IMPORTE TOTAL</span><strong>{{ soles(total) }}</strong></div>
             <div><span>TOTAL ABONADO</span><strong class="verde">{{ soles(abonado) }}</strong></div>
@@ -1061,4 +1069,116 @@
         }
     </div>
 </div>
+}
+
+@if(mostrarCancelacion) {
+
+<div class="entrega-popup-fondo">
+
+    <div class="confirmacion entrega-popup cancelacion-popup"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-cancelacion"
+        cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true"
+        (keydown.escape)="cerrarCancelacion()">
+
+        <header class="popup-cabecera popup-cabecera-centrada">
+
+            <button class="popup-cerrar"
+                type="button"
+                aria-label="Cerrar"
+                [disabled]="busy"
+                (click)="cerrarCancelacion()">
+                ×
+            </button>
+
+            <mat-icon class="popup-icono-principal">
+                cancel
+            </mat-icon>
+
+            <h3 id="titulo-cancelacion">
+                Cancelar operación
+            </h3>
+
+            <p>Confirma la cancelación del registro comercial.</p>
+
+        </header>
+
+        <div class="popup-resumen">
+
+            <div>
+                <span>Operación</span>
+                <strong>N.º {{ numero }}</strong>
+            </div>
+
+            <div>
+                <span>Importe total</span>
+                <strong>{{ soles(total) }}</strong>
+            </div>
+
+            <div>
+                <span>Total abonado</span>
+                <strong class="verde">
+                    {{ soles(abonado) }}
+                </strong>
+            </div>
+
+        </div>
+
+        <mat-form-field appearance="outline">
+
+            <mat-label>Motivo de cancelación</mat-label>
+
+            <textarea matInput
+                [(ngModel)]="motivoCancelacion"
+                rows="3"
+                maxlength="500"
+                [disabled]="busy"
+                required>
+            </textarea>
+
+        </mat-form-field>
+
+        <div class="mensaje-error">
+            La operación quedará cancelada.
+            Los abonos registrados se conservarán y no
+            se realizará ninguna devolución automática.
+        </div>
+
+        @if(errorCancelacion) {
+            <div class="mensaje-error" role="alert">
+                {{ errorCancelacion }}
+            </div>
+        }
+
+        <div class="actions">
+
+            <button mat-stroked-button
+                type="button"
+                [disabled]="busy"
+                (click)="cerrarCancelacion()">
+
+                Volver
+
+            </button>
+
+            <button mat-flat-button
+                type="button"
+                class="primary"
+                [disabled]="busy || !motivoCancelacion.trim()"
+                (click)="confirmarCancelacion()">
+
+                {{ busy
+                    ? 'Cancelando...'
+                    : 'Confirmar cancelación' }}
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
 }
