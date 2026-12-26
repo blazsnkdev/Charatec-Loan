@@ -37,7 +37,13 @@ import {
     filtrosIniciales,
     formatoImporte,
     formatoFechaReporte,
-    fechaActualPeru
+    fechaActualPeru,
+    COLUMNAS_CONSOLIDADO,
+    operacionesConsolidadas,
+    valoresConsolidado,
+    resumenConsolidado,
+    textoIndicadorConsolidado,
+    criterioConsolidado
 } from '../../../core/models/reporte.model';
 
 import {
@@ -126,13 +132,26 @@ export class ReportesComponent implements OnDestroy {
     // CONFIGURACION
     // ==========================================
 
-    readonly modulos = MODULOS_REPORTE;
+    readonly modulos = [
+        { valor: 'TODOS', nombre: 'Todos los módulos (consolidado)' },
+        ...MODULOS_REPORTE
+    ] as const;
     readonly modalidades = MODALIDADES_REPORTE;
     // ==========================================
     // CRITERIOS DE FECHA
     // ==========================================
 
+    get esConsolidado(): boolean { return this.filtros.modulo === 'TODOS'; }
+    get permiteCriterioFecha(): boolean { return this.permiteModalidad || this.esConsolidado; }
+
     get criteriosFechaDisponibles() {
+        if (this.esConsolidado) {
+            return [
+                { valor: 'VENTA' as const, nombre: 'Fecha de venta / compra / registro' },
+                { valor: 'ENTREGA' as const, nombre: 'Fecha de entrega / recepción real' }
+            ];
+        }
+
 
         if (this.filtros.modulo === 'VENTAS') {
 
@@ -173,6 +192,7 @@ export class ReportesComponent implements OnDestroy {
             this.resultado?.filtros.criterioFecha ??
             this.filtros.criterioFecha;
 
+        if (this.esConsolidado) return criterioConsolidado(criterio);
         return CRITERIOS_FECHA_REPORTE.find(
 
             c => c.valor === criterio
@@ -396,6 +416,7 @@ export class ReportesComponent implements OnDestroy {
 
     get estadosDisponibles(): readonly string[] {
 
+        if (this.esConsolidado) return ['PENDIENTE', 'COMPLETADO', 'CANCELADO'];
         if (this.esPedidos) return this.estadosMarketplace;
 
         if (this.filtros.modulo === 'ABONOS') {
@@ -494,7 +515,7 @@ export class ReportesComponent implements OnDestroy {
 
             this.filtros.criterioFecha = 'COMPRA';
 
-        } else if (this.filtros.modulo === 'VENTAS') {
+        } else if (this.filtros.modulo === 'VENTAS' || this.esConsolidado) {
 
             this.filtros.criterioFecha = 'VENTA';
 
@@ -525,7 +546,7 @@ export class ReportesComponent implements OnDestroy {
         this.columnas = [];
 
         this.filas = [];
-
+        this.indicadoresConsolidado = [];
         this.pagina = 0;
 
         this.error = '';
@@ -561,6 +582,14 @@ export class ReportesComponent implements OnDestroy {
     }
 
 
+    indicadoresConsolidado: { etiqueta: string; texto: string; moneda?: string }[] = [];
+
+    private prepararConsolidado(resultado: ResultadoReporte): void {
+        this.columnas = COLUMNAS_CONSOLIDADO.map((titulo, i) => ({ titulo, numerica: [8, 10, 11, 12].includes(i) }));
+        this.filas = operacionesConsolidadas(resultado).map(r => ({ id: r.id, celdas: valoresConsolidado(r).map((v, i) => v == null ? '—' : [10, 11, 12].includes(i) && typeof v === 'number' ? v.toFixed(2) : String(v)) }));
+        this.indicadoresConsolidado = resumenConsolidado(resultado).map(i => ({ etiqueta: i.etiqueta, texto: textoIndicadorConsolidado(i), moneda: i.moneda }));
+    }
+
     private prepararTabla(
         resultado: ResultadoReporte
     ): void {
@@ -583,6 +612,9 @@ export class ReportesComponent implements OnDestroy {
 
         switch (resultado.modulo) {
 
+            case 'TODOS':
+                this.prepararConsolidado(resultado);
+                break;
             case 'VENTAS':
 
                 this.prepararVentas(resultado);

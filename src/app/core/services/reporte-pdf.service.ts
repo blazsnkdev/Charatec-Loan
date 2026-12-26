@@ -15,7 +15,13 @@ import {
     ResultadoReporte,
     formatoFechaReporte,
     formatoImporte,
-    fechaActualPeru
+    fechaActualPeru,
+    COLUMNAS_CONSOLIDADO,
+    operacionesConsolidadas,
+    valoresConsolidado,
+    resumenConsolidado,
+    textoIndicadorConsolidado,
+    criterioConsolidado
 } from '../models/reporte.model';
 
 import {
@@ -132,6 +138,8 @@ export class ReportePdfService {
 
         switch (reporte.modulo) {
 
+            case 'TODOS':
+                return 'REPORTE CONSOLIDADO';
             case 'VENTAS':
 
                 return 'REPORTE DE VENTAS Y SEPARACIONES';
@@ -747,6 +755,15 @@ export class ReportePdfService {
         ] };
     }
 
+    private tablaConsolidada(reporte: ResultadoReporte): TablaReporte {
+        return {
+            encabezados: COLUMNAS_CONSOLIDADO,
+            filas: operacionesConsolidadas(reporte).map(r => valoresConsolidado(r).map((v, i) => v == null ? '—' : [10, 11, 12].includes(i) && typeof v === 'number' ? v.toFixed(2) : v)),
+            columnas: { 8: { halign: 'right' }, 10: { halign: 'right' }, 11: { halign: 'right' }, 12: { halign: 'right' } },
+            totales: resumenConsolidado(reporte).map(i => ({ etiqueta: i.etiqueta + (i.moneda ? ' ' + i.moneda : ''), importe: textoIndicadorConsolidado(i) }))
+        };
+    }
+
     private obtenerTabla(
 
         reporte: ResultadoReporte
@@ -757,6 +774,8 @@ export class ReportePdfService {
 
         switch (reporte.modulo) {
 
+            case 'TODOS':
+                return this.tablaConsolidada(reporte);
             case 'VENTAS':
 
                 return this.tablaVentas(reporte);
@@ -960,7 +979,11 @@ export class ReportePdfService {
 
         const filtros = reporte.filtros;
 
-        const datosIzquierda = reporte.modulo === 'PEDIDOS'
+        const datosIzquierda = reporte.modulo === 'TODOS' ? [
+            'Módulos: ventas, separaciones, Marketplace y movimientos',
+            `Estado: ${filtros.estado || 'TODOS'}`,
+            `Criterio: ${criterioConsolidado(filtros.criterioFecha)}`
+        ] : reporte.modulo === 'PEDIDOS'
             ? [
                 `Empresa: ${filtros.empresa || 'TODAS'}`,
                 `Plataforma: ${filtros.canal || 'SAGA FALABELLA'}`,
@@ -1191,7 +1214,7 @@ export class ReportePdfService {
 
 
         // Resumen compacto: dos columnas de indicadores y total destacado.
-        const nota = esUnidades ? 'Cada fila representa una unidad. Las series y fechas no registradas se muestran con un guion. El importe conocido excluye cancelados y unidades sin precio. El estado de pago corresponde a la venta completa.' : reporte.modulo === 'VENTAS'
+        const nota = reporte.modulo === 'TODOS' ? 'Cada fila Marketplace es una línea; el resumen cuenta pedidos únicos. Importes comerciales conocidos sin cancelados. Abonos y saldos directos acumulados. Movimientos separados, sin conversión de moneda.' : esUnidades ? 'Cada fila representa una unidad. Las series y fechas no registradas se muestran con un guion. El importe conocido excluye cancelados y unidades sin precio. El estado de pago corresponde a la venta completa.' : reporte.modulo === 'VENTAS'
             ? 'Los totales excluyen operaciones canceladas. Los abonos corresponden al acumulado de las ventas seleccionadas.'
             : reporte.modulo === 'MOVIMIENTOS'
                 ? 'Los importes se presentan por moneda. No se realiza conversión entre soles y dólares.'
@@ -1199,7 +1222,7 @@ export class ReportePdfService {
                     ? 'Periodo por fecha de compra. C: compra; D: despacho prometido; P: precio unitario; I: importe; E: entrega; F: facturación. Importes en PEN. *Sin precio: líneas no canceladas. Total conocido excluye cancelados y precios ausentes; unidades incluyen todos los estados consultados.'
                     : 'El importe corresponde a los abonos registrados durante el periodo seleccionado.';
 
-        const esPedidos = reporte.modulo === 'PEDIDOS' || esUnidades;
+        const esPedidos = reporte.modulo === 'PEDIDOS' || reporte.modulo === 'TODOS' || esUnidades;
         const indicadores = esPedidos ? tabla.totales.slice(0, -1) : [];
         const importes = esPedidos ? tabla.totales.slice(-1) : tabla.totales;
         const altoFila = 7;
@@ -1235,7 +1258,7 @@ export class ReportePdfService {
 
         importes.forEach((t, i) => {
             // En movimientos no destacar una moneda por encima de la otra.
-            const destacado = reporte.modulo !== 'MOVIMIENTOS' && i === importes.length - 1;
+            const destacado = reporte.modulo !== 'MOVIMIENTOS' && reporte.modulo !== 'TODOS' && i === importes.length - 1;
             d.setFillColor(...(destacado ? this.rojo : this.gris));
             d.rect(margen, y, ancho, altoFila, 'F');
             d.setFont('helvetica', 'bold');

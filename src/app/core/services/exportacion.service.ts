@@ -19,7 +19,12 @@ import {
     ResultadoReporte,
     MovimientoReporte,
     formatoFechaReporte,
-    fechaActualPeru
+    fechaActualPeru,
+    COLUMNAS_CONSOLIDADO,
+    operacionesConsolidadas,
+    valoresConsolidado,
+    resumenConsolidado,
+    criterioConsolidado
 } from '../models/reporte.model';
 
 import { total } from '../models/movimiento.model';
@@ -1338,6 +1343,38 @@ export class ExportacionService {
         reporte: ResultadoReporte
 
     ): Promise<void> {
+        if (reporte.modulo === 'TODOS') {
+            const filas = operacionesConsolidadas(reporte);
+            if (!filas.length) throw new Error('No existen registros para exportar.');
+            const resumen: HojaExportacion = {
+                nombre: 'Resumen',
+                columnas: [{ titulo: 'Concepto', ancho: 45 }, { titulo: 'Valor', ancho: 60 }, { titulo: 'Moneda', ancho: 18 }],
+                filas: [
+                    ['Criterio de fecha', criterioConsolidado(reporte.filtros.criterioFecha), null],
+                    ['Desde', reporte.rango.desde || 'Sin límite', null],
+                    ['Hasta', reporte.rango.hasta || 'Sin límite', null],
+                    ['Estado', reporte.filtros.estado || 'TODOS', null],
+                    ...resumenConsolidado(reporte).map(i => [i.etiqueta, i.valor, i.moneda || null]),
+                    ['Nota', 'Importes comerciales excluyen cancelados; movimientos separados; abonos acumulados directos.', null]
+                ]
+            };
+            const hoja = (nombre: string, registros: typeof filas): HojaExportacion => ({
+                nombre,
+                columnas: COLUMNAS_CONSOLIDADO.map((titulo, i) => ({
+                    titulo, ancho: [2, 3].includes(i) ? 35 : [5, 6].includes(i) ? 24 : 17,
+                    monetaria: [10, 11, 12].includes(i)
+                })),
+                filas: registros.map(valoresConsolidado)
+            });
+            await this.descargarExcel([
+                resumen, hoja('Consolidado', filas),
+                hoja('Ventas', filas.filter(f => f.origen === 'VENTA')),
+                hoja('Separaciones', filas.filter(f => f.origen === 'SEPARACION')),
+                hoja('Marketplace', filas.filter(f => f.origen === 'MARKETPLACE')),
+                hoja('Movimientos', filas.filter(f => f.origen === 'MOVIMIENTO'))
+            ], `CHARATEC_REPORTE_CONSOLIDADO_${fechaActualPeru()}`);
+            return;
+        }
         if (reporte.filtros.modalidad === 'UNIDADES' &&
             (reporte.modulo === 'VENTAS' || reporte.modulo === 'PEDIDOS')) {
             if (!reporte.unidades?.length) throw new Error('No existen unidades para exportar.');

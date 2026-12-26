@@ -2,11 +2,14 @@
 import {
     Venta,
     VentaAbono,
-    VentaItem
+    VentaItem,
+    totalAbonado,
+    saldoVenta
 } from './venta.model';
 
 import {
-    Movimiento
+    Movimiento,
+    total as totalMovimiento
 } from './movimiento.model';
 
 import { PedidoMarketplace } from './marketplace.model';
@@ -55,7 +58,7 @@ export const MESES = [
 // ==========================================
 
 export type ModuloReporte =
-    typeof MODULOS_REPORTE[number]['valor'] | 'ABONOS';
+    typeof MODULOS_REPORTE[number]['valor'] | 'ABONOS' | 'TODOS';
 
 export type PeriodoReporte =
     typeof PERIODOS_REPORTE[number]['valor'];
@@ -668,3 +671,158 @@ export const RECEPTORES_REPORTE = [
     'CORPORACIÓN YAGUNO',
     'MAQUINON'
 ] as const;
+
+// ==========================================
+// REPORTE CONSOLIDADO: fuente común para vista, Excel y PDF
+// ==========================================
+
+export type OrigenConsolidado = 'VENTA' | 'SEPARACION' | 'MARKETPLACE' | 'MOVIMIENTO';
+export type MonedaConsolidado = MonedaReporte | 'SIN MONEDA';
+
+export interface OperacionConsolidada {
+    id: string;
+    origen: OrigenConsolidado;
+    numero: string;
+    canal: string;
+    contraparte: string;
+    tipo: string;
+    fechaOperacion: string | null;
+    fechaReal: string | null;
+    estado: string;
+    unidades: number;
+    moneda: MonedaConsolidado;
+    importe: number | null;
+    abonado: number | null;
+    saldo: number | null;
+    clavePedido?: string;
+}
+
+export const COLUMNAS_CONSOLIDADO = [
+    'Módulo', 'N.º operación', 'Canal / emisor', 'Cliente / receptor / artículo',
+    'Tipo', 'Fecha de operación', 'Fecha real', 'Estado',
+    'Unidades', 'Moneda', 'Importe', 'Abonado', 'Saldo'
+];
+
+export function criterioConsolidado(criterio?: CriterioFechaReporte): string {
+    return criterio === 'ENTREGA' ? 'Fecha de entrega / recepción real' : 'Fecha de venta / compra / registro';
+}
+
+const monedaConsolidada = (valor?: string | null): MonedaConsolidado =>
+    valor === 'PEN' || valor === 'USD' ? valor : 'SIN MONEDA';
+
+export function operacionesConsolidadas(reporte: ResultadoReporte): OperacionConsolidada[] {
+    const ventas: OperacionConsolidada[] = reporte.ventas.map(v => ({
+        id: 'V:' + v.id,
+        origen: v.tipo === 'SEPARACION' ? 'SEPARACION' : 'VENTA',
+        numero: String(v.numero).padStart(6, '0'),
+        canal: v.canal,
+        contraparte: [v.nombres, v.apellidos].filter(Boolean).join(' '),
+        tipo: v.tipo,
+        fechaOperacion: v.fecha_venta,
+        fechaReal: v.fecha_entregado || null,
+        estado: v.estado_entrega,
+        unidades: (v.items || []).reduce((s, i) => s + Number(i.cantidad), 0),
+        moneda: monedaConsolidada((v as Venta & { moneda?: string | null }).moneda),
+        importe: Number(v.total),
+        abonado: totalAbonado(v),
+        saldo: v.estado_entrega === 'CANCELADO' ? null : saldoVenta(v)
+    }));
+    const movimientos: OperacionConsolidada[] = reporte.movimientos.map(m => ({
+        id: 'M:' + m.id,
+        origen: 'MOVIMIENTO',
+        numero: String(m.numero).padStart(6, '0'),
+        canal: m.emisor,
+        contraparte: m.receptor,
+        tipo: m.tipo,
+        fechaOperacion: m.creado_at,
+        fechaReal: m.recibido_at || null,
+        estado: m.recibido_at ? 'RECIBIDO' : 'PENDIENTE',
+        unidades: (m.items || []).reduce((s, i) => s + Number(i.cantidad), 0),
+        moneda: monedaConsolidada(m.moneda),
+        importe: totalMovimiento({ items: m.items || [] }),
+        abonado: null,
+        saldo: null
+    }));
+    const pedidos: OperacionConsolidada[] = (reporte.pedidos || []).map(p => ({
+        id: 'P:' + p.id,
+        origen: 'MARKETPLACE',
+        numero: p.numero_pedido,
+        canal: p.canal + ' / ' + p.empresa,
+        contraparte: p.articulo || '—',
+        tipo: 'PEDIDO',
+        fechaOperacion: p.fecha_compra || null,
+        fechaReal: p.fecha_entrega || null,
+        estado: p.estado,
+        unidades: Number(p.cantidad),
+        moneda: 'PEN', // El reporte Marketplace existente utiliza PEN.
+        importe: p.precio_unitario == null ? null : Number(p.precio_unitario) * Number(p.cantidad),
+        abonado: null,
+        saldo: null,
+        clavePedido: JSON.stringify([p.empresa, p.canal, p.numero_pedido || p.id])
+    }));
+    const fechaOrden = (r: OperacionConsolidada) => {
+        const fecha = reporte.filtros.criterioFecha === 'ENTREGA' ? r.fechaReal : r.fechaOperacion;
+        if (!fecha) return -Infinity;
+        return Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(fecha) ? fecha + 'T00:00:00-05:00' : fecha);
+    };
+    return [...ventas, ...movimientos, ...pedidos].sort((a, b) =>
+        (fechaOrden(b) - fechaOrden(a)) || a.id.localeCompare(b.id));
+}
+
+export function valoresConsolidado(r: OperacionConsolidada): (string | number | null)[] {
+    return [r.origen, r.numero, r.canal, r.contraparte || '—', r.tipo,
+        formatoFechaReporte(r.fechaOperacion), formatoFechaReporte(r.fechaReal), r.estado,
+        r.unidades, r.moneda, r.importe, r.abonado, r.saldo];
+}
+
+export interface IndicadorConsolidado {
+    etiqueta: string;
+    valor: number;
+    moneda?: MonedaConsolidado;
+}
+
+export function resumenConsolidado(reporte: ResultadoReporte): IndicadorConsolidado[] {
+    const filas = operacionesConsolidadas(reporte);
+    const ventas = filas.filter(r => r.origen === 'VENTA');
+    const separaciones = filas.filter(r => r.origen === 'SEPARACION');
+    const pedidos = filas.filter(r => r.origen === 'MARKETPLACE');
+    const movimientos = filas.filter(r => r.origen === 'MOVIMIENTO');
+    const pedidosUnicos = new Set(pedidos.map(p => p.clavePedido)).size;
+    const activas = filas.filter(r => r.estado !== 'CANCELADO');
+    const comerciales = activas.filter(r => r.origen !== 'MOVIMIENTO');
+    const directas = comerciales.filter(r => r.origen !== 'MARKETPLACE');
+    const sumar = (rs: OperacionConsolidada[], campo: 'importe' | 'abonado' | 'saldo') =>
+        rs.reduce((s, r) => s + Math.round(Number(r[campo] || 0) * 100), 0) / 100;
+    const indicadores: IndicadorConsolidado[] = [
+        { etiqueta: 'Ventas', valor: ventas.length },
+        { etiqueta: 'Separaciones', valor: separaciones.length },
+        { etiqueta: 'Pedidos únicos Marketplace', valor: pedidosUnicos },
+        { etiqueta: 'Movimientos', valor: movimientos.length },
+        { etiqueta: 'Total de operaciones', valor: ventas.length + separaciones.length + pedidosUnicos + movimientos.length },
+        { etiqueta: 'Líneas Marketplace', valor: pedidos.length },
+        { etiqueta: 'Unidades comerciales no canceladas', valor: comerciales.reduce((s,r) => s + r.unidades, 0) },
+        { etiqueta: 'Unidades en movimientos', valor: movimientos.reduce((s,r) => s + r.unidades, 0) },
+        { etiqueta: 'Líneas activas sin precio', valor: comerciales.filter(r => r.importe == null).length },
+    ];
+    for (const moneda of ['PEN', 'USD', 'SIN MONEDA'] as const) {
+        const c = comerciales.filter(r => r.moneda === moneda);
+        const d = directas.filter(r => r.moneda === moneda);
+        const mov = movimientos.filter(r => r.moneda === moneda);
+        if (c.length || moneda === 'PEN') {
+            indicadores.push({ etiqueta: 'Importe comercial conocido', valor: sumar(c, 'importe'), moneda });
+        }
+        if (d.length || moneda === 'PEN') {
+            indicadores.push({ etiqueta: 'Abonos directos acumulados', valor: sumar(d, 'abonado'), moneda });
+            indicadores.push({ etiqueta: 'Saldo directo pendiente', valor: sumar(d, 'saldo'), moneda });
+        }
+        if (mov.length || moneda !== 'SIN MONEDA') {
+            indicadores.push({ etiqueta: 'Valor de movimientos', valor: sumar(mov, 'importe'), moneda });
+        }
+    }
+    return indicadores;
+}
+
+export function textoIndicadorConsolidado(i: IndicadorConsolidado): string {
+    return i.moneda === 'SIN MONEDA' ? i.valor.toFixed(2) + ' (sin moneda)' :
+        i.moneda ? formatoImporte(i.valor, i.moneda) : String(i.valor);
+}

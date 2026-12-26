@@ -101,7 +101,7 @@
                     }
                 </mat-select>
             </mat-form-field>
-            } @else {
+            } @else if(!esConsolidado) {
             @if(filtros.modulo === 'VENTAS') {
             <mat-form-field appearance="outline">
                 <mat-label>Canal comercial</mat-label>
@@ -195,7 +195,7 @@
             }
             <!-- CRITERIO DE FECHA -->
 
-            @if(permiteModalidad) {
+            @if(permiteCriterioFecha) {
 
             <mat-form-field appearance="outline">
 
@@ -325,7 +325,7 @@
         <div class="filtros-footer">
             <span class="text-muted">
 
-                @if(permiteModalidad) {
+                @if(permiteCriterioFecha) {
 
                 Criterio del periodo:
                 {{ criterioFechaTexto }}.
@@ -373,7 +373,7 @@
 
                 {{ nombreModulo }} · {{ rangoTexto }}
 
-                @if(resultado && permiteModalidad) {
+                @if(resultado && permiteCriterioFecha) {
 
                 · {{ criterioFechaTexto }}
 
@@ -524,6 +524,7 @@
     </div>
 
 
+
     @if(esReporteUnidades) {
 
     <div class="reporte-info">
@@ -643,6 +644,10 @@
 
         }
         @switch(resultado.modulo) {
+
+        @case('TODOS') {
+        Los abonos y saldos pertenecen a las operaciones directas seleccionadas, no a los pagos del periodo. El importe comercial no equivale al dinero cobrado.
+        }
 
         @case('VENTAS') {
 

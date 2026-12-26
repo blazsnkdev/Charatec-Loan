@@ -217,7 +217,8 @@ export class ReportesService {
                             series:venta_item_series(*)
                         ),
                         abonos:venta_abonos(*)
-                    `);
+                    `)
+                    .eq('eliminado', false);
 
 
                 // TIPO DE OPERACION
@@ -344,6 +345,7 @@ export class ReportesService {
     ): Promise<MovimientoReporte[]> {
 
         this.validarRango(rango);
+        const columnaFecha = filtros.criterioFecha === 'ENTREGA' ? 'recibido_at' : 'creado_at';
 
         return this.paginar<MovimientoReporte>(
 
@@ -427,13 +429,17 @@ export class ReportesService {
                 }
 
 
+                if (columnaFecha === 'recibido_at') {
+                    query = query.not('recibido_at', 'is', null);
+                }
+
                 // FECHA INICIAL
 
                 if (rango.desde) {
 
                     query = query.gte(
 
-                        'creado_at',
+                        columnaFecha,
 
                         this.inicioDia(rango.desde)
 
@@ -448,7 +454,7 @@ export class ReportesService {
 
                     query = query.lt(
 
-                        'creado_at',
+                        columnaFecha,
 
                         this.finDia(rango.hasta)
 
@@ -459,7 +465,7 @@ export class ReportesService {
 
                 return query
 
-                    .order('creado_at', {
+                    .order(columnaFecha, {
                         ascending: false
                     })
 
@@ -683,7 +689,8 @@ export class ReportesService {
 
         filtros: FiltrosReporte,
 
-        rango: RangoFechas = obtenerRango(filtros)
+        rango: RangoFechas = obtenerRango(filtros),
+        consolidado = false
 
     ): Promise<PedidoMarketplace[]> {
 
@@ -701,7 +708,7 @@ export class ReportesService {
         }
 
         const empresa =
-            plataforma === 'SAGA FALABELLA'
+            consolidado || plataforma === 'SAGA FALABELLA'
                 ? filtros.empresa
                 : 'CHARATEC';
 
@@ -816,6 +823,10 @@ export class ReportesService {
                         filtros.estado
                     );
 
+                }
+
+                if (consolidado && columnaFecha === 'fecha_entrega') {
+                    query = query.not('fecha_entrega', 'is', null);
                 }
 
                 // FECHA INICIAL
@@ -1078,7 +1089,14 @@ export class ReportesService {
         // NORMALIZAR CRITERIO DE FECHA
         // ==========================================
 
-        if (configuracion.modulo === 'VENTAS') {
+        if (configuracion.modulo === 'TODOS') {
+            configuracion.criterioFecha = configuracion.criterioFecha === 'ENTREGA' ? 'ENTREGA' : 'VENTA';
+            configuracion.canal = '';
+            configuracion.tipo = '';
+            configuracion.empresa = '';
+            configuracion.receptor = '';
+            configuracion.moneda = '';
+        } else if (configuracion.modulo === 'VENTAS') {
 
             if (!CRITERIOS_FECHA_GRAFICO_VENTAS.some(
                 c => c.valor === configuracion.criterioFecha
@@ -1161,7 +1179,32 @@ export class ReportesService {
 
 
         switch (configuracion.modulo) {
-
+            case 'TODOS': {
+                // Los canales directos y las plataformas son fuentes excluyentes.
+                // El estado común se aplica después de consultar para interpretar cada módulo.
+                const base = { ...configuracion, estado: '' };
+                const [ventas, movimientos, ...pedidos] = await Promise.all([
+                    this.consultarVentas({ ...base, modulo: 'VENTAS' }, rango),
+                    this.consultarMovimientos({ ...base, modulo: 'MOVIMIENTOS' }, rango),
+                    ...PLATAFORMAS_REPORTE.map(canal => this.consultarPedidos({
+                        ...base, modulo: 'PEDIDOS', canal,
+                        criterioFecha: base.criterioFecha === 'ENTREGA' ? 'ENTREGA' : 'COMPRA'
+                    }, rango, true))
+                ] as const);
+                const incluir = (estado: string) => {
+                    switch (configuracion.estado) {
+                        case 'COMPLETADO': return ['ENTREGADO', 'FACTURADO', 'RECIBIDO'].includes(estado);
+                        case 'PENDIENTE': return ['PENDIENTE', 'ENVIADO'].includes(estado);
+                        case 'CANCELADO': return estado === 'CANCELADO';
+                        default: return !configuracion.estado || estado === configuracion.estado;
+                    }
+                };
+                resultado.ventas = ventas.filter(v => incluir(v.estado_entrega));
+                resultado.movimientos = movimientos.filter(m => incluir(m.recibido_at ? 'RECIBIDO' : 'PENDIENTE'));
+                resultado.pedidos = pedidos.flat().filter(p => incluir(p.estado));
+                resultado.cantidad = resultado.ventas.length + resultado.movimientos.length + resultado.pedidos.length;
+                break;
+            }
             case 'PEDIDOS': {
 
                 const pedidos = await this.consultarPedidos(
