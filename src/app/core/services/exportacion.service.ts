@@ -1147,6 +1147,15 @@ export class ExportacionService {
 
                 };
 
+                const textoLargo = [
+
+                    'Artículo',
+
+                    'Cliente / receptor'
+
+                ].includes(columna.titulo);
+
+
                 cell.alignment = {
 
                     vertical: 'middle',
@@ -1157,9 +1166,38 @@ export class ExportacionService {
 
                             ? 'right'
 
-                            : 'left'
+                            : 'left',
+
+                    wrapText: textoLargo
 
                 };
+
+
+                if (textoLargo && typeof cell.value === 'string') {
+
+                    const lineas = Math.ceil(
+
+                        cell.value.length /
+
+                        Math.max(1, columna.ancho - 6)
+
+                    );
+
+                    fila.height = Math.min(
+
+                        400,
+
+                        Math.max(
+
+                            fila.height || 23,
+
+                            lineas * 15 + 8
+
+                        )
+
+                    );
+
+                }
 
 
                 if (columna.monetaria) {
@@ -1358,13 +1396,67 @@ export class ExportacionService {
                     ['Nota', 'Importes comerciales excluyen cancelados; movimientos separados; abonos acumulados directos.', null]
                 ]
             };
-            const hoja = (nombre: string, registros: typeof filas): HojaExportacion => ({
+            const anchos: Record<string, number> = {
+
+                'Módulo': 18,
+
+                'N.º operación': 22,
+
+                'Canal / emisor': 30,
+
+                'Artículo': 75,
+
+                'Cliente / receptor': 38,
+
+                'Tipo': 18,
+
+                'Fecha de operación': 25,
+
+                'Fecha real': 25,
+
+                'Estado': 18,
+
+                'Unidades': 12,
+
+                'Moneda': 12,
+
+                'Importe': 18,
+
+                'Abonado': 18,
+
+                'Saldo': 18
+
+            };
+
+
+            const hoja = (
+
+                nombre: string,
+
+                registros: typeof filas
+
+            ): HojaExportacion => ({
+
                 nombre,
-                columnas: COLUMNAS_CONSOLIDADO.map((titulo, i) => ({
-                    titulo, ancho: [2, 3].includes(i) ? 35 : [5, 6].includes(i) ? 24 : 17,
-                    monetaria: [10, 11, 12].includes(i)
+
+                columnas: COLUMNAS_CONSOLIDADO.map(titulo => ({
+
+                    titulo,
+
+                    ancho: anchos[titulo] || 18,
+
+                    monetaria: [
+
+                        'Importe',
+                        'Abonado',
+                        'Saldo'
+
+                    ].includes(titulo)
+
                 })),
+
                 filas: registros.map(valoresConsolidado)
+
             });
             await this.descargarExcel([
                 resumen, hoja('Consolidado', filas),

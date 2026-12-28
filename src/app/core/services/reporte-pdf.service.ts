@@ -747,23 +747,148 @@ export class ReportePdfService {
             columnas[i] = { cellWidth, halign: !marketplace && i === 9 ? 'right' : 'left' };
         });
         const activas = unidades.filter(u => u.estado !== 'CANCELADO');
-        return { encabezados, filas, columnas, totales: [
-            { etiqueta: 'UNIDADES CONSULTADAS', importe: String(unidades.length) },
-            { etiqueta: 'UNIDADES NO CANCELADAS', importe: String(activas.length) },
-            { etiqueta: 'UNIDADES SIN PRECIO (NO CANCELADAS)', importe: String(activas.filter(u => u.precio_unitario == null).length) },
-            { etiqueta: 'IMPORTE TOTAL CONOCIDO', importe: formatoImporte(this.sumar(activas.filter(u => u.precio_unitario != null).map(u => Number(u.precio_unitario)))) }
-        ] };
-    }
-
-    private tablaConsolidada(reporte: ResultadoReporte): TablaReporte {
         return {
-            encabezados: COLUMNAS_CONSOLIDADO,
-            filas: operacionesConsolidadas(reporte).map(r => valoresConsolidado(r).map((v, i) => v == null ? '—' : [10, 11, 12].includes(i) && typeof v === 'number' ? v.toFixed(2) : v)),
-            columnas: { 8: { halign: 'right' }, 10: { halign: 'right' }, 11: { halign: 'right' }, 12: { halign: 'right' } },
-            totales: resumenConsolidado(reporte).map(i => ({ etiqueta: i.etiqueta + (i.moneda ? ' ' + i.moneda : ''), importe: textoIndicadorConsolidado(i) }))
+            encabezados, filas, columnas, totales: [
+                { etiqueta: 'UNIDADES CONSULTADAS', importe: String(unidades.length) },
+                { etiqueta: 'UNIDADES NO CANCELADAS', importe: String(activas.length) },
+                { etiqueta: 'UNIDADES SIN PRECIO (NO CANCELADAS)', importe: String(activas.filter(u => u.precio_unitario == null).length) },
+                { etiqueta: 'IMPORTE TOTAL CONOCIDO', importe: formatoImporte(this.sumar(activas.filter(u => u.precio_unitario != null).map(u => Number(u.precio_unitario)))) }
+            ]
         };
     }
 
+    private tablaConsolidada(
+
+        reporte: ResultadoReporte
+
+    ): TablaReporte {
+
+
+        const monetarias = [
+
+            'Importe',
+
+            'Abonado',
+
+            'Saldo'
+
+        ];
+
+
+        const numericas = [
+
+            'Unidades',
+
+            ...monetarias
+
+        ];
+
+
+        const anchos: Record<string, number> = {
+
+            'Módulo': 26,
+
+            'N.º operación': 28,
+
+            'Canal / emisor': 36,
+
+            'Artículo': 76,
+
+            'Cliente / receptor': 40,
+
+            'Tipo': 19,
+
+            'Fecha de operación': 27,
+
+            'Fecha real': 27,
+
+            'Estado': 23,
+
+            'Unidades': 15,
+
+            'Moneda': 15,
+
+            'Importe': 22,
+
+            'Abonado': 21,
+
+            'Saldo': 21
+
+        };
+
+
+        const columnas: TablaReporte['columnas'] = {};
+
+
+        COLUMNAS_CONSOLIDADO.forEach((titulo, i) => {
+
+            columnas[i] = {
+
+                cellWidth: anchos[titulo] || 20,
+
+                halign: numericas.includes(titulo)
+
+                    ? 'right'
+
+                    : 'left'
+
+            };
+
+        });
+
+
+        return {
+
+            encabezados: COLUMNAS_CONSOLIDADO,
+
+            filas: operacionesConsolidadas(reporte)
+
+                .map(r => valoresConsolidado(r)
+
+                    .map((valor, indice) => {
+
+                        if (valor == null) return '—';
+
+                        const titulo =
+                            COLUMNAS_CONSOLIDADO[indice];
+
+                        if (
+
+                            typeof valor === 'number' &&
+
+                            monetarias.includes(titulo)
+
+                        ) {
+
+                            return valor.toFixed(2);
+
+                        }
+
+                        return valor;
+
+                    })
+
+                ),
+
+            columnas,
+
+            totales: resumenConsolidado(reporte)
+
+                .map(i => ({
+
+                    etiqueta:
+
+                        i.etiqueta +
+
+                        (i.moneda ? ' ' + i.moneda : ''),
+
+                    importe: textoIndicadorConsolidado(i)
+
+                }))
+
+        };
+
+    }
     private obtenerTabla(
 
         reporte: ResultadoReporte
@@ -832,7 +957,11 @@ export class ReportePdfService {
 
             unit: 'mm',
 
-            format: 'a4'
+            format: reporte.modulo === 'TODOS'
+
+                ? 'a3'
+
+                : 'a4'
 
         });
 
@@ -991,43 +1120,39 @@ export class ReportePdfService {
                 'Criterio: fecha de compra (Perú)'
             ] : [
 
-            `Tipo: ${filtros.tipo || 'TODOS'}`,
+                `Tipo: ${filtros.tipo || 'TODOS'}`,
 
-            `Canal: ${
-                reporte.modulo === 'MOVIMIENTOS'
+                `Canal: ${reporte.modulo === 'MOVIMIENTOS'
                     ? 'No aplica'
                     : filtros.canal || 'TODOS'
-            }`,
+                }`,
 
-            `Estado: ${
-                reporte.modulo === 'ABONOS'
+                `Estado: ${reporte.modulo === 'ABONOS'
                     ? 'No aplica'
                     : filtros.estado || 'TODOS'
-            }`
+                }`
 
-        ];
+            ];
 
 
         const datosDerecha = [
 
-            `Desde: ${
-                reporte.rango.desde
+            `Desde: ${reporte.rango.desde
 
-                    ? formatoFechaReporte(
-                        reporte.rango.desde
-                    )
+                ? formatoFechaReporte(
+                    reporte.rango.desde
+                )
 
-                    : 'Sin límite'
+                : 'Sin límite'
             }`,
 
-            `Hasta: ${
-                reporte.rango.hasta
+            `Hasta: ${reporte.rango.hasta
 
-                    ? formatoFechaReporte(
-                        reporte.rango.hasta
-                    )
+                ? formatoFechaReporte(
+                    reporte.rango.hasta
+                )
 
-                    : 'Sin límite'
+                : 'Sin límite'
             }`,
 
             `${esUnidades ? 'Unidades encontradas' : reporte.modulo === 'PEDIDOS' ? 'Líneas de pedido' : 'Registros encontrados'}: ${reporte.cantidad}`

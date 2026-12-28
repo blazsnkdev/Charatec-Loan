@@ -1,0 +1,299 @@
+<div class="consulta-container">
+
+    <!-- CABECERA -->
+
+    <div class="page-header">
+
+        <span class="breadcrumb">
+
+            ADMINISTRACIÓN / CONSULTA DE SERIES
+
+        </span>
+
+        <h1>Consulta de números de serie</h1>
+
+        <p>
+
+            Localiza equipos registrados en ventas,
+            movimientos y Marketplace.
+
+        </p>
+
+    </div>
+
+
+    <!-- BUSCADOR -->
+
+    <section class="panel buscador-panel">
+
+        <h2>Buscar equipo</h2>
+
+        <form class="buscador" (ngSubmit)="buscar()">
+
+            <div class="input-serie">
+
+                <mat-icon>qr_code_scanner</mat-icon>
+
+                <input type="text" name="serie" [(ngModel)]="serie" placeholder="Ingrese o escanee el número de serie"
+                    autocomplete="off" spellcheck="false" [disabled]="buscando()">
+
+            </div>
+
+
+            <button type="submit" class="btn-buscar" [disabled]="buscando() || serie.trim().length < 3">
+
+                <mat-icon>search</mat-icon>
+
+                {{ buscando() ? 'Buscando...' : 'Buscar serie' }}
+
+            </button>
+
+
+            <button type="button" class="btn-limpiar" [disabled]="buscando()" (click)="limpiar()">
+
+                Limpiar
+
+            </button>
+
+        </form>
+
+        <p class="ayuda">
+
+            Ingresa una serie completa o parcial.
+            También puedes utilizar un lector de códigos de barras.
+
+        </p>
+
+
+        @if (error()) {
+
+        <div class="mensaje-error" role="alert">
+
+            <mat-icon>error_outline</mat-icon>
+
+            {{ error() }}
+
+        </div>
+
+        }
+
+    </section>
+
+
+    <!-- CARGANDO -->
+
+    @if (buscando()) {
+
+    <div class="panel estado-vacio">
+
+        <div class="spinner"></div>
+
+        <h3>Consultando registros</h3>
+
+        <p>Buscando coincidencias en todos los módulos...</p>
+
+    </div>
+
+    }
+
+
+    <!-- SIN RESULTADOS -->
+
+    @if (consultado() && resultados().length === 0) {
+
+    <div class="panel estado-vacio">
+
+        <mat-icon>search_off</mat-icon>
+
+        <h3>No se encontraron coincidencias</h3>
+
+        <p>Verifica el número de serie e intenta nuevamente.</p>
+
+    </div>
+
+    }
+
+
+    <!-- RESULTADOS -->
+
+    @if (resultados().length > 0) {
+
+    <section class="panel resultados-panel">
+
+        <div class="resultados-header">
+
+            <h2>Resultados de búsqueda</h2>
+
+            <span>
+
+                {{ resultados().length }} coincidencia(s)
+
+            </span>
+
+        </div>
+
+
+        @if (resultados().length > 1) {
+
+        <div class="aviso-coincidencias">
+
+            <mat-icon>info_outline</mat-icon>
+
+            Se encontraron varios registros.
+            Pueden corresponder al historial del mismo equipo
+            en diferentes módulos.
+
+        </div>
+
+        }
+
+
+        <div class="tabla-responsive">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Serie</th>
+                        <th>Módulo / Canal</th>
+                        <th>N.º registro</th>
+                        <th>Artículo</th>
+                        <th>Empresa</th>
+                        <th>Cliente / Receptor</th>
+                        <th>Fecha operación</th>
+                        <th>Fecha entrega</th>
+                        <th>Estado</th>
+                        <th>Acción</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @for (r of resultados(); track $index) {
+
+                    <tr>
+
+                        <td class="serie-cell">
+
+                            {{ r.serie }}
+
+                        </td>
+
+
+                        <td>
+
+                            <strong>{{ r.modulo }}</strong>
+
+                            <small>{{ r.canal }}</small>
+
+                        </td>
+
+
+                        <td>
+
+                            {{ r.numero_registro }}
+
+                        </td>
+
+
+                        <td class="articulo-cell">
+
+                            {{ r.articulo }}
+
+                        </td>
+
+
+                        <td>
+                            {{ r.empresa || 'CHARATEC' }}
+                        </td>
+
+
+                        <td>
+
+                            {{ r.cliente || '—' }}
+
+                        </td>
+
+
+                        <td class="fecha-cell">
+
+                            {{ fecha(r.fecha_operacion) }}
+
+                        </td>
+
+
+                        <td class="fecha-cell">
+
+                            {{ fecha(r.fecha_entrega_real) }}
+
+                        </td>
+
+
+                        <td>
+
+                            <span class="estado" [class.estado-entregado]="esEntregado(r.estado)"
+                                [class.estado-pendiente]="r.estado === 'PENDIENTE'"
+                                [class.estado-cancelado]="r.estado === 'CANCELADO'">
+
+                                {{ r.estado }}
+
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            <a class="btn-detalle" [routerLink]="rutaRegistro(r)">
+
+                                <mat-icon>visibility</mat-icon>
+
+                                {{ r.modulo === 'MARKETPLACE'
+                                ? 'Ver listado'
+                                : 'Ver detalle' }}
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    }
+
+
+    <!-- ESTADO INICIAL -->
+
+    @if (!consultado() && !buscando() && !error()) {
+
+    <div class="panel estado-vacio">
+
+        <mat-icon>qr_code_scanner</mat-icon>
+
+        <h3>Consulta un número de serie</h3>
+
+        <p>
+
+            Encuentra la información comercial y el historial
+            de un equipo registrado en el sistema.
+
+        </p>
+
+    </div>
+
+    }
+
+</div>

@@ -214,6 +214,13 @@ export const routes: Routes = [
                 loadComponent: () =>
                     import('./features/administracion/exportar/exportar.component')
                         .then(m => m.ExportarComponent)
+            },
+
+            {
+                path: 'administracion/consulta-series',
+                loadComponent: () =>
+                    import('./features/administracion/consulta-series/consulta-series.component')
+                        .then(m => m.ConsultaSeriesComponent)
             }
 
         ]

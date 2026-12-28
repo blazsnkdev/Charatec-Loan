@@ -584,12 +584,85 @@ export class ReportesComponent implements OnDestroy {
 
     indicadoresConsolidado: { etiqueta: string; texto: string; moneda?: string }[] = [];
 
-    private prepararConsolidado(resultado: ResultadoReporte): void {
-        this.columnas = COLUMNAS_CONSOLIDADO.map((titulo, i) => ({ titulo, numerica: [8, 10, 11, 12].includes(i) }));
-        this.filas = operacionesConsolidadas(resultado).map(r => ({ id: r.id, celdas: valoresConsolidado(r).map((v, i) => v == null ? '—' : [10, 11, 12].includes(i) && typeof v === 'number' ? v.toFixed(2) : String(v)) }));
-        this.indicadoresConsolidado = resumenConsolidado(resultado).map(i => ({ etiqueta: i.etiqueta, texto: textoIndicadorConsolidado(i), moneda: i.moneda }));
-    }
+private prepararConsolidado(
 
+    resultado: ResultadoReporte
+
+): void {
+
+    this.columnas = COLUMNAS_CONSOLIDADO.map(
+
+        titulo => ({
+
+            titulo,
+
+            numerica: [
+
+                'Unidades',
+                'Importe',
+                'Abonado',
+                'Saldo'
+
+            ].includes(titulo)
+
+        })
+
+    );
+
+
+    this.filas = operacionesConsolidadas(resultado)
+
+        .map(r => ({
+
+            id: r.id,
+
+            celdas: valoresConsolidado(r)
+
+                .map((valor, indice) => {
+
+                    if (valor == null) return '—';
+
+                    const titulo =
+                        COLUMNAS_CONSOLIDADO[indice];
+
+                    if (
+
+                        typeof valor === 'number' &&
+
+                        [
+                            'Importe',
+                            'Abonado',
+                            'Saldo'
+                        ].includes(titulo)
+
+                    ) {
+
+                        return valor.toFixed(2);
+
+                    }
+
+                    return String(valor);
+
+                })
+
+        }));
+
+
+    this.indicadoresConsolidado =
+
+        resumenConsolidado(resultado)
+
+            .map(i => ({
+
+                etiqueta: i.etiqueta,
+
+                texto: textoIndicadorConsolidado(i),
+
+                moneda: i.moneda
+
+            }));
+
+}
     private prepararTabla(
         resultado: ResultadoReporte
     ): void {
