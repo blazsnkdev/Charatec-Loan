@@ -1,7 +1,4 @@
 <div [attr.inert]="(popupAmpliacionVisible || popupEliminarVisible) ? '' : null">
-    <!-- ==========================================
-     ENCABEZADO
-========================================== -->
 
     <div class="page-heading">
 
@@ -26,11 +23,6 @@
         </a>
 
     </div>
-
-
-    <!-- ==========================================
-     INDICADORES
-========================================== -->
 
     <div class="indicadores-grid" [attr.aria-busy]="cargando">
 
@@ -65,10 +57,6 @@
     }
 
 
-    <!-- ==========================================
-     FILTROS
-========================================== -->
-
     <section class="island">
 
         <div class="section-head">
@@ -86,7 +74,6 @@
 
         <div class="filtros-grid">
 
-            <!-- ESTADO DE ENTREGA -->
             <mat-form-field appearance="outline">
                 <mat-label>Estado de entrega</mat-label>
                 <mat-select [(ngModel)]="filtros.estado" (selectionChange)="aplicarFiltros()">
@@ -1015,7 +1002,8 @@
                 <span>
 
                     @if (hayEntregasVencidas) {
-                    Hay plazos vencidos. Selecciona una fecha futura.
+                    Hay plazos vencidos. Selecciona la fecha de hoy
+                    o una fecha posterior.
                     } @else {
                     Puedes adelantar o ampliar la fecha programada de entrega.
                     }

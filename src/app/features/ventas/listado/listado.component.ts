@@ -849,24 +849,21 @@ export class ListadoComponent implements OnInit, OnDestroy {
         return this.separacionesAmpliar.some(v => v.fecha_entrega < hoy);
     }
 
-    get fechaMinimaAmpliacion(): string {
-        const hoy = hoyPeru();
-        let minima = hoy;
+get fechaMinimaAmpliacion(): string {
 
-        // Si hay algún plazo vencido, exigir una fecha futura (desde mañana).
-        if (this.hayEntregasVencidas) {
-            const manana = new Date(`${hoy}T00:00:00Z`);
-            manana.setUTCDate(manana.getUTCDate() + 1);
-            minima = manana.toISOString().slice(0, 10);
+    let minima = hoyPeru();
+
+    // Nunca programar la entrega antes de la venta.
+    for (const venta of this.separacionesAmpliar) {
+
+        if (venta.fecha_venta > minima) {
+            minima = venta.fecha_venta;
         }
 
-        // Nunca programar la entrega antes de la venta.
-        for (const venta of this.separacionesAmpliar) {
-            if (venta.fecha_venta > minima) minima = venta.fecha_venta;
-        }
-        return minima;
     }
 
+    return minima;
+}
     // ==========================================
     // VALIDAR NUEVA FECHA
     // ==========================================
