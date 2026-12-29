@@ -287,6 +287,39 @@ fecha_facturacion?: string | null;
 
     precio_unitario: number | null;
 
+    // Solo aplica a unidades de movimientos.
+    moneda?: MonedaReporte;
+
+}
+
+// ==========================================
+// MOVIMIENTOS POR UNIDAD: fuente común
+// ==========================================
+
+export const COLUMNAS_UNIDADES_MOVIMIENTO = [
+    'N.º movimiento', 'Fecha de registro', 'Tipo', 'Emisor',
+    'Receptor', 'Responsable', 'Artículo', 'Serie', 'Cantidad',
+    'Moneda', 'Precio unitario', 'Fecha de recepción', 'Estado'
+] as const;
+
+export function valoresUnidadMovimiento(u: UnidadReporte): (string | number)[] {
+    return [
+        u.numero_operacion, formatoFechaReporte(u.fecha_venta), u.tipo,
+        u.empresa, u.cliente, u.responsable, u.articulo, u.serie || '—',
+        u.cantidad, u.moneda || 'USD', u.precio_unitario ?? '—',
+        formatoFechaReporte(u.fecha_entrega), u.estado
+    ];
+}
+
+export function totalesUnidadesMovimiento(unidades: UnidadReporte[]) {
+    return (['PEN', 'USD'] as const)
+        .filter(moneda => unidades.some(u => (u.moneda || 'USD') === moneda))
+        .map(moneda => ({
+            moneda,
+            importe: unidades
+                .filter(u => (u.moneda || 'USD') === moneda)
+                .reduce((suma, u) => suma + Math.round(Number(u.precio_unitario ?? 0) * 100), 0) / 100
+        }));
 }
 
 // ==========================================

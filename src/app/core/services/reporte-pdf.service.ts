@@ -17,6 +17,9 @@ import {
     formatoImporte,
     fechaActualPeru,
     COLUMNAS_CONSOLIDADO,
+    COLUMNAS_UNIDADES_MOVIMIENTO,
+    valoresUnidadMovimiento,
+    totalesUnidadesMovimiento,
     operacionesConsolidadas,
     valoresConsolidado,
     resumenConsolidado,
@@ -134,6 +137,7 @@ export class ReportePdfService {
     // ==========================================
 
     private titulo(reporte: ResultadoReporte): string {
+        if (reporte.filtros.modalidad === 'UNIDADES' && reporte.modulo === 'MOVIMIENTOS') return 'REPORTE DE MOVIMIENTOS POR UNIDAD';
         if (reporte.filtros.modalidad === 'UNIDADES' && (reporte.modulo === 'VENTAS' || reporte.modulo === 'PEDIDOS')) return 'REPORTE DE UNIDADES REGISTRADAS';
 
         switch (reporte.modulo) {
@@ -720,6 +724,26 @@ export class ReportePdfService {
 
     private tablaUnidades(reporte: ResultadoReporte): TablaReporte {
         const unidades = reporte.unidades || [];
+        if (reporte.modulo === 'MOVIMIENTOS') {
+            const anchos = [15, 24, 17, 22, 22, 21, 53, 30, 12, 13, 20, 24, 18];
+            const columnas: TablaReporte['columnas'] = {};
+            anchos.forEach((cellWidth, i) => {
+                columnas[i] = { cellWidth, halign: i === 8 || i === 10 ? 'right' : 'left' };
+            });
+            return {
+                encabezados: [...COLUMNAS_UNIDADES_MOVIMIENTO],
+                filas: unidades.map(u => valoresUnidadMovimiento(u).map((valor, i) =>
+                    i === 10 && typeof valor === 'number'
+                        ? formatoImporte(valor, u.moneda || 'USD')
+                        : valor
+                )),
+                columnas,
+                totales: totalesUnidadesMovimiento(unidades).map(t => ({
+                    etiqueta: `TOTAL MOVIMIENTOS ${t.moneda}`,
+                    importe: formatoImporte(t.importe, t.moneda)
+                }))
+            };
+        }
         const marketplace = reporte.modulo === 'PEDIDOS';
         const empresa = marketplace && reporte.filtros.canal === 'SAGA FALABELLA';
         const encabezados = marketplace ? [
@@ -895,7 +919,7 @@ export class ReportePdfService {
 
     ): TablaReporte {
 
-        if (reporte.filtros.modalidad === 'UNIDADES' && (reporte.modulo === 'VENTAS' || reporte.modulo === 'PEDIDOS')) return this.tablaUnidades(reporte);
+        if (reporte.filtros.modalidad === 'UNIDADES' && (reporte.modulo === 'VENTAS' || reporte.modulo === 'PEDIDOS' || reporte.modulo === 'MOVIMIENTOS')) return this.tablaUnidades(reporte);
 
         switch (reporte.modulo) {
 
@@ -932,7 +956,7 @@ export class ReportePdfService {
 
     ): Promise<void> {
         const esUnidades = reporte.filtros.modalidad === 'UNIDADES' &&
-            (reporte.modulo === 'VENTAS' || reporte.modulo === 'PEDIDOS');
+            (reporte.modulo === 'VENTAS' || reporte.modulo === 'PEDIDOS' || reporte.modulo === 'MOVIMIENTOS');
         if (esUnidades) {
             reporte = { ...reporte, cantidad: (reporte.unidades || []).length };
         } else if (reporte.modulo === 'PEDIDOS') {
@@ -1339,7 +1363,7 @@ export class ReportePdfService {
 
 
         // Resumen compacto: dos columnas de indicadores y total destacado.
-        const nota = reporte.modulo === 'TODOS' ? 'Cada fila Marketplace es una línea; el resumen cuenta pedidos únicos. Importes comerciales conocidos sin cancelados. Abonos y saldos directos acumulados. Movimientos separados, sin conversión de moneda.' : esUnidades ? 'Cada fila representa una unidad. Las series y fechas no registradas se muestran con un guion. El importe conocido excluye cancelados y unidades sin precio. El estado de pago corresponde a la venta completa.' : reporte.modulo === 'VENTAS'
+        const nota = reporte.modulo === 'TODOS' ? 'Cada fila Marketplace es una línea; el resumen cuenta pedidos únicos. Importes comerciales conocidos sin cancelados. Abonos y saldos directos acumulados. Movimientos separados, sin conversión de moneda.' : esUnidades && reporte.modulo === 'MOVIMIENTOS' ? 'Cada fila representa una unidad. Series pendientes con guion. Importes separados por moneda, sin conversión.' : esUnidades ? 'Cada fila representa una unidad. Las series y fechas no registradas se muestran con un guion. El importe conocido excluye cancelados y unidades sin precio. El estado de pago corresponde a la venta completa.' : reporte.modulo === 'VENTAS'
             ? 'Los totales excluyen operaciones canceladas. Los abonos corresponden al acumulado de las ventas seleccionadas.'
             : reporte.modulo === 'MOVIMIENTOS'
                 ? 'Los importes se presentan por moneda. No se realiza conversión entre soles y dólares.'
@@ -1347,7 +1371,7 @@ export class ReportePdfService {
                     ? 'Periodo por fecha de compra. C: compra; D: despacho prometido; P: precio unitario; I: importe; E: entrega; F: facturación. Importes en PEN. *Sin precio: líneas no canceladas. Total conocido excluye cancelados y precios ausentes; unidades incluyen todos los estados consultados.'
                     : 'El importe corresponde a los abonos registrados durante el periodo seleccionado.';
 
-        const esPedidos = reporte.modulo === 'PEDIDOS' || reporte.modulo === 'TODOS' || esUnidades;
+        const esPedidos = reporte.modulo === 'PEDIDOS' || reporte.modulo === 'TODOS' || (esUnidades && reporte.modulo !== 'MOVIMIENTOS');
         const indicadores = esPedidos ? tabla.totales.slice(0, -1) : [];
         const importes = esPedidos ? tabla.totales.slice(-1) : tabla.totales;
         const altoFila = 7;

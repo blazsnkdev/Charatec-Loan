@@ -134,7 +134,7 @@ export class RegistroComponent {
 
     form: MovimientoInput = {
 
-        tipo: 'PRESTAMO',
+        tipo: 'VENTA',
 
         emisor: '',
 

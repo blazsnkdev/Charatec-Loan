@@ -39,6 +39,9 @@ import {
     formatoFechaReporte,
     fechaActualPeru,
     COLUMNAS_CONSOLIDADO,
+    COLUMNAS_UNIDADES_MOVIMIENTO,
+    valoresUnidadMovimiento,
+    totalesUnidadesMovimiento,
     operacionesConsolidadas,
     valoresConsolidado,
     resumenConsolidado,
@@ -142,7 +145,7 @@ export class ReportesComponent implements OnDestroy {
     // ==========================================
 
     get esConsolidado(): boolean { return this.filtros.modulo === 'TODOS'; }
-    get permiteCriterioFecha(): boolean { return this.permiteModalidad || this.esConsolidado; }
+    get permiteCriterioFecha(): boolean { return this.filtros.modulo === 'VENTAS' || this.filtros.modulo === 'PEDIDOS' || this.esConsolidado; }
 
     get criteriosFechaDisponibles() {
         if (this.esConsolidado) {
@@ -203,7 +206,8 @@ export class ReportesComponent implements OnDestroy {
     get permiteModalidad(): boolean {
 
         return this.filtros.modulo === 'VENTAS' ||
-            this.filtros.modulo === 'PEDIDOS';
+            this.filtros.modulo === 'PEDIDOS' ||
+            this.filtros.modulo === 'MOVIMIENTOS';
 
     }
 
@@ -671,7 +675,8 @@ private prepararConsolidado(
             resultado.filtros.modalidad === 'UNIDADES' &&
             (
                 resultado.modulo === 'VENTAS' ||
-                resultado.modulo === 'PEDIDOS'
+                resultado.modulo === 'PEDIDOS' ||
+                resultado.modulo === 'MOVIMIENTOS'
             )
         ) {
 
@@ -727,6 +732,22 @@ private prepararConsolidado(
     ): void {
 
         const unidades = resultado.unidades || [];
+
+        if (resultado.modulo === 'MOVIMIENTOS') {
+            this.columnas = COLUMNAS_UNIDADES_MOVIMIENTO.map((titulo, i) => ({
+                titulo,
+                numerica: i === 8 || i === 10
+            }));
+            this.filas = unidades.map(u => ({
+                id: u.id,
+                celdas: valoresUnidadMovimiento(u).map((valor, i) =>
+                    i === 10 && typeof valor === 'number'
+                        ? formatoImporte(valor, u.moneda || 'USD')
+                        : String(valor)
+                )
+            }));
+            return;
+        }
 
         // ======================================
         // MARKETPLACE
@@ -868,6 +889,12 @@ private prepararConsolidado(
     // ==========================================
     // IMPORTE TOTAL POR UNIDADES
     // ==========================================
+
+    get importesUnidadesMovimiento(): string {
+        return totalesUnidadesMovimiento(this.resultado?.unidades || [])
+            .map(t => formatoImporte(t.importe, t.moneda))
+            .join(' · ');
+    }
 
     get importeUnidades(): number {
 

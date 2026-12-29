@@ -21,6 +21,9 @@ import {
     formatoFechaReporte,
     fechaActualPeru,
     COLUMNAS_CONSOLIDADO,
+    COLUMNAS_UNIDADES_MOVIMIENTO,
+    valoresUnidadMovimiento,
+    totalesUnidadesMovimiento,
     operacionesConsolidadas,
     valoresConsolidado,
     resumenConsolidado,
@@ -719,6 +722,16 @@ export class ExportacionService {
 
     private hojaUnidades(reporte: ResultadoReporte): HojaExportacion {
         const unidades = reporte.unidades || [];
+        if (reporte.modulo === 'MOVIMIENTOS') {
+            const anchos = [18, 26, 18, 28, 28, 25, 75, 30, 12, 12, 20, 26, 18];
+            return {
+                nombre: 'Unidades',
+                columnas: COLUMNAS_UNIDADES_MOVIMIENTO.map((titulo, i) => ({
+                    titulo, ancho: anchos[i], monetaria: i === 10
+                })),
+                filas: unidades.map(valoresUnidadMovimiento)
+            };
+        }
         const marketplace = reporte.modulo === 'PEDIDOS';
         const empresa = marketplace && reporte.filtros.canal === 'SAGA FALABELLA';
         const fecha = (v: string | null) => v ? formatoFechaReporte(v) : '';
@@ -794,6 +807,16 @@ export class ExportacionService {
 
         ];
 
+
+        if (reporte.filtros.modalidad === 'UNIDADES' && reporte.modulo === 'MOVIMIENTOS') {
+            filas[5] = ['Receptor', reporte.filtros.receptor || 'TODOS'];
+            filas[7] = ['Unidades consultadas', (reporte.unidades || []).length];
+            filas.push(['Métrica', 'Unidades registradas'], ['Movimientos consultados', reporte.movimientos.length]);
+            for (const t of totalesUnidadesMovimiento(reporte.unidades || [])) {
+                filas.push([`Importe total ${t.moneda}`, t.importe]);
+            }
+            return { nombre: 'Resumen', columnas: [{ titulo: 'Concepto', ancho: 55 }, { titulo: 'Valor', ancho: 45 }], filas };
+        }
 
         if (reporte.filtros.modalidad === 'UNIDADES' &&
             (reporte.modulo === 'VENTAS' || reporte.modulo === 'PEDIDOS')) {
@@ -1468,7 +1491,7 @@ export class ExportacionService {
             return;
         }
         if (reporte.filtros.modalidad === 'UNIDADES' &&
-            (reporte.modulo === 'VENTAS' || reporte.modulo === 'PEDIDOS')) {
+            (reporte.modulo === 'VENTAS' || reporte.modulo === 'PEDIDOS' || reporte.modulo === 'MOVIMIENTOS')) {
             if (!reporte.unidades?.length) throw new Error('No existen unidades para exportar.');
             const canal = (reporte.filtros.canal || 'TODOS').replace(/[^a-zA-Z0-9]+/g, '_');
             await this.descargarExcel([this.hojaResumen(reporte), this.hojaUnidades(reporte)],

@@ -183,7 +183,8 @@
                     @for(m of modalidades; track m.valor) {
 
                     <mat-option [value]="m.valor">
-                        {{ m.nombre }}
+                        {{ filtros.modulo === 'MOVIMIENTOS' && m.valor === 'OPERACIONES'
+                            ? 'Movimientos registrados' : m.nombre }}
                     </mat-option>
 
                     }
@@ -532,7 +533,9 @@
         <strong>
 
             Importe total conocido:
-            {{ importeUnidadesTexto }}
+            {{ resultado.modulo === 'MOVIMIENTOS'
+                ? importesUnidadesMovimiento
+                : importeUnidadesTexto }}
 
         </strong>
 
@@ -639,8 +642,10 @@
         @if(esReporteUnidades) {
 
         Cada fila representa una unidad de producto.
-        Las series pendientes de registro se muestran vacías
-        y los importes excluyen las operaciones canceladas.
+        Las series pendientes de registro se muestran con un guion.
+        @if(resultado.modulo !== 'MOVIMIENTOS') {
+        Los importes excluyen las operaciones canceladas.
+        }
 
         }
         @switch(resultado.modulo) {

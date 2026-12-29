@@ -983,6 +983,52 @@ export class ReportesService {
 
     }
     // ==========================================
+    // REPORTE POR UNIDADES - MOVIMIENTOS
+    // ==========================================
+
+    private generarUnidadesMovimientos(
+        movimientos: MovimientoReporte[]
+    ): UnidadReporte[] {
+        const unidades: UnidadReporte[] = [];
+
+        for (const m of movimientos) {
+            (m.items || []).forEach((item, indice) => {
+                const cantidad = Number(item.cantidad);
+                if (!Number.isInteger(cantidad) || cantidad < 1) {
+                    throw new Error(`Cantidad inválida en movimiento ${m.numero}.`);
+                }
+
+                for (let unidad = 1; unidad <= cantidad; unidad++) {
+                    unidades.push({
+                        id: `${m.id}-${indice}-${unidad}`,
+                        correlativo: unidades.length + 1,
+                        numero_operacion: String(m.numero).padStart(6, '0'),
+                        canal: '',
+                        empresa: m.emisor,
+                        tipo: m.tipo,
+                        sku: '',
+                        articulo: item.nombre,
+                        serie: (item.series || [])[unidad - 1] || '',
+                        unidad,
+                        cantidad: 1,
+                        fecha_venta: m.creado_at,
+                        fecha_envio: null,
+                        fecha_entrega: m.recibido_at,
+                        cliente: m.receptor,
+                        responsable: m.responsable || '',
+                        estado: m.recibido_at ? 'RECIBIDO' : 'PENDIENTE',
+                        estado_pago: '',
+                        precio_unitario: Math.round(Number(item.precio) * 100) / 100,
+                        moneda: m.moneda || 'USD'
+                    });
+                }
+            });
+        }
+
+        return unidades;
+    }
+
+    // ==========================================
     // REPORTE POR UNIDADES - MARKETPLACE
     // ==========================================
 
@@ -1126,7 +1172,8 @@ export class ReportesService {
 
         if (
             configuracion.modulo !== 'VENTAS' &&
-            configuracion.modulo !== 'PEDIDOS'
+            configuracion.modulo !== 'PEDIDOS' &&
+            configuracion.modulo !== 'MOVIMIENTOS'
         ) {
 
             configuracion.modalidad = 'OPERACIONES';
@@ -1274,8 +1321,13 @@ export class ReportesService {
                         rango
                     );
 
-                resultado.cantidad =
-                    resultado.movimientos.length;
+                if (configuracion.modalidad === 'UNIDADES') {
+                    resultado.unidades =
+                        this.generarUnidadesMovimientos(resultado.movimientos);
+                    resultado.cantidad = resultado.unidades.length;
+                } else {
+                    resultado.cantidad = resultado.movimientos.length;
+                }
 
                 break;
 
