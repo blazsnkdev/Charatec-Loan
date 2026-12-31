@@ -307,19 +307,53 @@
 
             </mat-form-field>
 
+<mat-form-field appearance="outline">
 
-            <mat-form-field appearance="outline">
+    <mat-label>Fecha hasta</mat-label>
 
-                <mat-label>Fecha hasta</mat-label>
+    <input
+        matInput
+        type="date"
+        name="hasta"
+        [(ngModel)]="filtros.hasta"
+        (ngModelChange)="invalidarResultado()"
+        [min]="filtros.desde"
+        [disabled]="bloqueado"
+        required>
 
-                <input matInput type="date" name="hasta" [(ngModel)]="filtros.hasta"
-                    (ngModelChange)="invalidarResultado()" [min]="filtros.desde" [disabled]="bloqueado" required>
+</mat-form-field>
 
-            </mat-form-field>
+}
 
-            }
+<!-- NUEVO SELECTOR DE ORDEN -->
 
-        </div>
+@if (permiteOrdenCronologico) {
+
+    <mat-form-field appearance="outline">
+
+        <mat-label>Orden cronológico</mat-label>
+
+        <mat-select
+            name="ordenReporte"
+            [(ngModel)]="ordenReporte"
+            (selectionChange)="invalidarResultado()"
+            [disabled]="bloqueado">
+
+            <mat-option value="ASC">
+                Ascendente (antiguos primero)
+            </mat-option>
+
+            <mat-option value="DESC">
+                Descendente (recientes primero)
+            </mat-option>
+
+        </mat-select>
+
+    </mat-form-field>
+
+}
+
+</div>
 
         <!-- ACCIONES -->
 

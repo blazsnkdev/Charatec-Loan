@@ -119,13 +119,10 @@ export class CalendarioComponent
     readonly estados = [
 
         'PENDIENTE',
-
         'ENVIADO',
-
         'ENTREGADO',
-
         'FACTURADO',
-
+        'COMPLETADOS',
         'CANCELADO'
 
     ];
@@ -189,20 +186,22 @@ export class CalendarioComponent
     // FILTROS
     // ==========================================
 
-    filtros: FiltrosCalendario = {
+    filtros: Omit<FiltrosCalendario, 'estado'> & {
+        estado: FiltrosCalendario['estado'] | 'COMPLETADOS';
+    } = {
 
-        canales: this.canales.map(c => c.valor),
+            canales: this.canales.map(c => c.valor),
 
-        empresa: '',
+            empresa: '',
 
-        estado: '',
+            estado: '',
 
-        buscar: '',
+            buscar: '',
 
-        mostrarCancelados: false
+            mostrarCancelados: false
 
-    };
-tipoFecha: VistaFechaCalendario = 'LIMITE';
+        };
+    tipoFecha: VistaFechaCalendario = 'LIMITE';
 
 
     // ==========================================
@@ -498,10 +497,19 @@ tipoFecha: VistaFechaCalendario = 'LIMITE';
 
                 }
 
-                if (
+                // FILTRO GENERAL DE COMPLETADOS
+
+                if (this.filtros.estado === 'COMPLETADOS') {
+
+                    if (!this.esCompletado(evento)) {
+
+                        return false;
+
+                    }
+
+                } else if (
 
                     this.filtros.estado &&
-
                     evento.estado !== this.filtros.estado
 
                 ) {
@@ -605,7 +613,18 @@ tipoFecha: VistaFechaCalendario = 'LIMITE';
 
     }
 
+    esCompletado(evento: EventoCalendario): boolean { //retorna en la adata un boleando depende a la condicion que se le enevia en el cuerpo
 
+        return (
+            evento.estado === 'ENTREGADO' ||
+
+            (
+                evento.origen === 'MARKETPLACE' &&
+                evento.estado === 'FACTURADO'
+            )
+        );
+
+    }
     cambiarCanal(
         canal: CanalCalendario,
         activo: boolean
@@ -649,15 +668,15 @@ tipoFecha: VistaFechaCalendario = 'LIMITE';
         this.aplicarFiltros();
 
     }
-limpiarSeleccionCanales(): void {
+    limpiarSeleccionCanales(): void {
 
-    for (const canal of this.canales) {
+        for (const canal of this.canales) {
 
-        this.cambiarCanal(canal.valor, false);
+            this.cambiarCanal(canal.valor, false);
+
+        }
 
     }
-
-}
 
     // ==========================================
     // LIMPIAR FILTROS
@@ -678,7 +697,7 @@ limpiarSeleccionCanales(): void {
             mostrarCancelados: false
 
         };
-this.tipoFecha = 'LIMITE';
+        this.tipoFecha = 'LIMITE';
 
         this.aplicarFiltros();
 
@@ -714,8 +733,27 @@ this.tipoFecha = 'LIMITE';
     // ==========================================
     // ESTADOS DE VENCIMIENTO
     // ==========================================
+    plazo(
+        evento: EventoCalendario
+    ): EstadoPlazo | 'ENVIADO' | 'FACTURADO' {
 
-    plazo(evento: EventoCalendario): EstadoPlazo {
+        if (this.esCompletado(evento)) {
+
+            return 'COMPLETADO';
+
+        }
+
+        if (evento.estado === 'ENVIADO') {
+
+            return 'ENVIADO';
+
+        }
+
+        if (evento.estado === 'FACTURADO') {
+
+            return 'FACTURADO';
+
+        }
 
         return estadoPlazoCalendario(
             evento,
@@ -730,7 +768,11 @@ this.tipoFecha = 'LIMITE';
         const estado = this.plazo(evento);
 
         switch (estado) {
+            case 'ENVIADO':
+                return 'ENVIADO';
 
+            case 'FACTURADO':
+                return 'FACTURADO';
             case 'VENCIDO':
                 return 'VENCIDO';
 
@@ -796,14 +838,10 @@ this.tipoFecha = 'LIMITE';
         ).length;
 
     }
-
-
     get cantidadCompletados(): number {
 
         return this.eventosFiltrados.filter(
-
-            e => this.plazo(e) === 'COMPLETADO'
-
+            evento => this.esCompletado(evento)
         ).length;
 
     }
@@ -1050,23 +1088,23 @@ this.tipoFecha = 'LIMITE';
     }
 
 
-// ==========================================
-// ABRIR DETALLE DE EVENTO
-// ==========================================
+    // ==========================================
+    // ABRIR DETALLE DE EVENTO
+    // ==========================================
 
-abrirEvento(info: EventClickArg): void {
+    abrirEvento(info: EventClickArg): void {
 
-    info.jsEvent.preventDefault();
+        info.jsEvent.preventDefault();
 
-    const registro = info.event.extendedProps['registro'] as EventoCalendario | undefined;
+        const registro = info.event.extendedProps['registro'] as EventoCalendario | undefined;
 
-    if (registro) {
+        if (registro) {
 
-        this.mostrarEvento(registro);
+            this.mostrarEvento(registro);
+
+        }
 
     }
-
-}
 
 
     mostrarEvento(evento: EventoCalendario): void {

@@ -1660,3 +1660,8 @@ full-calendar {
     flex-wrap: nowrap;
     flex-shrink: 0;
 }
+.estado.enviado,
+.estado.facturado {
+    background: #e9f0ff;
+    color: #2563eb;
+}

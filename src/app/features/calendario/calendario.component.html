@@ -23,12 +23,7 @@
 
     </div>
 
-    <button
-        mat-flat-button
-        class="primary"
-        type="button"
-        [disabled]="cargando"
-        (click)="cargar()">
+    <button mat-flat-button class="primary" type="button" [disabled]="cargando" (click)="cargar()">
 
         <mat-icon>refresh</mat-icon>
 
@@ -161,9 +156,7 @@
         </strong>
 
         <small>
-
-            Enviados, entregados o facturados
-
+            Ventas entregadas y pedidos facturados
         </small>
 
     </section>
@@ -191,10 +184,7 @@
 
         </div>
 
-        <button
-            mat-stroked-button
-            type="button"
-            (click)="limpiarFiltros()">
+        <button mat-stroked-button type="button" (click)="limpiarFiltros()">
 
             <mat-icon>filter_alt_off</mat-icon>
 
@@ -214,9 +204,7 @@
 
             <mat-label>Empresa</mat-label>
 
-            <mat-select
-                [(ngModel)]="filtros.empresa"
-                (selectionChange)="aplicarFiltros()">
+            <mat-select [(ngModel)]="filtros.empresa" (selectionChange)="aplicarFiltros()">
 
                 <mat-option value="">
 
@@ -226,11 +214,11 @@
 
                 @for (empresa of empresas; track empresa) {
 
-                    <mat-option [value]="empresa">
+                <mat-option [value]="empresa">
 
-                        {{ empresa }}
+                    {{ empresa }}
 
-                    </mat-option>
+                </mat-option>
 
                 }
 
@@ -245,9 +233,7 @@
 
             <mat-label>Estado de operación</mat-label>
 
-            <mat-select
-                [(ngModel)]="filtros.estado"
-                (selectionChange)="aplicarFiltros()">
+            <mat-select [(ngModel)]="filtros.estado" (selectionChange)="aplicarFiltros()">
 
                 <mat-option value="">
 
@@ -257,11 +243,11 @@
 
                 @for (estado of estados; track estado) {
 
-                    <mat-option [value]="estado">
+                <mat-option [value]="estado">
 
-                        {{ estado }}
+                    {{ estado }}
 
-                    </mat-option>
+                </mat-option>
 
                 }
 
@@ -276,17 +262,15 @@
 
             <mat-label>Visualizar por</mat-label>
 
-            <mat-select
-                [(ngModel)]="tipoFecha"
-                (selectionChange)="aplicarFiltros()">
+            <mat-select [(ngModel)]="tipoFecha" (selectionChange)="aplicarFiltros()">
 
                 @for (tipo of tiposFecha; track tipo.valor) {
 
-                    <mat-option [value]="tipo.valor">
+                <mat-option [value]="tipo.valor">
 
-                        {{ tipo.nombre }}
+                    {{ tipo.nombre }}
 
-                    </mat-option>
+                </mat-option>
 
                 }
 
@@ -301,10 +285,7 @@
 
             <mat-label>Buscar operación</mat-label>
 
-            <input
-                matInput
-                placeholder="Pedido, cliente, artículo..."
-                [(ngModel)]="filtros.buscar"
+            <input matInput placeholder="Pedido, cliente, artículo..." [(ngModel)]="filtros.buscar"
                 (ngModelChange)="aplicarFiltros()">
 
             <mat-icon matSuffix>
@@ -318,26 +299,22 @@
     </div>
 
 
-<!-- CANALES -->
+    <!-- CANALES -->
 
-<div class="canales-contenedor">
+    <div class="canales-contenedor">
 
-    <div class="canales-opciones">
+        <div class="canales-opciones">
 
-        @for (canal of canales; track canal.valor) {
+            @for (canal of canales; track canal.valor) {
 
-            <mat-checkbox
-                [checked]="canalActivo(canal.valor)"
-                (change)="cambiarCanal(
+            <mat-checkbox [checked]="canalActivo(canal.valor)" (change)="cambiarCanal(
                     canal.valor,
                     $event.checked
                 )">
 
                 <span class="canal-etiqueta">
 
-                    <span
-                        class="canal-color"
-                        [style.background-color]="canal.color">
+                    <span class="canal-color" [style.background-color]="canal.color">
 
                     </span>
 
@@ -347,41 +324,33 @@
 
             </mat-checkbox>
 
-        }
+            }
+
+        </div>
+
+        <div class="canales-acciones">
+
+            <button mat-button type="button" (click)="seleccionarTodosCanales()">
+
+                Todos los canales
+
+            </button>
+
+            <button mat-button type="button" (click)="limpiarSeleccionCanales()">
+
+                Limpiar selección
+
+            </button>
+
+        </div>
 
     </div>
-
-    <div class="canales-acciones">
-
-        <button
-            mat-button
-            type="button"
-            (click)="seleccionarTodosCanales()">
-
-            Todos los canales
-
-        </button>
-
-        <button
-            mat-button
-            type="button"
-            (click)="limpiarSeleccionCanales()">
-
-            Limpiar selección
-
-        </button>
-
-    </div>
-
-</div>
 
     <!-- CANCELADOS -->
 
     <div class="opciones-adicionales">
 
-        <mat-checkbox
-            [(ngModel)]="filtros.mostrarCancelados"
-            (change)="aplicarFiltros()">
+        <mat-checkbox [(ngModel)]="filtros.mostrarCancelados" (change)="aplicarFiltros()">
 
             Mostrar cancelados
 
@@ -435,13 +404,13 @@
 
     @if (error) {
 
-        <div class="mensaje-error" role="alert">
+    <div class="mensaje-error" role="alert">
 
-            <mat-icon>error_outline</mat-icon>
+        <mat-icon>error_outline</mat-icon>
 
-            {{ error }}
+        {{ error }}
 
-        </div>
+    </div>
 
     }
 
@@ -450,13 +419,13 @@
 
     @if (cargando) {
 
-        <div class="mensaje-carga">
+    <div class="mensaje-carga">
 
-            <mat-icon>sync</mat-icon>
+        <mat-icon>sync</mat-icon>
 
-            Consultando operaciones...
+        Consultando operaciones...
 
-        </div>
+    </div>
 
     }
 
@@ -465,28 +434,28 @@
 
     @if (cantidadSinFecha > 0) {
 
-        <div class="mensaje-aviso">
+    <div class="mensaje-aviso">
 
-            <mat-icon>info_outline</mat-icon>
+        <mat-icon>info_outline</mat-icon>
 
-            {{ cantidadSinFecha }}
-            operaciones pendientes no tienen fecha límite.
+        {{ cantidadSinFecha }}
+        operaciones pendientes no tienen fecha límite.
 
-        </div>
+    </div>
 
     }
 
     @if (cantidadSinFechaVisible > 0) {
 
-        <div class="mensaje-aviso">
+    <div class="mensaje-aviso">
 
-            <mat-icon>info_outline</mat-icon>
+        <mat-icon>info_outline</mat-icon>
 
-            {{ cantidadSinFechaVisible }}
-            operaciones no tienen una fecha disponible
-            para la visualización seleccionada.
+        {{ cantidadSinFechaVisible }}
+        operaciones no tienen una fecha disponible
+        para la visualización seleccionada.
 
-        </div>
+    </div>
 
     }
 
@@ -495,11 +464,7 @@
 
     <div class="calendario-scroll">
 
-        <full-calendar
-
-            [options]="calendarOptions"
-
-            [events]="eventosCalendario">
+        <full-calendar [options]="calendarOptions" [events]="eventosCalendario">
 
         </full-calendar>
 
@@ -598,192 +563,184 @@
 
     @if (!eventosDelDia.length) {
 
-        <div class="agenda-vacia">
+    <div class="agenda-vacia">
 
-            <mat-icon>event_available</mat-icon>
+        <mat-icon>event_available</mat-icon>
 
-            <strong>
+        <strong>
 
-                No hay operaciones para este día
+            No hay operaciones para este día
 
-            </strong>
+        </strong>
 
-            <small>
+        <small>
 
-                Selecciona otra fecha en el calendario.
+            Selecciona otra fecha en el calendario.
 
-            </small>
+        </small>
 
-        </div>
+    </div>
 
     } @else {
 
-        <div class="agenda-tabla-contenedor">
+    <div class="agenda-tabla-contenedor">
 
-            <table class="agenda-tabla">
+        <table class="agenda-tabla">
 
-                <thead>
+            <thead>
 
-                    <tr>
+                <tr>
 
-                        <th>Canal / Empresa</th>
+                    <th>Canal / Empresa</th>
 
-                        <th>Pedido / Cliente</th>
+                    <th>Pedido / Cliente</th>
 
-                        <th>Artículo</th>
+                    <th>Artículo</th>
 
-                        <th>Fecha venta</th>
+                    <th>Fecha venta</th>
 
-                        <th>Fecha límite</th>
+                    <th>Fecha límite</th>
 
-                        <th>Estado</th>
+                    <th>Estado</th>
 
-                        <th>Acciones</th>
+                    <th>Acciones</th>
 
-                    </tr>
+                </tr>
 
-                </thead>
+            </thead>
 
 
-                <tbody>
+            <tbody>
 
-                    @for (
-                        evento of eventosDelDia;
-                        track evento.origen + evento.id
-                    ) {
+                @for (
+                evento of eventosDelDia;
+                track evento.origen + evento.id
+                ) {
 
-                        <tr>
+                <tr>
 
-                            <!-- CANAL -->
+                    <!-- CANAL -->
 
-                            <td>
+                    <td>
 
-                                <div class="agenda-canal">
+                        <div class="agenda-canal">
 
-                                    <span
-                                        class="agenda-color"
-                                        [style.background-color]="
+                            <span class="agenda-color" [style.background-color]="
                                             colorCanal(evento.canal)
                                         ">
 
-                                    </span>
+                            </span>
 
-                                    <strong>
+                            <strong>
 
-                                        {{ nombreCanal(evento.canal) }}
+                                {{ nombreCanal(evento.canal) }}
 
-                                    </strong>
+                            </strong>
 
-                                </div>
+                        </div>
 
-                                <small>
+                        <small>
 
-                                    {{ evento.empresa || '—' }}
+                            {{ evento.empresa || '—' }}
 
-                                </small>
+                        </small>
 
-                            </td>
-
-
-                            <!-- PEDIDO / CLIENTE -->
-
-                            <td>
-
-                                <strong>
-
-                                    #{{ evento.numero }}
-
-                                </strong>
-
-                                <small>
-
-                                    {{ evento.cliente || evento.tipo }}
-
-                                </small>
-
-                            </td>
+                    </td>
 
 
-                            <!-- ARTICULOS -->
+                    <!-- PEDIDO / CLIENTE -->
 
-                            <td class="articulos-cell">
+                    <td>
 
-                                @for (
-                                    articulo of evento.articulos;
-                                    track $index
-                                ) {
+                        <strong>
 
-                                    <div class="agenda-articulo">
+                            #{{ evento.numero }}
 
-                                        {{ articulo.cantidad }} ×
+                        </strong>
 
-                                        {{ articulo.nombre }}
+                        <small>
 
-                                    </div>
+                            {{ evento.cliente || evento.tipo }}
 
-                                }
+                        </small>
 
-                            </td>
+                    </td>
 
 
-                            <!-- FECHA VENTA -->
+                    <!-- ARTICULOS -->
 
-                            <td class="fecha-cell">
+                    <td class="articulos-cell">
 
-                                {{ fecha(evento.fechaInicio) }}
+                        @for (
+                        articulo of evento.articulos;
+                        track $index
+                        ) {
 
-                            </td>
+                        <div class="agenda-articulo">
 
+                            {{ articulo.cantidad }} ×
 
-                            <!-- FECHA LIMITE -->
+                            {{ articulo.nombre }}
 
-                            <td class="fecha-cell">
+                        </div>
 
-                                {{ fecha(evento.fechaLimite) }}
+                        }
 
-                            </td>
-
-
-                            <!-- ESTADO -->
-
-                            <td>
-
-                                <span
-                                    class="estado"
-                                    [ngClass]="clasePlazo(evento)">
-
-                                    {{ textoPlazo(evento) }}
-
-                                </span>
-
-                            </td>
+                    </td>
 
 
-                            <!-- ACCION -->
+                    <!-- FECHA VENTA -->
 
-                            <td>
+                    <td class="fecha-cell">
 
-                                <button
-                                    mat-stroked-button
-                                    type="button"
-                                    class="detalle-btn"
-                                    (click)="mostrarEvento(evento)">
+                        {{ fecha(evento.fechaInicio) }}
 
-                                    Ver detalle
+                    </td>
 
-                                </button>
 
-                            </td>
+                    <!-- FECHA LIMITE -->
 
-                        </tr>
+                    <td class="fecha-cell">
 
-                    }
+                        {{ fecha(evento.fechaLimite) }}
 
-                </tbody>
+                    </td>
 
-            </table>
 
-        </div>
+                    <!-- ESTADO -->
+
+                    <td>
+
+                        <span class="estado" [ngClass]="clasePlazo(evento)">
+
+                            {{ textoPlazo(evento) }}
+
+                        </span>
+
+                    </td>
+
+
+                    <!-- ACCION -->
+
+                    <td>
+
+                        <button mat-stroked-button type="button" class="detalle-btn" (click)="mostrarEvento(evento)">
+
+                            Ver detalle
+
+                        </button>
+
+                    </td>
+
+                </tr>
+
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
 
     }
 
@@ -796,311 +753,286 @@
 
 @if (eventoSeleccionado; as evento) {
 
-    <div
-        class="evento-overlay"
-        (click)="cerrarEvento()">
+<div class="evento-overlay" (click)="cerrarEvento()">
 
-        <section
-            class="evento-popup"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="titulo-evento"
-            cdkTrapFocus
-            [cdkTrapFocusAutoCapture]="true"
-            (keydown.escape)="cerrarEvento()"
-            (click)="$event.stopPropagation()">
+    <section class="evento-popup" role="dialog" aria-modal="true" aria-labelledby="titulo-evento" cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true" (keydown.escape)="cerrarEvento()" (click)="$event.stopPropagation()">
 
 
-            <!-- ENCABEZADO -->
+        <!-- ENCABEZADO -->
 
-            <div class="evento-popup-header">
+        <div class="evento-popup-header">
 
-                <div>
+            <div>
 
-                    <span
-                        class="popup-canal"
-                        [style.background-color]="
+                <span class="popup-canal" [style.background-color]="
                             colorCanal(evento.canal)
                         ">
 
-                        {{ nombreCanal(evento.canal) }}
+                    {{ nombreCanal(evento.canal) }}
 
-                    </span>
+                </span>
 
-                    <h2 id="titulo-evento">
+                <h2 id="titulo-evento">
 
-                        {{ evento.tipo }}
+                    {{ evento.tipo }}
 
-                        #{{ evento.numero }}
+                    #{{ evento.numero }}
 
-                    </h2>
+                </h2>
 
-                    <span
-                        class="estado"
-                        [ngClass]="clasePlazo(evento)">
+                <span class="estado" [ngClass]="clasePlazo(evento)">
 
-                        {{ textoPlazo(evento) }}
+                    {{ textoPlazo(evento) }}
 
-                    </span>
-
-                </div>
-
-                <button
-                    mat-icon-button
-                    type="button"
-                    aria-label="Cerrar detalle"
-                    cdkFocusInitial
-                    (click)="cerrarEvento()">
-
-                    <mat-icon>close</mat-icon>
-
-                </button>
+                </span>
 
             </div>
 
+            <button mat-icon-button type="button" aria-label="Cerrar detalle" cdkFocusInitial (click)="cerrarEvento()">
 
-            <!-- CONTENIDO -->
+                <mat-icon>close</mat-icon>
 
-            <div class="evento-popup-body">
+            </button>
+
+        </div>
 
 
-                <!-- DATOS DE OPERACION -->
+        <!-- CONTENIDO -->
 
-                <h3>Información de la operación</h3>
+        <div class="evento-popup-body">
 
-                <div class="detalle-grid">
 
-                    <div class="detalle-campo">
+            <!-- DATOS DE OPERACION -->
 
-                        <span>Empresa</span>
+            <h3>Información de la operación</h3>
 
-                        <strong>
+            <div class="detalle-grid">
 
-                            {{ evento.empresa || '—' }}
+                <div class="detalle-campo">
 
-                        </strong>
+                    <span>Empresa</span>
 
-                    </div>
+                    <strong>
 
-                    <div class="detalle-campo">
+                        {{ evento.empresa || '—' }}
 
-                        <span>Cliente</span>
-
-                        <strong>
-
-                            {{ evento.cliente || '—' }}
-
-                        </strong>
-
-                    </div>
-
-                    <div class="detalle-campo">
-
-                        <span>Responsable</span>
-
-                        <strong>
-
-                            {{ evento.responsable || '—' }}
-
-                        </strong>
-
-                    </div>
-
-                    <div class="detalle-campo">
-
-                        <span>Estado registrado</span>
-
-                        <strong>
-
-                            {{ evento.estado }}
-
-                        </strong>
-
-                    </div>
+                    </strong>
 
                 </div>
 
+                <div class="detalle-campo">
 
-                <!-- FECHAS -->
+                    <span>Cliente</span>
 
-                <h3>Fechas de la operación</h3>
+                    <strong>
 
-                <div class="detalle-fechas">
+                        {{ evento.cliente || '—' }}
 
-                    <div class="detalle-fecha">
-
-                        <mat-icon>shopping_cart</mat-icon>
-
-                        <span>Fecha de venta</span>
-
-                        <strong>
-
-                            {{ fecha(evento.fechaInicio) }}
-
-                        </strong>
-
-                    </div>
-
-                    <div class="detalle-fecha">
-
-                        <mat-icon>event</mat-icon>
-
-                        <span>Fecha límite</span>
-
-                        <strong>
-
-                            {{ fecha(evento.fechaLimite) }}
-
-                        </strong>
-
-                    </div>
-
-                    <div class="detalle-fecha">
-
-                        <mat-icon>task_alt</mat-icon>
-
-                        <span>Entrega real</span>
-
-                        <strong>
-
-                            {{ fecha(evento.fechaReal) }}
-
-                        </strong>
-
-                    </div>
+                    </strong>
 
                 </div>
 
+                <div class="detalle-campo">
 
-                @if (evento.origen === 'MARKETPLACE') {
+                    <span>Responsable</span>
 
-                    <div class="fecha-envio-detalle">
+                    <strong>
 
-                        <span>Fecha de envío registrada</span>
+                        {{ evento.responsable || '—' }}
 
-                        <strong>
-
-                            {{ fecha(evento.fechaEnvio) }}
-
-                        </strong>
-
-                    </div>
-
-                }
-
-
-                <!-- ARTICULOS -->
-
-                <div class="articulos-header">
-
-                    <h3>Artículos</h3>
-
-                    <span>
-
-                        {{ totalUnidades(evento) }} unidades
-
-                    </span>
+                    </strong>
 
                 </div>
 
+                <div class="detalle-campo">
 
-                <div class="popup-tabla-contenedor">
+                    <span>Estado registrado</span>
 
-                    <table class="popup-tabla">
+                    <strong>
 
-                        <thead>
+                        {{ evento.estado }}
 
-                            <tr>
-
-                                <th>Descripción del artículo</th>
-
-                                <th class="text-center">
-
-                                    Cantidad
-
-                                </th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            @for (
-                                articulo of evento.articulos;
-                                track $index
-                            ) {
-
-                                <tr>
-
-                                    <td>
-
-                                        {{ articulo.nombre }}
-
-                                    </td>
-
-                                    <td class="text-center">
-
-                                        {{ articulo.cantidad }}
-
-                                    </td>
-
-                                </tr>
-
-                            } @empty {
-
-                                <tr>
-
-                                    <td colspan="2">
-
-                                        No hay artículos registrados.
-
-                                    </td>
-
-                                </tr>
-
-                            }
-
-                        </tbody>
-
-                    </table>
+                    </strong>
 
                 </div>
 
             </div>
 
 
-            <!-- BOTONES -->
+            <!-- FECHAS -->
 
-            <div class="evento-popup-footer">
+            <h3>Fechas de la operación</h3>
 
-                <button
-                    mat-stroked-button
-                    type="button"
-                    (click)="cerrarEvento()">
+            <div class="detalle-fechas">
 
-                    Cerrar
+                <div class="detalle-fecha">
 
-                </button>
+                    <mat-icon>shopping_cart</mat-icon>
 
-                <a
-                    mat-flat-button
-                    class="primary"
-                    [routerLink]="rutaEvento(evento)"
-                    (click)="cerrarEvento()">
+                    <span>Fecha de venta</span>
 
-                    <mat-icon>open_in_new</mat-icon>
+                    <strong>
 
-                    {{ evento.origen === 'VENTAS'
-                        ? 'Ver registro'
-                        : 'Ir al marketplace' }}
+                        {{ fecha(evento.fechaInicio) }}
 
-                </a>
+                    </strong>
+
+                </div>
+
+                <div class="detalle-fecha">
+
+                    <mat-icon>event</mat-icon>
+
+                    <span>Fecha límite</span>
+
+                    <strong>
+
+                        {{ fecha(evento.fechaLimite) }}
+
+                    </strong>
+
+                </div>
+
+                <div class="detalle-fecha">
+
+                    <mat-icon>task_alt</mat-icon>
+
+                    <span>Entrega real</span>
+
+                    <strong>
+
+                        {{ fecha(evento.fechaReal) }}
+
+                    </strong>
+
+                </div>
 
             </div>
 
-        </section>
 
-    </div>
+            @if (evento.origen === 'MARKETPLACE') {
+
+            <div class="fecha-envio-detalle">
+
+                <span>Fecha de envío registrada</span>
+
+                <strong>
+
+                    {{ fecha(evento.fechaEnvio) }}
+
+                </strong>
+
+            </div>
+
+            }
+
+
+            <!-- ARTICULOS -->
+
+            <div class="articulos-header">
+
+                <h3>Artículos</h3>
+
+                <span>
+
+                    {{ totalUnidades(evento) }} unidades
+
+                </span>
+
+            </div>
+
+
+            <div class="popup-tabla-contenedor">
+
+                <table class="popup-tabla">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Descripción del artículo</th>
+
+                            <th class="text-center">
+
+                                Cantidad
+
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @for (
+                        articulo of evento.articulos;
+                        track $index
+                        ) {
+
+                        <tr>
+
+                            <td>
+
+                                {{ articulo.nombre }}
+
+                            </td>
+
+                            <td class="text-center">
+
+                                {{ articulo.cantidad }}
+
+                            </td>
+
+                        </tr>
+
+                        } @empty {
+
+                        <tr>
+
+                            <td colspan="2">
+
+                                No hay artículos registrados.
+
+                            </td>
+
+                        </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- BOTONES -->
+
+        <div class="evento-popup-footer">
+
+            <button mat-stroked-button type="button" (click)="cerrarEvento()">
+
+                Cerrar
+
+            </button>
+
+            <a mat-flat-button class="primary" [routerLink]="rutaEvento(evento)" (click)="cerrarEvento()">
+
+                <mat-icon>open_in_new</mat-icon>
+
+                {{ evento.origen === 'VENTAS'
+                ? 'Ver registro'
+                : 'Ir al marketplace' }}
+
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
 
 }

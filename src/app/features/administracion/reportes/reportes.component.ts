@@ -570,6 +570,8 @@ export class ReportesComponent implements OnDestroy {
 
         this.filtros = filtrosIniciales();
 
+        this.ordenReporte = 'DESC';
+
         this.invalidarResultado();
 
     }
@@ -588,85 +590,85 @@ export class ReportesComponent implements OnDestroy {
 
     indicadoresConsolidado: { etiqueta: string; texto: string; moneda?: string }[] = [];
 
-private prepararConsolidado(
+    private prepararConsolidado(
 
-    resultado: ResultadoReporte
+        resultado: ResultadoReporte
 
-): void {
+    ): void {
 
-    this.columnas = COLUMNAS_CONSOLIDADO.map(
+        this.columnas = COLUMNAS_CONSOLIDADO.map(
 
-        titulo => ({
+            titulo => ({
 
-            titulo,
+                titulo,
 
-            numerica: [
+                numerica: [
 
-                'Unidades',
-                'Importe',
-                'Abonado',
-                'Saldo'
+                    'Unidades',
+                    'Importe',
+                    'Abonado',
+                    'Saldo'
 
-            ].includes(titulo)
+                ].includes(titulo)
 
-        })
+            })
 
-    );
-
-
-    this.filas = operacionesConsolidadas(resultado)
-
-        .map(r => ({
-
-            id: r.id,
-
-            celdas: valoresConsolidado(r)
-
-                .map((valor, indice) => {
-
-                    if (valor == null) return '—';
-
-                    const titulo =
-                        COLUMNAS_CONSOLIDADO[indice];
-
-                    if (
-
-                        typeof valor === 'number' &&
-
-                        [
-                            'Importe',
-                            'Abonado',
-                            'Saldo'
-                        ].includes(titulo)
-
-                    ) {
-
-                        return valor.toFixed(2);
-
-                    }
-
-                    return String(valor);
-
-                })
-
-        }));
+        );
 
 
-    this.indicadoresConsolidado =
+        this.filas = operacionesConsolidadas(resultado)
 
-        resumenConsolidado(resultado)
+            .map(r => ({
 
-            .map(i => ({
+                id: r.id,
 
-                etiqueta: i.etiqueta,
+                celdas: valoresConsolidado(r)
 
-                texto: textoIndicadorConsolidado(i),
+                    .map((valor, indice) => {
 
-                moneda: i.moneda
+                        if (valor == null) return '—';
+
+                        const titulo =
+                            COLUMNAS_CONSOLIDADO[indice];
+
+                        if (
+
+                            typeof valor === 'number' &&
+
+                            [
+                                'Importe',
+                                'Abonado',
+                                'Saldo'
+                            ].includes(titulo)
+
+                        ) {
+
+                            return valor.toFixed(2);
+
+                        }
+
+                        return String(valor);
+
+                    })
 
             }));
 
-}
+
+        this.indicadoresConsolidado =
+
+            resumenConsolidado(resultado)
+
+                .map(i => ({
+
+                    etiqueta: i.etiqueta,
+
+                    texto: textoIndicadorConsolidado(i),
+
+                    moneda: i.moneda
+
+                }));
+
+    }
     private prepararTabla(
         resultado: ResultadoReporte
     ): void {
@@ -1253,9 +1255,12 @@ private prepararConsolidado(
 
             if (this.destruido) return;
 
-            this.prepararTabla(resultado);
+            const resultadoOrdenado =
+                this.ordenarResultado(resultado);
 
-            this.resultado = resultado;
+            this.prepararTabla(resultadoOrdenado);
+
+            this.resultado = resultadoOrdenado;
 
         } catch (e) {
 
@@ -1391,6 +1396,109 @@ private prepararConsolidado(
 
         }
 
+    }
+    // ==========================================
+    // ORDENAR UNIDADES SEGUN CRITERIO DE FECHA
+    // ==========================================
+
+    private ordenarResultado(
+        resultado: ResultadoReporte
+    ): ResultadoReporte {
+
+        if (
+            (
+                resultado.modulo !== 'VENTAS' &&
+                resultado.modulo !== 'MOVIMIENTOS'
+            ) ||
+            resultado.filtros.modalidad !== 'UNIDADES'
+        ) {
+
+            return resultado;
+
+        }
+
+        const criterio = resultado.modulo === 'MOVIMIENTOS'
+            ? 'VENTA'
+            : resultado.filtros.criterioFecha;
+
+        const direccion =
+            this.ordenReporte === 'ASC' ? 1 : -1;
+
+        const unidades = [...(resultado.unidades || [])];
+
+        unidades.sort((a, b) => {
+
+            const fechaA = criterio === 'ENTREGA'
+                ? a.fecha_entrega
+                : a.fecha_venta;
+
+            const fechaB = criterio === 'ENTREGA'
+                ? b.fecha_entrega
+                : b.fecha_venta;
+
+            const tiempoA = fechaA
+                ? new Date(fechaA).getTime()
+                : NaN;
+
+            const tiempoB = fechaB
+                ? new Date(fechaB).getTime()
+                : NaN;
+
+            // REGISTROS SIN FECHA AL FINAL
+
+            const validaA = Number.isFinite(tiempoA);
+            const validaB = Number.isFinite(tiempoB);
+
+            if (!validaA && validaB) return 1;
+
+            if (validaA && !validaB) return -1;
+
+            // ORDENAR POR FECHA Y HORA
+
+            if (
+                validaA &&
+                validaB &&
+                tiempoA !== tiempoB
+            ) {
+
+                return (tiempoA - tiempoB) * direccion;
+
+            }
+
+            // DESEMPATE POR NUMERO DE VENTA
+
+            return String(a.numero_operacion)
+                .localeCompare(
+                    String(b.numero_operacion),
+                    'es',
+                    { numeric: true }
+                ) * direccion;
+
+        });
+
+        return {
+
+            ...resultado,
+
+            unidades: unidades.map((unidad, indice) => ({
+
+                ...unidad,
+
+                correlativo: indice + 1
+
+            }))
+
+        };
+
+    }
+    // ==========================================
+    // ORDEN CRONOLOGICO
+    // ==========================================
+
+    ordenReporte: 'ASC' | 'DESC' = 'DESC';
+
+    get permiteOrdenCronologico(): boolean {
+        return true;
     }
 
 }
