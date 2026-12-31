@@ -1,27 +1,139 @@
-# CharaLoan 3.0 — Angular + Supabase
+# Sistema Interno Charatec
 
-Proyecto independiente del catálogo B2B. No necesita Node como servidor, SQLite ni Storage. Firmas vectoriales JSON; PDF descargado en el navegador con jsPDF + AutoTable. Logo reservado en blanco (sin imagen). USD sin IGV. Los nombres de empresas se mantienen tal como los indicó el usuario.
+Sistema web de gestión comercial y control interno de **CHARATEC** y **CORPORACION CHARATEC**, desarrollado con Angular y Supabase. Centraliza las operaciones comerciales, los movimientos de equipos, los pedidos de marketplaces, la trazabilidad de números de serie y la generación de reportes administrativos.
 
-## Configurar Supabase
-1. Crea un proyecto NUEVO en Supabase, no uses la BD B2B.
-2. SQL Editor > New query: ejecuta `supabase/schema.sql` una sola vez.
-3. Authentication > Users > Add user: crea un usuario de Charatec con correo y contraseña y correo confirmado. Desactiva el registro público en la configuración de Auth.
-4. Copia su UUID y ejecuta `insert into public.operadores(id) values ('UUID-DEL-USUARIO');` sustituyendo el UUID. Repite solo para personal autorizado.
-5. Settings/API keys: copia URL y llave publishable (o anon pública) a `src/app/core/config/supabase.config.ts`. Nunca uses service_role o secret key en Angular.
+**Aplicación:** [charatec-gestion.vercel.app](https://charatec-gestion.vercel.app)
 
-## Local
-Node 22.12+; `npm install`; `npm start`; http://localhost:4200. No requiere npm run api. El receptor abre un enlace local solo si tiene acceso a esa dirección; para compartir por Internet usa Vercel.
+> Proyecto de uso interno para personal autorizado. Es independiente del catálogo mayorista Charatec B2B y utiliza su propia configuración de autenticación y base de datos.
 
-## Vercel
-Sube esta carpeta a un repositorio nuevo. Importa en Vercel (uso comercial: plan que lo permita). Build `npm run build`, output `dist/charaloan/browser`. `vercel.json` incluye fallback SPA y no-referrer. Usa URL pública HTTPS para generar enlaces. No pongas analítica de terceros en la recepción.
+## Módulos del sistema
 
-## Flujo y seguridad
-Charatec inicia sesión, crea documento, firma y comparte enlace. El enlace contiene 64 caracteres aleatorios; dura 7 días, permite solo consultar ese documento y confirmar una vez. El receptor no necesita usuario. La confirmación y la fecha vienen del servidor. El panel actualiza cada 15 segundos. El enlace es una credencial de acceso: cualquiera que lo tenga puede consultar y firmar; no acredita identidad, no enviar a grupos. No hay OTP ni firma digital certificada. No publicar hasta verificar permisos RLS y flujos con datos ficticios. El PDF es una constancia interna, no boleta fiscal. No se guarda en la BD. El listado tiene paginación visual, requiere paginación backend para volúmenes grandes. No migra registros SQLite anteriores; respaldarlos aparte.
+### Ventas y separaciones
 
-## Prueba manual
-- Iniciar con operador autorizado y crear un PASE, PRÉSTAMO y VENTA.
-- Dos unidades deben tener dos series distintas; verificar que el servidor rechaza duplicados.
-- Abrir enlace en ventana incógnita, confirmar y verificar fecha en panel.
-- Intentar confirmar dos veces, abrir token inválido y consultar tabla desde usuario anon (debe denegarse).
-- Descargar PDF antes/después de recepción y revisar tablas y firmas.
-- Verificar móvil y recarga de ruta directa en Vercel.
+- Registro de ventas y separaciones de TikTok, Página Web y otros canales comerciales habilitados.
+- Gestión de clientes, responsables, canales de atención, artículos, cantidades, importes y monedas.
+- Registro de abonos y pagos parciales, consulta de saldos y estado de pago.
+- Programación de fechas de entrega, ampliación de plazos e historial de cambios.
+- Registro de entrega efectiva, cierre de operaciones, cancelaciones y notas de crédito.
+- Asociación de números de serie por unidad y generación de constancias en PDF.
+
+### Movimientos de equipos
+
+- Registro de pases, préstamos y ventas entre empresas.
+- Control de emisores, receptores, responsables, artículos, cantidades, series e importes.
+- Estados pendiente y recibido, con registro de la recepción.
+- Seguimiento de documentos y constancias internas. El flujo original de CharaLoan contempla firmas vectoriales y enlaces individuales de confirmación; su disponibilidad depende de la configuración de la versión desplegada.
+
+### Pedidos de marketplaces
+
+- Gestión de pedidos de Saga Falabella, Mercado Libre y Ripley.
+- Separación de operaciones por empresa cuando corresponda.
+- Seguimiento de pedidos, SKU, artículos, cantidades, precios y números de serie.
+- Control de fechas de compra, envío prometido, despacho, entrega y facturación, según la información disponible.
+- Estados comerciales y logísticos: pendiente, enviado, entregado, facturado y cancelado.
+- Integración de consulta con Seller Falabella para las cuentas configuradas.
+
+### Consulta de números de serie
+
+- Búsqueda de equipos mediante su número de serie.
+- Trazabilidad de unidades registradas en ventas, movimientos y marketplaces, según su disponibilidad en cada módulo.
+- Identificación del artículo, operación, canal y empresa relacionados.
+
+### Calendario comercial
+
+- Vista mensual, semanal, diaria y agenda de operaciones.
+- Consulta por fecha de venta, fecha límite, periodo de atención o fecha real disponible.
+- Filtros por empresa, canal, estado y búsqueda de artículos.
+- Identificación de pendientes, vencimientos, operaciones programadas y completadas.
+- Filtro unificado de completados: ventas entregadas y pedidos de marketplace entregados o facturados cuando la facturación corresponde a una entrega confirmada.
+- Acceso al detalle y al registro original de cada operación.
+
+### Reportería administrativa
+
+- Reportes de ventas y separaciones, movimientos, abonos, pedidos de marketplace y consolidado.
+- Modalidades de operaciones comerciales y unidades registradas, según el módulo.
+- Filtros por canal, empresa, tipo de operación, estado y periodo.
+- Criterios de fecha de acuerdo con el módulo.
+- Vista previa paginada, indicadores e importes totales.
+- Exportación a Excel y PDF.
+- Orden cronológico ascendente o descendente. La implementación por unidades de ventas está definida; debe verificarse su aplicación uniforme en los demás módulos y formatos de exportación.
+- Configuración de consulta inicial orientada a las unidades entregadas del día, ordenadas cronológicamente.
+
+## Tecnologías
+
+| Capa | Tecnología |
+| --- | --- |
+| Frontend | Angular, TypeScript, Angular Material |
+| Base de datos | PostgreSQL (Supabase) |
+| Autenticación y permisos | Supabase Auth y Row Level Security (RLS) |
+| Calendario | FullCalendar |
+| Documentos PDF | jsPDF y AutoTable |
+| Exportaciones | Excel y PDF desde la aplicación |
+| Despliegue | Vercel |
+
+La aplicación Angular no requiere un servidor Node.js propio para servir el frontend. Node.js se utiliza para instalar dependencias, desarrollar y compilar el proyecto. Las integraciones externas pueden requerir funciones o servicios configurados por separado.
+
+## Instalación y desarrollo local
+
+Requisitos: Git, npm y una versión de Node.js compatible con la versión de Angular del proyecto. Consulta `package.json` para confirmar las versiones.
+
+```bash
+npm install
+npm start
+```
+
+Abrir [http://localhost:4200](http://localhost:4200).
+
+Para generar la compilación de producción:
+
+```bash
+npm run build
+```
+
+## Configuración de Supabase
+
+1. Utilizar el proyecto Supabase destinado al Sistema Interno Charatec, separado del B2B.
+2. Aplicar el esquema y las migraciones correspondientes a la versión actual del repositorio. No ejecutar el esquema inicial de CharaLoan sobre una base de producción existente.
+3. Configurar la URL del proyecto y la llave pública publishable/anon en la configuración de Angular correspondiente al entorno.
+4. Crear usuarios mediante Supabase Auth y asignar los permisos de acceso según el modelo de roles de la aplicación.
+5. Verificar RLS en las tablas, funciones y vistas expuestas, así como los permisos de lectura y escritura de cada perfil.
+6. Configurar las integraciones de marketplaces únicamente con las credenciales autorizadas y mantener las claves privadas del lado servidor.
+
+No incluir contraseñas, claves secretas, tokens privados ni la llave `service_role` en el repositorio o en el código del navegador.
+
+## Despliegue en Vercel
+
+- Importar el repositorio correspondiente al Sistema Interno Charatec.
+- Instalar dependencias y ejecutar `npm run build`.
+- Seleccionar el directorio de salida definido en `angular.json` y la configuración de Vercel del proyecto.
+- Configurar las variables de entorno y las integraciones necesarias para producción.
+- Mantener el fallback de rutas SPA para permitir recargar las páginas internas.
+- Utilizar HTTPS y comprobar el inicio de sesión, los permisos y las rutas directas antes de publicar.
+
+## Seguridad e integridad de la información
+
+- Acceso restringido a personal autorizado, sin registro público para el sistema administrativo.
+- Validación de permisos en Supabase, no únicamente en los componentes de Angular.
+- Registro de cambios relevantes en las operaciones e identificación de responsables cuando el módulo lo permita.
+- Conservación de series, fechas originales y estados comerciales para mantener la trazabilidad.
+- Separación de estados de entrega, facturación y pago.
+- Respaldos periódicos antes de aplicar migraciones o modificaciones masivas.
+- Los enlaces de recepción, cuando se utilicen, son credenciales sensibles; deben compartirse únicamente con el receptor autorizado. Una firma vectorial no equivale a una firma digital certificada.
+- Los PDF generados son documentos de control interno y no sustituyen comprobantes fiscales.
+
+## Verificación antes de publicar
+
+- [ ] Iniciar sesión con un usuario autorizado y verificar que un usuario sin permisos no pueda acceder a datos privados.
+- [ ] Registrar una venta, una separación, un abono y una entrega.
+- [ ] Verificar series por unidad, fechas de entrega, cancelaciones y notas de crédito.
+- [ ] Registrar un movimiento y comprobar su recepción.
+- [ ] Consultar pedidos de marketplace y revisar la separación por empresa.
+- [ ] Validar el calendario y el filtro de operaciones completadas.
+- [ ] Comparar la vista previa con Excel y PDF, incluyendo filtros, orden cronológico y totales.
+- [ ] Verificar la visualización móvil y la recarga de rutas en Vercel.
+
+## Alcance
+
+Este sistema se orienta al control comercial y administrativo interno. La integración directa con FacilERP y la sincronización con otros catálogos no se dan por implementadas en esta documentación.
+
+**Uso privado — CHARATEC / CORPORACION CHARATEC.**
